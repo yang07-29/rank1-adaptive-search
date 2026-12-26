@@ -12,7 +12,7 @@ SAFE = {
     "config.json", "telemetry.json", "summary.json", "comparison.json", "per_query.csv",
     "changes.csv", "manifest.json", "model.json", "oof_policy.json", "policy.json",
     "assignments.json", "target_predictions.csv", "oof_predictions.csv", "metrics.json",
-    "protocol.json", "cv.json", "weights.json", "transfer_config.json",
+    "protocol.json", "cv.json", "weights.json", "transfer_config.json", "provenance.json",
 }
 NUMERIC = {"step", "loss", "target_tokens", "lr", "grad_norm"}
 SCORES = {"qid", "docid", "score", "tokens", "repaired", "capped", "seconds"}

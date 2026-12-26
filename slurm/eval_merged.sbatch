@@ -14,7 +14,8 @@ set -euo pipefail
 cd "${ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}"
 export HF_HOME="$PWD/cache/hf" XDG_CACHE_HOME="$PWD/cache" PYTHONNOUSERSITE=1
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1
-export OMP_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false USE_TF=0 USE_FLAX=0
+export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-4}" TOKENIZERS_PARALLELISM=false USE_TF=0 USE_FLAX=0
+if [[ "${CPU:-0}" == 1 ]]; then export CUDA_VISIBLE_DEVICES=""; fi
 export PYTHONDONTWRITEBYTECODE=1
 "$PWD/env/native/bin/python" -u - "$@" <<'PY'
 import fcntl
@@ -37,12 +38,13 @@ if arms == ["all"]:
     arms = choices
 if not set(arms) <= set(choices) or len(set(arms)) != len(arms):
     raise SystemExit("Use all or any distinct subset of " + ", ".join(choices))
-tokens = int(os.environ.get("TOKENS", 8192))
+cpu = os.environ.get("CPU") == "1"
+tokens = int(os.environ.get("TOKENS", 512 if cpu else 8192))
 tag = os.environ.get("EVAL_TAG", "")
 if not 1 <= tokens <= 8192 or not re.fullmatch(r"[A-Za-z0-9_-]{0,40}", tag):
     raise SystemExit("TOKENS must be within [1, 8192]. EVAL_TAG must be a short filename suffix.")
 
-ref = results / "01-native-rank1"
+ref = results / ("01-cpu-matched" if cpu else "01-native-rank1")
 run = root / "data/runs/SciFact_default_predictions.json"
 data = root / "data/scifact"
 qrels = data / "qrels/test.tsv"
@@ -70,7 +72,9 @@ def verify(folder, expected):
     return config, telemetry
 
 
-base, base_stats = verify(ref, dict(backend="transformers", max_tokens=8192, shard_size=20))
+base, base_stats = verify(ref, dict(backend="transformers", max_tokens=512 if cpu else 8192, shard_size=20))
+if (base["gpu"] is None) != cpu:
+    raise ValueError("Reference device does not match requested hardware")
 report = read_json(ref / "eval/summary.json")
 check_fields(report["sha256"], dict(run=common["source"], qrels=digest(qrels),
                                     scores=base_stats["scores_sha256"]), ref)
@@ -99,7 +103,7 @@ def evaluate(arm):
     if not (merged / "tokenizer.json").is_file() or not any(merged.glob("*.safetensors")):
         raise FileNotFoundError(f"Incomplete merged checkpoint: {merged}")
     suffix = ("" if label else f"-t{tokens}") + ("-" + tag if tag else "")
-    out = results / f"06-native-{arm}{suffix}"
+    out = results / f"06-{'cpu' if cpu else 'native'}-{arm}{suffix}"
     cap = 1 if label else tokens
     expected = dict(backend="label-transformers" if label else "transformers",
                     max_tokens=cap, context=context)
@@ -111,6 +115,8 @@ def evaluate(arm):
         flags = ["--run", run, "--top-k", 20, "--limit", 10]
         scoring = [*flags, "--dataset", "SciFact", "--root", root, "--out-dir", out,
                    "--model", merged, "--batch-size", 20, "--context", context]
+        if cpu:
+            scoring.append("--cpu")
         if (out / "telemetry.json").exists():
             # Do not reuse a prior model if a merge was replaced under the same directory.
             saved = read_json(out / "config.json")

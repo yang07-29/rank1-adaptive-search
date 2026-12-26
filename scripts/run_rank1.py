@@ -116,6 +116,36 @@ def verify_rows(path, pairs):
     return rows
 
 
+def reuse_pilot(source, out, config, pairs):
+    """Reuse completed batches only when every inference setting is unchanged."""
+    old = read_json(source / "config.json")
+    ignore = {"limit", "query_count", "pair_count"}
+    invariant = lambda c: {k: v for k, v in c.items() if k not in ignore}
+    if invariant(old) != invariant(config):
+        raise ValueError("Pilot and destination differ in model, inputs or decoding settings")
+    size, n = old["shard_size"], old["pair_count"]
+    if not 0 < n < len(pairs) or n % size:
+        raise ValueError("Require a shorter pilot with complete shards")
+    scores = source / "scores.jsonl"
+    stats = read_json(source / "telemetry.json")
+    if stats["pairs"] != n or digest(scores) != stats["scores_sha256"]:
+        raise ValueError("Pilot is incomplete or its score cache has changed")
+    rows = verify_rows(scores, pairs[:n])
+    for i in range(0, n, size):
+        path = out / "shards" / f"{i:07d}.jsonl"
+        if path.exists():
+            if verify_rows(path, pairs[i:i+size]) != rows[i:i+size]:
+                raise ValueError("Existing shard disagrees with pilot")
+            continue
+        temp = path.with_suffix(".tmp")
+        with temp.open("w", encoding="utf-8") as handle:
+            for row in rows[i:i+size]:
+                handle.write(json.dumps(row, allow_nan=False) + "\n")
+        temp.replace(path)
+    atomic_json(out / "provenance.json", {"prefix_pairs": n, "source_scores": digest(scores),
+                                           "source_config": digest(source / "config.json")})
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, required=True)
@@ -133,6 +163,7 @@ def main():
     p.add_argument("--context", type=int, default=16000)
     p.add_argument("--batch-size", type=int, default=32, help="Transformers microbatch")
     p.add_argument("--plan-only", action="store_true")
+    p.add_argument("--reuse-pilot", type=Path, help="Completed, strictly matching prefix evaluation")
     args = p.parse_args()
     if args.cpu:
         if args.backend != "transformers":
@@ -175,6 +206,8 @@ def main():
     if manifest.exists() and read_json(manifest) != config:
         raise RuntimeError("Config changed. Use a new output directory.")
     atomic_json(manifest, config)
+    if args.reuse_pilot:
+        reuse_pilot(args.reuse_pilot, out, config, pairs)
     model = None
     stats = dict(pairs=0, tokens=0, retries=0, capped=0, generation_seconds=0.0)
     for i in range(0, len(pairs), args.shard_size):

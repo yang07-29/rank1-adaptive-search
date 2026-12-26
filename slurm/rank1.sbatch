@@ -28,9 +28,11 @@ OUT="$ROOT/results/$RUN_ID"
 RUN="${RUN:-$ROOT/data/runs/${DATASET}_default_predictions.json}"
 FLAGS=()
 if [[ -n "${LIMIT:-}" ]]; then FLAGS+=(--limit "$LIMIT"); fi
+RESUME=()
+if [[ -n "${PILOT:-}" ]]; then RESUME+=(--reuse-pilot "$ROOT/results/$PILOT"); fi
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
 "$PY" -u repo/scripts/run_rank1.py --root "$ROOT" --out-dir "$OUT" --model "$MODEL" \
   --run "$RUN" --backend "$BACKEND" --dataset "$DATASET" --top-k "$K" "${FLAGS[@]}" \
-  --batch-size "${BATCH:-32}" --shard-size "${SHARD:-500}" --max-tokens "${TOKENS:-8192}"
+  --batch-size "${BATCH:-32}" --shard-size "${SHARD:-500}" --max-tokens "${TOKENS:-8192}" "${RESUME[@]}"
 "$PY" repo/scripts/evaluate.py --run "$RUN" --qrels "$ROOT/data/$DATA_DIR/qrels/test.tsv" \
   --scores "$OUT/scores.jsonl" --top-k "$K" "${FLAGS[@]}" --out-dir "$OUT/eval"
