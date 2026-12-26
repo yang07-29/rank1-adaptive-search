@@ -186,12 +186,17 @@ def plans(args, qids):
     depths = [int(v) for v in args.depths.split(",")] if args.depths else default
     if any(not 1 <= k <= args.top_k for k in depths):
         raise ValueError("fixed depths must be within [1, top-k]")
+    learned = getattr(args, "rank_scores", None)
+    if learned and (not args.scores or args.limit is not None or args.policy or depths != [args.top_k]):
+        raise ValueError("Learned ranking requires a full score cache at one fixed depth")
     prefix = "rerank" if args.scores else "candidate"
     result = {"initial": dict.fromkeys(qids, 0)}
     for k in depths:
         result[f"{prefix}@{k}"] = dict.fromkeys(qids, k)
         if blend:
             result[f"blend@{k}"] = dict.fromkeys(qids, k)
+        if learned:
+            result[f"learned@{k}"] = dict.fromkeys(qids, k)
     if args.policy:
         policy = read_json(args.policy)
         for qid in qids:
@@ -213,6 +218,9 @@ def evaluate(args):
         raise ValueError("qrels missing for one or more selected queries")
     systems = plans(args, qids)
     scores = load_scores(args.scores, qids)
+    learned = read_json(args.rank_scores) if getattr(args, "rank_scores", None) else None
+    if learned and learned.keys() != run.keys():
+        raise ValueError("Learned scores do not cover exactly the evaluation queries")
     rows = {name: [] for name in systems}
     for qid in qids:
         raw = run[qid]
@@ -223,7 +231,14 @@ def evaluate(args):
         # The MTEB submodule uses stable descending sort for choosing the prefix.
         docs = sorted(raw, key=raw.get, reverse=True)[:args.top_k]
         for name, plan in systems.items():
-            row = evaluate_query(qid, docs, raw, rels[qid], scores[qid], plan[qid], bool(args.scores),
+            scoring = scores[qid]
+            if name.startswith("learned@"):
+                values = learned[qid]
+                if (not isinstance(values, dict) or values.keys() != set(docs) or scoring.keys() != set(docs)
+                        or not all(finite(x) for x in values.values())):
+                    raise ValueError(f"{qid}: learned ranking needs the same scored candidates")
+                scoring = {d: (values[d], *scoring[d][1:]) for d in docs}
+            row = evaluate_query(qid, docs, raw, rels[qid], scoring, plan[qid], bool(args.scores),
                                  blend=name.startswith("blend@"))
             row["system"] = name
             rows[name].append(row)
@@ -238,6 +253,8 @@ def evaluate(args):
         comparisons[name] = paired_bootstrap(diffs, args.bootstrap, args.seed)
     sources = {k: digest(getattr(args, k)) for k in ("run", "qrels", "scores", "policy")
                if getattr(args, k)}
+    if learned:
+        sources["rank_scores"] = digest(args.rank_scores)
     report = {
         "n_queries": len(qids), "n_run_queries": len(run), "n_qrels_queries": len(rels),
         "top_k": args.top_k, "limit": args.limit,
@@ -267,6 +284,8 @@ def main(argv=None):
     parser.add_argument("--qrels", required=True, type=Path)
     parser.add_argument("--out-dir", required=True, type=Path)
     parser.add_argument("--scores", type=Path)
+    parser.add_argument("--rank-scores", type=Path,
+                        help="Learned margins on the exact same candidates. Reuse model token counts.")
     parser.add_argument("--blend-initial", action="store_true",
                         help="Add a fixed equal-vote RRF of the initial and model ranks at each depth")
     parser.add_argument("--policy", type=Path)

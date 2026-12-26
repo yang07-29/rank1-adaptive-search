@@ -123,6 +123,23 @@ class CliTest(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 self.invoke("--blend-initial", *args)
 
+    def test_additional_margins_share_cost_and_require_full_candidate_identity(self):
+        path = self.base / "margins.json"
+        values = {"a": {"1": 2, "2": 0}, "z": {"a": 2, "b": 0}}
+        path.write_text(json.dumps(values), encoding="utf8")
+        args = ["--scores", self.scores, "--rank-scores", path, "--blend-initial"]
+        result, _ = self.invoke(*args)
+        self.assertEqual(result["systems"]["learned@2"]["ndcg@10"], 1)
+        self.assertEqual(result["systems"]["learned@2"]["tokens"], 18)
+        for flags in (["--limit", 1], ["--depths", "1,2"], ["--policy", self.policy]):
+            with self.assertRaises(SystemExit):
+                self.invoke(*args, *flags)
+        for bad in ({"a": values["a"]}, {**values, "z": {"a": 1, "c": 0}},
+                    {**values, "z": {"a": 0, "b": float("inf")}}):
+            path.write_text(json.dumps(bad), encoding="utf8")
+            with self.assertRaises(SystemExit):
+                self.invoke(*args)
+
     def test_run_insertion_order_and_no_scores(self):
         report, rows = self.invoke("--limit", 1, "--depths", "1,2")
         self.assertEqual(report["mode"], "candidate_only")
