@@ -27,13 +27,14 @@
 | [01-vllm-pilot](../reports/01-vllm-pilot/eval/summary.json) | 10 × 100 | 8192 | 0.6480 | 0.6195 | -0.0285 | 346,388 | 0 / 0 | 111.9 |
 | [06-cpu-hard-reasoning-t512](../reports/06-cpu-hard-reasoning-t512/eval/summary.json) | 10 × 20 | 512 | 0.6480 | 0.4964 | -0.1516 | 66,357 | 3 / 3 | 2499.0 |
 | [06-cpu-standard-label](../reports/06-cpu-standard-label/eval/summary.json) | 10 × 20 | 1 | 0.6480 | 0.6868 | +0.0388 | 200 | 0 / 0 | 384.0 |
+| [06-cpu-standard-reasoning-t512](../reports/06-cpu-standard-reasoning-t512/eval/summary.json) | 10 × 20 | 512 | 0.6480 | 0.4246 | -0.2234 | 66,468 | 2 / 2 | 4869.9 |
 | [06-native-hard-reasoning-t512](../reports/06-native-hard-reasoning-t512/eval/summary.json) | 10 × 20 | 512 | 0.6480 | 0.3747 | -0.2733 | 66,293 | 3 / 3 | 103.9 |
 | [06-native-standard-label](../reports/06-native-standard-label/eval/summary.json) | 10 × 20 | 1 | 0.6480 | 0.6868 | +0.0388 | 200 | 0 / 0 | 4.4 |
 | [06-native-standard-reasoning-t512](../reports/06-native-standard-reasoning-t512/eval/summary.json) | 10 × 20 | 512 | 0.6480 | 0.4316 | -0.2165 | 65,823 | 0 / 0 | 100.1 |
 | [06-scifact-label](../reports/06-scifact-label/eval/summary.json) | 300 × 20 | 1 | 0.6870 | 0.7058 | +0.0188 | 6,000 | 0 / 0 | 4796.3 |
 | [06-scifact-rrf-label](../reports/06-scifact-rrf-label/eval/summary.json) | 300 × 20 | 1 | 0.7235 | 0.7094 | -0.0141 | 6,000 | 0 / 0 | 4760.1 |
 
-[01-cpu-check 配置](../reports/01-cpu-check/config.json) · [01-cpu-matched 配置](../reports/01-cpu-matched/config.json) · [01-native-rank1 配置](../reports/01-native-rank1/config.json) · [01-vllm-pilot 配置](../reports/01-vllm-pilot/config.json) · [06-cpu-hard-reasoning-t512 配置](../reports/06-cpu-hard-reasoning-t512/config.json) · [06-cpu-standard-label 配置](../reports/06-cpu-standard-label/config.json) · [06-native-hard-reasoning-t512 配置](../reports/06-native-hard-reasoning-t512/config.json) · [06-native-standard-label 配置](../reports/06-native-standard-label/config.json) · [06-native-standard-reasoning-t512 配置](../reports/06-native-standard-reasoning-t512/config.json) · [06-scifact-label 配置](../reports/06-scifact-label/config.json) · [06-scifact-rrf-label 配置](../reports/06-scifact-rrf-label/config.json)
+[01-cpu-check 配置](../reports/01-cpu-check/config.json) · [01-cpu-matched 配置](../reports/01-cpu-matched/config.json) · [01-native-rank1 配置](../reports/01-native-rank1/config.json) · [01-vllm-pilot 配置](../reports/01-vllm-pilot/config.json) · [06-cpu-hard-reasoning-t512 配置](../reports/06-cpu-hard-reasoning-t512/config.json) · [06-cpu-standard-label 配置](../reports/06-cpu-standard-label/config.json) · [06-cpu-standard-reasoning-t512 配置](../reports/06-cpu-standard-reasoning-t512/config.json) · [06-native-hard-reasoning-t512 配置](../reports/06-native-hard-reasoning-t512/config.json) · [06-native-standard-label 配置](../reports/06-native-standard-label/config.json) · [06-native-standard-reasoning-t512 配置](../reports/06-native-standard-reasoning-t512/config.json) · [06-scifact-label 配置](../reports/06-scifact-label/config.json) · [06-scifact-rrf-label 配置](../reports/06-scifact-rrf-label/config.json)
 
 ## 保留初排次序的重排实验
 
