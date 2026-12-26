@@ -39,6 +39,18 @@ python scripts/evaluate.py --run "$ROOT/data/runs/FiQA2018_default_predictions.j
 
 [逐查询表](../reports/01-cpu-check/eval/per_query.csv)显示，查询 1 的候选中没有已标注相关文档，查询 3 的首个正例从第 1 移到第 2。重排后的样本 nDCG@10 为 0.3155，低于初排的 0.5000。这个样本用于验证连通性，不支持对模型强弱作判断。[解码配置](../reports/01-cpu-check/config.json) · [分数](../reports/01-cpu-check/scores.jsonl) · [生成统计](../reports/01-cpu-check/telemetry.json)
 
+### 200 对同候选小样本
+
+再将范围扩至 SciFact 文件顺序的前 10 条查询，各取 20 篇，在 FP32 兼容后端上保持每对 512 token 上限。共生成 69,173 个 token，3 次达到长度限制，3 次调用补判。原初排与 Rank1 的 nDCG@10 分别为 0.6480 和 0.6466。逐查询 1 胜、7 平、2 负，差值区间 [−0.1107, +0.1093]，样本太小，不能判断模型的整体效果。[重排结果](../reports/01-cpu-matched/eval/summary.json) · [完整分数](../reports/01-cpu-matched/scores.jsonl)
+
+[使用相同分数回放](../reports/03-scifact-pilot/summary.json)，给 10 个查询各 12 篇的固定策略与给 2 个查询 20 篇、其余 8 个查询 10 篇的分差策略都用了 120 对，nDCG@10 都为 0.6480。前者消耗 41,653 个生成 token，后者为 42,287 个。同样的调用对数并未带来相同 token 开销。下列命令在实验根目录执行。
+
+~~~bash
+python3 repo/scripts/policy.py --run data/runs/SciFact_default_predictions.json \
+    --qrels data/scifact/qrels/test.tsv --scores results/01-cpu-matched/scores.jsonl \
+    --low-k 10 --high-k 20 --fraction 0.2 --limit 10 --out-dir results/03-scifact-pilot
+~~~
+
 ## 02 · 从候选池中找回漏掉的相关文档
 
 对 SciFact 全部 5,183 篇文档编码，在 300 个查询上进行精确余弦检索，分别评估 BGE-only、BM25 和两路等权 RRF。每路先截取 100 篇，融合后仍保留 100 篇。比较采用相同查询上的 5,000 次配对重采样，种子 42，区间未做多重比较校正。
