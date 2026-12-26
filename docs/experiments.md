@@ -170,7 +170,9 @@ SOURCE=rrf sbatch --wait repo/slurm/label_full.sbatch
 | [推理监督](../reports/06-native-standard-reasoning-t512/telemetry.json) | 0.4316 | 65,823 | 0 / 0 |
 | [推理监督，高重叠负例](../reports/06-native-hard-reasoning-t512/telemetry.json) | 0.3747 | 66,293 | 3 / 3 |
 
-高重叠负例没有在这批查询上改善推理版。标签版的一次前向计算也要处理全部输入 token，不能用生成位置数的比值估算部署加速倍数。
+**改动是否稳定**　在相同的 200 对上换用 CPU 和 FP32，两个推理版本都保留 512 个 token 上限。标准版 nDCG@10 为 0.4246，高重叠版为 0.4964。相对标准版，[CPU 的差值](../reports/06-cpu-hard-reasoning-t512/vs-standard/comparison.json)是 +0.0718，区间 [−0.2185, +0.3569]。[GPU 的差值](../reports/06-native-hard-reasoning-t512/vs-standard/comparison.json)是 −0.0568，区间 [−0.3145, +0.1679]。两次观察的方向相反，区间都很宽，尚无证据把高重叠采样作为默认策略。这里的硬件与数值精度同时变化，无法单独归因。
+
+**运行记录**　CPU 标准推理版的首次运行在完成 140 对后达到作业时限。重新提交时逐一校验已有 7 个完整分片，补齐余下 60 对。最终的 [200 个分数](../reports/06-cpu-standard-reasoning-t512/scores.jsonl)经过 ID、顺序和完整性检查。标签版的一次前向计算也要处理全部输入 token，不能用生成位置数的比值估算部署加速倍数。
 
 ## 08 · 保留初排名次
 

@@ -62,13 +62,35 @@ def verify(root):
     for path in root.rglob("telemetry.json"):
         stats, folder = read_json(path), path.parent
         scores = folder / "scores.jsonl"
-        require(digest(scores) == stats["scores_sha256"] == read_json(folder / "eval/summary.json")["sha256"]["scores"],
+        meta = read_json(folder / "eval/summary.json")
+        config = read_json(folder / "config.json")
+        require(config["source"] == meta["sha256"]["run"] and config["top_k"] == meta["top_k"]
+                and config["query_count"] == meta["n_queries"], f"{folder}: ranking source or shape")
+        require(digest(scores) == stats["scores_sha256"] == meta["sha256"]["scores"],
                 f"{folder}: scores")
         rows = [json.loads(line) for line in scores.read_text(encoding="utf-8").splitlines()]
-        require(len(rows) == len({(r["qid"], r["docid"]) for r in rows}) == stats["pairs"],
+        require(len(rows) == len({(r["qid"], r["docid"]) for r in rows}) == stats["pairs"] == config["pair_count"],
                 f"{folder}: duplicate or missing predictions")
         require(sum(row["tokens"] for row in rows) == stats["tokens"], f"{folder}: tokens")
+        require(sum(row["repaired"] for row in rows) == stats["retries"]
+                and sum(row["capped"] for row in rows) == stats["capped"], f"{folder}: generation counters")
+        require(close(sum(row["seconds"] for row in rows), stats["generation_seconds"]), f"{folder}: batch time")
         require(all(0 <= row["score"] <= 1 for row in rows), f"{folder}: probability")
+        if folder.name.startswith("06-"):
+            protocol = read_json(folder / "protocol.json")
+            arm = protocol.get("arm", "standard-label")
+            require(arm in {"standard-label", "standard-reasoning", "hard-reasoning"}, f"{folder}: unknown arm")
+            training = root / f"05-{arm}" / "metrics.json"
+            require(digest(training) == protocol["training_metrics_sha256"], f"{folder}: training provenance")
+    for path in root.glob("08-blend-*/eval/summary.json"):
+        meta = read_json(path)
+        k, systems = meta["top_k"], meta["systems"]
+        a, b = systems[f"rerank@{k}"], systems[f"blend@{k}"]
+        for key in ("scored_pairs", "tokens", "candidate_recall", "oracle_ndcg@10"):
+            require(close(a[key], b[key]), f"{path}: unequal fusion inputs for {key}")
+        pair = read_json(path.parents[1] / "vs-model/comparison.json")
+        require(pair["experiment_report"] == digest(path) and pair["conditions"]["same_score_cache"]
+                and pair["conditions"]["same_run"], f"{path}: missing paired fusion control")
     for path in root.rglob("cv.json"):
         for filename, sha in read_json(path)["sha256"].items():
             if filename != "oof.json":  # large candidate runs are regenerated from the model

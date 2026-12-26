@@ -123,6 +123,12 @@ done
 RUN_ID=01-native-rank1 BACKEND=transformers LIMIT=10 K=20 BATCH=20 SHARD=20 TOKENS=8192 \
     sbatch --wait repo/slurm/rank1.sbatch
 TOKENS=512 sbatch --wait repo/slurm/eval_merged.sbatch all
+for backend in cpu native; do
+    python3 repo/scripts/compare_runs.py \
+        --reference "results/06-$backend-standard-reasoning-t512/eval" --reference-name rerank@20 \
+        --experiment "results/06-$backend-hard-reasoning-t512/eval" --experiment-name rerank@20 \
+        --out-dir "results/06-$backend-hard-reasoning-t512/vs-standard"
+done
 sbatch --wait repo/slurm/label_full.sbatch
 SOURCE=rrf sbatch --wait repo/slurm/label_full.sbatch
 python3 repo/scripts/policy.py --run data/runs/SciFact_default_predictions.json \
