@@ -1,0 +1,12 @@
+{
+  "n_queries": 648,
+  "dense_weight": 0.75,
+  "top_k": 100,
+  "rrf_k": 60,
+  "input_sha256": {
+    "bm25": "2577feddf4851bbdb5d13dac62f843e05321f3963c3987c02e2f2dde29d028d7",
+    "dense": "0777f4f78342117a818f8f1bd9772d79023ecc89e5aa23e6d7fe6eb508dcb0ce",
+    "weights": "19b293d5106809a1d00f646be5d2a5a00be62dbc086ed5cdb6db5adbb68fb5b3"
+  },
+  "prediction_sha256": "e412b5f58b74fcf2735880816d9ddad6dbf99d58b59f916b366791e314cab630"
+}
