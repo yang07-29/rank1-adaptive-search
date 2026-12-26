@@ -1,0 +1,5 @@
+{
+  "training_metrics_sha256": "62860aca3bb6e66a36d68dae6c5fec601eb81f67ee799b04ff000dc3e58c707e",
+  "candidate_source": "rrf.json",
+  "comparison": "all 300 SciFact queries, top 20 fixed"
+}

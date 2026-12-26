@@ -1,0 +1,10 @@
+{
+  "source_scores": "a56bfd923d3c828646564395298180303a98d43821b38f72388a8a87b35d20d8",
+  "source_config": "a4a19fcb0cc81c45865968bbe7dcaccfb7925eed7a86e34c900128865b67ff7d",
+  "reused": 3464,
+  "new_pairs": 2536,
+  "key": [
+    "qid",
+    "docid"
+  ]
+}
