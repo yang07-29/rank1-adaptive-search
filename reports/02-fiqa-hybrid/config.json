@@ -1,0 +1,41 @@
+{
+  "queries": 648,
+  "documents": 57638,
+  "limit": null,
+  "top_k": 100,
+  "rrf_k": 60,
+  "max_length": 512,
+  "batch_size": 32,
+  "block_size": 2048,
+  "seed": 42,
+  "prefix": "Represent this sentence for searching relevant passages: ",
+  "pooling": "CLS L2",
+  "similarity": "cosine on CPU fp32",
+  "embedding_dim": 384,
+  "encoder_device": "cpu",
+  "encoder_dtype": "float32",
+  "attention": "eager",
+  "batch_order": "stable by character count",
+  "device_name": "CPU",
+  "torch": "2.8.0+cu126",
+  "transformers": "4.57.6",
+  "source_ties": "run order for BM25, descending string ID for dense and RRF",
+  "distinct_union_pairs": 113589,
+  "model_sha256": {
+    "config.json": "094f8e891b932f2000c92cfc663bac4c62069f5d8af5b5278c4306aef3084750",
+    "model.safetensors": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad",
+    "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+    "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+    "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+  },
+  "input_sha256": {
+    "corpus.jsonl": "a5e31bffdcbab9dbe0ff849faa170a6e71b60587ff3a99a4272584183e64d729",
+    "queries.jsonl": "95edd2939eda9de0b5bdae18352eb9b677a133d5965ec55dc911c863f9af7bb9",
+    "FiQA2018_default_predictions.json": "2577feddf4851bbdb5d13dac62f843e05321f3963c3987c02e2f2dde29d028d7"
+  },
+  "output_sha256": {
+    "dense.json": "0777f4f78342117a818f8f1bd9772d79023ecc89e5aa23e6d7fe6eb508dcb0ce",
+    "rrf.json": "07d43bdd8e4da1ddcf803fdd31bd4284bc00972696235254d4ea042c0efff937"
+  }
+}
