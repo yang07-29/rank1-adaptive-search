@@ -125,3 +125,28 @@ Qwen2.5-1.5B Base 共享输入与输出词向量。为两个推理标签注册�
 标签版在相同 256 个开发样本上的二分类正确数从 168 增至 221。这里的准确率只比较空格开头的 true 和 false 两个词元，开发集类别分布为 104 正、152 负。标签监督与推理监督的损失不可横向比较。两版推理监督使用同一份开发文件，最终开发损失差值不足 0.001。单次运行无法证明高重叠负例更好。
 
 **影响归因的因素**　训练数据对数相同，但目标 token 数和训练耗时不同。对比两个推理版本可更直接地观察训练负例构成的影响。两版都固定正例和负例数量，负例替换也会改变查询分布。评估监督方式还要看同一候选、同一精度和同一生成限制下的排序分数，另行记录生成代价。
+
+## 06 · 从二分类到整套查询的检索效果
+
+使用已经合并的标签版 Qwen2.5-1.5B，对 SciFact 的每条查询取 BM25 前 20 篇。将 true 和 false 两个词元的 logit 归一化为概率，按相关概率降序排列。保留所有 300 条查询，包括前 20 篇完全没有正例的查询。主比较在全部 6,000 个候选对上进行。
+
+| 初排与重排 | nDCG@10 | MRR@10 | Recall@10 |
+|---|---:|---:|---:|
+| BM25 原始次序 | 0.6870 | 0.6503 | 0.8180 |
+| BM25 前 20 篇用标签版重排 | 0.7058 | 0.6768 | 0.8288 |
+
+按 nDCG@10 统计，64 条查询改善，187 条不变，49 条退步。平均差值 +0.01876，95% 配对区间 [−0.00852, +0.04668] 跨零。用 4 条一批进行全量打分，与先前 20 条一批的 200 对小样本相比，最大分数差约 4.41 × 10⁻⁶，10 条查询的文档次序均相同。结果为项目自行训练的分类器表现，不能归为上游 Rank1 生成模型的复现指标。
+
+[模型参数](../reports/06-scifact-label/config.json) · [配对区间](../reports/06-scifact-label/vs-initial/comparison.json) · [逐查询排名变化](../reports/06-scifact-label/vs-initial/changes.csv) · [完整分数](../reports/06-scifact-label/scores.jsonl)
+
+### 文档数相同时扩大哪部分查询
+
+复用上述 6,000 个分数，比较固定取前 12 篇与按相对分差挑 60 条查询取前 20 篇、其余 240 条取前 10 篇。两者各消耗 3,600 个分类位置，nDCG@10 分别为 0.71451 与 0.71363。分差策略相对固定策略的差值为 −0.00088，区间 [−0.01207, +0.01040]，14 胜、267 平、19 负。扩大到 20 篇会引入更靠后的候选，模型可能同时把干扰项提到前排。基于同一份数据观察不同深度的表现属于探索性分析。[回放记录](../reports/03-label-budget/summary.json)
+
+~~~bash
+sbatch --wait repo/slurm/label_full.sbatch
+python3 repo/scripts/policy.py --run data/runs/SciFact_default_predictions.json \
+    --qrels data/scifact/qrels/test.tsv --scores results/06-scifact-label/scores.jsonl \
+    --low-k 10 --high-k 20 --fraction 0.2 --out-dir results/03-label-budget
+SOURCE=rrf sbatch --wait repo/slurm/label_full.sbatch
+~~~
