@@ -1,0 +1,31 @@
+{
+  "corpus": {
+    "standard": {
+      "source_manifest": "cbb00af1a0c315c7df34ae90d16d2a6ac0d6328d5163ae0b4ec17524d89b1e37",
+      "train": {
+        "valid": 2048,
+        "dropped": 0,
+        "max_length": 986
+      },
+      "dev": {
+        "valid": 256,
+        "dropped": 0,
+        "max_length": 645
+      }
+    },
+    "hard": {
+      "source_manifest": "1808c8b4c8021484c2e2956a5013bcada58e96f29255af6cc8808b8b5220e511",
+      "train": {
+        "valid": 2048,
+        "dropped": 0,
+        "max_length": 859
+      },
+      "dev": {
+        "valid": 256,
+        "dropped": 0,
+        "max_length": 645
+      }
+    }
+  },
+  "subset": "first two standard examples per split"
+}
