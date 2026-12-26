@@ -1,0 +1,68 @@
+{
+  "n_queries": 2,
+  "n_run_queries": 300,
+  "n_qrels_queries": 300,
+  "top_k": 10,
+  "limit": 2,
+  "mode": "rerank",
+  "sha256": {
+    "run": "2640d4339e4f6ab7f71315b6e0de0d75c9c2731500951d725ed39c09031d8d42",
+    "qrels": "0864bb985e0ca2367ba217977e72004d549054b2b06666ed9d4825ac7c21284c",
+    "scores": "cd7f7bcd6c7722a978bcd9dc7f35d0ec85f0aea030718c969365e07ae081a137"
+  },
+  "reference": "initial",
+  "bootstrap": {
+    "resamples": 5000,
+    "seed": 42,
+    "unit": "query"
+  },
+  "systems": {
+    "initial": {
+      "ndcg@10": 0.5,
+      "mrr@10": 0.5,
+      "recall@10": 0.5,
+      "candidate_recall": 0.5,
+      "oracle_ndcg@10": 0.5,
+      "candidate_pairs": 20,
+      "planned_pairs": 0,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 1,
+      "reranked_queries": 0
+    },
+    "rerank@10": {
+      "ndcg@10": 0.31546487678572877,
+      "mrr@10": 0.25,
+      "recall@10": 0.5,
+      "candidate_recall": 0.5,
+      "oracle_ndcg@10": 0.5,
+      "candidate_pairs": 20,
+      "planned_pairs": 20,
+      "scored_pairs": 20,
+      "tokens": 7619,
+      "seconds": 299.91502435691655,
+      "candidate_hit_queries": 1,
+      "reranked_queries": 2
+    }
+  },
+  "comparisons": {
+    "rerank@10": {
+      "delta_ndcg@10": -0.18453512321427123,
+      "ci95": [
+        -0.36907024642854247,
+        0.0
+      ],
+      "wins": 0,
+      "ties": 1,
+      "losses": 1
+    }
+  },
+  "notes": [
+    "Stable score sort selects candidates. Final ties use descending text document ID.",
+    "Zero policy depth preserves the initial top-k. Positive depths return only that prefix.",
+    "Candidate-only scores use the first-stage order. Oracle nDCG is an upper bound.",
+    "Seconds sum batch shares for consumed pairs. Replays do not measure end-to-end latency.",
+    "Unknown telemetry is null. Planned pairs count requested model calls before cache reuse."
+  ]
+}

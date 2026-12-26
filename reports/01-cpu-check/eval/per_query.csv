@@ -1,0 +1,5 @@
+qid,candidate_pairs,planned_pairs,scored_pairs,tokens,seconds,ndcg@10,mrr@10,recall@10,candidate_recall,candidate_hit,oracle_ndcg@10,first_rank,system
+1,10,0,0,0,0,0.0,0.0,0.0,0.0,0,0.0,,initial
+3,10,0,0,0,0,1.0,1.0,1.0,1.0,1,1.0,1,initial
+1,10,10,10,3833,153.1013685800135,0.0,0.0,0.0,0.0,0,0.0,,rerank@10
+3,10,10,10,3786,146.81365577690303,0.6309297535714575,0.5,1.0,1.0,1,1.0,2,rerank@10
