@@ -2,7 +2,7 @@
 
 基于 [Rank1 原版评分器](https://github.com/orionw/rank1/tree/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b)的检索与重排实验。用公开 1.5B 权重在 A100 上完成 SciFact 的 30,000 对打分，比较混合检索、三组 Qwen LoRA 微调与推理预算分配。再用 5,606 个文档偏好对训练轻量排序器，冻结参数后在金融问答上检验迁移效果。
 
-[结果与逐项证据](docs/results.md) · [实验记录与失败案例](docs/experiments.md) · [完整复现指南](docs/reproduction.md) · [评测协议](docs/evaluation.md)
+[46 秒演示视频（MP4，中文字幕）](docs/rank1-demo.mp4) · [结果与逐项证据](docs/results.md) · [实验记录与失败案例](docs/experiments.md) · [完整复现指南](docs/reproduction.md) · [评测协议](docs/evaluation.md)
 
 ## 从科学文献到金融问答
 

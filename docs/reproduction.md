@@ -15,6 +15,26 @@ python scripts/scoreboard.py
 
 演示读取按初排次序存放的 6,000 个分数和 300 条查询的正例位置，分别对初排、纯分类器排序和两者的名次融合复算 nDCG、MRR、Recall、理想上限与首个正例位置。只要有一行与归档不符，程序就会报错。它验证分数到指标的计算。要从模型重新得到分数，请继续下面的步骤。
 
+### 金融问答演示
+
+[46 秒视频](rank1-demo.mp4)直接回放已保存的评分，未重新调用模型。前 18.6 秒跟踪新股申购问题中从第 14 名升到首位的回答，随后展示低价股问题中的退步案例。第 30.8 秒起汇总全部 648 条查询。画面里的问题和文档主题是中文概述，彩色标记表示数据集标注的相关文档。其余文档未被标注，不能据此判定它们都无关。
+
+以下两条命令只用标准库，可逐篇核对视频中的名次。每次都会复算两套数据的全部排名。
+
+~~~bash
+python scripts/replay_transfer.py --qid 6800
+python scripts/replay_transfer.py --qid 4968
+~~~
+
+如需重新渲染无声 MP4，另装 PySide6、含 libx264 的 FFmpeg 及微软雅黑或思源黑体等简体中文字体，将 `ffmpeg` 放在 PATH 中。下列命令在仓库根目录执行。脚本先核验打分文件、名次与指标，再绘制 1920 × 1080 的画面并压入字幕。
+
+~~~bash
+python -m pip install PySide6
+python scripts/render_demo.py --out demo.mp4
+~~~
+
+### 重绘结果图
+
 运行 `python scripts/plot_transfer.py`、`python scripts/plot_retrieval.py` 与 `python scripts/plot_budget.py` 可离线重绘三张图。要从原始标签重新建立预算曲线使用的正例位置文件，在仓库根目录运行下列命令。脚本会先验证候选文件、标注和评分缓存，再核对深度 20、36、100 的值与归档一致。
 
 ~~~bash
