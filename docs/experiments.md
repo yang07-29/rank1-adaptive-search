@@ -150,3 +150,44 @@ python3 repo/scripts/policy.py --run data/runs/SciFact_default_predictions.json 
     --low-k 10 --high-k 20 --fraction 0.2 --out-dir results/03-label-budget
 SOURCE=rrf sbatch --wait repo/slurm/label_full.sbatch
 ~~~
+
+### 将同一个分类器接到更强的初排上
+
+换用混合初排后仍保留前 20 篇，共 6,000 对。其中 3,464 对已在 BM25 实验中计算，校验文本、权重、精度和分批配置后，按查询 ID 与文档 ID 复用。只新增 2,536 对。[复用记录](../reports/06-scifact-rrf-label/provenance.json)中保存了原始分数文件的校验值。批次耗时包含按比例分摊的历史时间。
+
+混合初排的候选 Recall@20 达到 0.8869，高于 BM25 的 0.8569。分类器却把混合初排的 nDCG@10 从 0.7235 降至 0.7094，54 胜、182 平、64 负。差值的 95% 区间 [−0.0418, +0.0134] 跨零。比较两组分类器的最终排序，混合候选仅比 BM25 候选高 0.00360，区间 [−0.01292, +0.02057]。这些结果引出了一个问题，重排时是否应保留初排中已有的证据？
+
+[相对混合初排](../reports/06-scifact-rrf-label/vs-initial/comparison.json) · [相对 BM25 加分类器](../reports/06-scifact-rrf-label/vs-bm25-label/comparison.json) · [变化最大的查询](../reports/06-scifact-rrf-label/vs-initial/changes.csv)
+
+### 在相同的 200 个候选对上比较监督方式
+
+在 A100 上固定 SciFact 文件顺序的前 10 条查询，每条 20 篇。标签模型使用 BF16，按 true 和 false 两个词元打分。另两个微调模型都用 FP16、512 token 上限。以下结果用于检查生成行为及其代价。小样本、单次训练和不同的推理配置都限制了可以作出的推断。
+
+| 模型 | nDCG@10 | 计入的 token 或分类位置 | 截断 / 补判 |
+|---|---:|---:|---:|
+| [Rank1-1.5B，兼容后端，8,192 上限](../reports/01-native-rank1/telemetry.json) | 0.6849 | 69,080 | 0 / 0 |
+| [标签监督](../reports/06-native-standard-label/telemetry.json) | 0.6868 | 200 | 0 / 0 |
+| [推理监督](../reports/06-native-standard-reasoning-t512/telemetry.json) | 0.4316 | 65,823 | 0 / 0 |
+| [推理监督，高重叠负例](../reports/06-native-hard-reasoning-t512/telemetry.json) | 0.3747 | 66,293 | 3 / 3 |
+
+高重叠负例没有在这批查询上改善推理版。标签版的一次前向计算也要处理全部输入 token，不能用生成位置数的比值估算部署加速倍数。
+
+## 08 · 保留初排名次
+
+**假设**　如果分类器对靠后的某些干扰项过度自信，完全覆盖初排会抹掉一个仍然有用的信号。将两路名次融合，可以让某一路的异常分数影响变小。代价是另一路的正确改判也会被削弱。
+
+**做法**　[先固定规则](https://github.com/yang07-29/rank1-adaptive-search/commit/5bcb49c)，再回放相同的候选和分数。对同一查询的前 K 篇文档分别计算两套从 1 开始的名次。新分数为 `1/(60 + 初排名次) + 1/(60 + 模型名次)`。两路内部得分相同时按文档 ID 字符串逆序排列，融合分数相同时保留初排次序。第一道融合发生在 BM25 与 BGE 的候选并集上，第二道融合限定在同一批模型已打分的文档上。后者不能找回掉出前 K 的正例。
+
+| 候选来源 | 初排 | 纯标签模型 | 保留初排 | 相对纯模型的 95% 区间 |
+|---|---:|---:|---:|---:|
+| [BM25 前 20 篇](../reports/08-blend-bm25-label/vs-model/comparison.json) | 0.6870 | 0.7058 | 0.7230 | [−0.0033, +0.0384] |
+| [混合初排前 20 篇](../reports/08-blend-rrf-label/vs-model/comparison.json) | 0.7235 | 0.7094 | 0.7472 | [+0.0179, +0.0583] |
+
+以上为全部 300 条 SciFact 查询的 nDCG@10。混合初排加名次融合的 MRR@10 为 0.7171，Recall@10 为 0.8646。[相对混合初排](../reports/08-blend-rrf-label/vs-initial/comparison.json)，56 条改善，220 条持平，24 条退步。[相对 BM25 的总差值](../reports/08-blend-rrf-label/vs-bm25/comparison.json)为 +0.0602，区间 [+0.0391, +0.0827]，同时包含初排与重排改动。虽未扫描参数，但规则由同一套查询的误差分析启发。区间仅描述固定规则在这批查询上的重采样波动，不包含选方案的影响。
+
+| 查询 | 正例 ID | 初排 → 纯模型 → 融合 | 可以验证的现象 |
+|---|---|---|---|
+| 1292 | 56893404 | 1 → 13 → 5 | 融合把掉出前十的正例带回前十，仍未恢复首位 |
+| 1362 | 8290953 | 15 → 1 → 8 | 模型本来已经找准，保留初排名次损失了部分收益 |
+
+运行 `python scripts/replay_demo.py --qid 1292` 或传入 1362，逐篇查看初排名次、模型名次、融合名次与条件概率。只归档二元正例总数和前 20 篇内的正例位置。计算 nDCG 和 Recall 时保留候选外正例对分母的影响。

@@ -2,6 +2,19 @@
 
 本仓库从公开权重进行评测。上游的训练和评估配置见 [Rank1](https://github.com/orionw/rank1/tree/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b) 与[论文附录 A](https://arxiv.org/html/2502.18418v2#A1)。7B 论文表格、公开小模型的复测和自行微调的实验须分列。使用 SciFact 英文检索任务，FiQA2018 可用作跨领域检查。
 
+## 0. 克隆后在笔记本上复核
+
+在仓库根目录用 Python 3.10 或更新版本运行，下面四条命令均只用标准库，不访问网络。
+
+~~~bash
+python scripts/check_reports.py
+python scripts/replay_demo.py --qid 1292
+python scripts/replay_demo.py --qid 1362
+python scripts/scoreboard.py
+~~~
+
+演示读取按初排次序存放的 6,000 个分数和 300 条查询的正例位置，分别对初排、纯分类器排序和两者的名次融合复算 nDCG、MRR、Recall、理想上限与首个正例位置。只要有一行与归档不符，程序就会报错。它验证分数到指标的计算。要从模型重新得到分数，请继续下面的步骤。
+
 ## 1. 准备资源
 
 仓库目录名取 `repo`，与 `models`、`results`、`data` 同级。也可以从仓库根目录执行以下命令，把父目录设为独立实验目录。
@@ -98,10 +111,23 @@ sbatch --wait repo/slurm/train_check.sbatch
 for arm in standard-label standard-reasoning hard-reasoning; do
     VARIANT="${arm%-*}" MODE="${arm#*-}" sbatch --wait repo/slurm/finetune_cpu.sbatch
 done
-RUN_ID=01-cpu-matched K=20 LIMIT=10 TOKENS=512 sbatch --wait --time=01:10:00 repo/slurm/cpu_check.sbatch
+RUN_ID=01-cpu-matched K=20 LIMIT=10 TOKENS=512 sbatch --wait --time=02:30:00 repo/slurm/cpu_check.sbatch
 for arm in standard-label standard-reasoning hard-reasoning; do
     sbatch --wait repo/slurm/eval_cpu.sbatch "$arm"
 done
+~~~
+
+**同候选检查与标签版全量评测**　在 GPU 上生成前 10 条查询的 200 对对照。然后在 CPU 上评估全部 300 条查询。第二个全量任务校验并复用第一个任务的重叠分数，必须按顺序执行。
+
+~~~bash
+RUN_ID=01-native-rank1 BACKEND=transformers LIMIT=10 K=20 BATCH=20 SHARD=20 TOKENS=8192 \
+    sbatch --wait repo/slurm/rank1.sbatch
+TOKENS=512 sbatch --wait repo/slurm/eval_merged.sbatch all
+sbatch --wait repo/slurm/label_full.sbatch
+SOURCE=rrf sbatch --wait repo/slurm/label_full.sbatch
+python3 repo/scripts/policy.py --run data/runs/SciFact_default_predictions.json \
+    --qrels data/scifact/qrels/test.tsv --scores results/06-scifact-label/scores.jsonl \
+    --low-k 10 --high-k 20 --fraction 0.2 --out-dir results/03-label-budget
 ~~~
 
 **原始 vLLM 后端**　以下流程先检查 1,000 对，再完成 SciFact 的 30,000 对。两次运行的数据、权重、模型实现、GPU 型号、包版本、解码上限、分块大小和前缀顺序必须相同。首批得分通过校验后可以复用，汇总耗时也包含首次计算。发生超时或中断时使用相同的参数重提，已有完整分片会保留。
@@ -111,6 +137,19 @@ RUN_ID=01-vllm-pilot LIMIT=10 K=100 SHARD=250 TOKENS=8192 sbatch --wait repo/slu
 PILOT=01-vllm-pilot RUN_ID=01-scifact-rank1 K=100 SHARD=250 TOKENS=8192 \
     sbatch --wait --time=04:00:00 repo/slurm/rank1.sbatch
 sbatch --wait repo/slurm/replay.sbatch
+~~~
+
+**回放初排和模型的名次融合**　以已有的三个完整评分缓存分别作对照。脚本校验输入哈希和候选深度，纯重排与融合在每条查询上使用相同的模型分数。最后两条命令复原本地演示的正例位置和相对 BM25 的端到端质量差异。
+
+~~~bash
+for arm in bm25-label rrf-label bm25-rank1; do
+    sbatch --wait repo/slurm/blend.sbatch "$arm"
+done
+python3 repo/scripts/replay_demo.py --reports results --build-from \
+    results/02-scifact-hybrid/rrf.json data/scifact/qrels/test.tsv
+python3 repo/scripts/compare_runs.py --reference results/00-scifact-bm25 \
+    --experiment results/08-blend-rrf-label/eval --experiment-name blend@20 \
+    --out-dir results/08-blend-rrf-label/vs-bm25
 ~~~
 
 **可核验的输出**　只从完成的实验目录导出。模型、训练文本、语料、日志与推理原文不进入版本库。下面示例在独立目录生成快照，提交前应检查内容。
