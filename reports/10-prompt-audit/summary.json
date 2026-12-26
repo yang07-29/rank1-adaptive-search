@@ -1,0 +1,26 @@
+{
+  "base": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+  "merged": "3bbbede8a5db70ed006fa645af44ebd6a069c667d16bb9e7a0d00a5a6dc7111e",
+  "answer_ids": [
+    895,
+    830
+  ],
+  "datasets": {
+    "scifact": {
+      "pairs": 6000,
+      "tokens": 2623555,
+      "maximum": 1923,
+      "run": "eccaa05696609b4ecd74f987d774034be87f9ef1e5219218eaa97d6521dcbee0",
+      "mismatches": 0,
+      "task_sha256": "dfaba5f68af98a01b8cd8b90b433eb0513589360f2f18a3796449e670d076f90"
+    },
+    "fiqa": {
+      "pairs": 12960,
+      "tokens": 3793613,
+      "maximum": 2544,
+      "run": "07d43bdd8e4da1ddcf803fdd31bd4284bc00972696235254d4ea042c0efff937",
+      "mismatches": 0,
+      "task_sha256": "3375481cc216aa9b34ea1373f037760e229f1fd97bba213c4eb1094cb9aff7b5"
+    }
+  }
+}
