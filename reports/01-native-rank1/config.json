@@ -1,0 +1,35 @@
+{
+  "upstream": "30585c2f3166b3df03e3b8f2d496d6dc5db68a9b",
+  "dataset": "SciFact",
+  "source": "2640d4339e4f6ab7f71315b6e0de0d75c9c2731500951d725ed39c09031d8d42",
+  "corpus": "dec31c8182f3d744c7d2c09423756fd1d17cbef75808db13ba01cc0aab4d1ac6",
+  "queries": "8ff84a7c903f722981cd8d595c022660140c51867b27608a6d4910db86080313",
+  "policy": null,
+  "model": "rank1-1.5b",
+  "backend": "transformers",
+  "pair_count": 200,
+  "query_count": 10,
+  "top_k": 20,
+  "limit": 10,
+  "max_tokens": 8192,
+  "context": 16000,
+  "shard_size": 20,
+  "dtype": "float16",
+  "batch_size": 20,
+  "model_files": {
+    "added_tokens.json": "a473618b29aade4aaf602a017915effec97b7a49da27f87ab706db2732835037",
+    "config.json": "42b1322cea609b1b7ca2394ce7872b4f359a18bb981d05c78e8c5bec0b49646d",
+    "generation_config.json": "e09953c6cb9802928c320c09ceba567110954b3d8f9166bc673110e8b547ddc7",
+    "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+    "model.safetensors": "24c8c09c1efb5d62db70f9e309be00fcede2c606976b2306c923eea122691807",
+    "special_tokens_map.json": "37b46c32d43ab806bcafa1e4bdd64a485114656cdc922f39870d263145ce0632",
+    "tokenizer.json": "3bbbede8a5db70ed006fa645af44ebd6a069c667d16bb9e7a0d00a5a6dc7111e",
+    "tokenizer_config.json": "d1e8d26fd491cf1fcb697980d74afdd087c23d70f8237c58b75cc17b33e607b5",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "versions": {
+    "torch": "2.8.0+cu126",
+    "transformers": "4.57.6"
+  }
+}
