@@ -11,6 +11,9 @@
 | SciFact | [RRF](../reports/02-scifact-hybrid/rrf/summary.json) | 300 | 0.7235 | 0.6875 | 0.9650 | 290 |
 | SciFact | [加权融合，折外](../reports/02-fusion-transfer/source/oof/summary.json) | 300 | 0.7210 | 0.6891 | 0.9417 | 283 |
 | FiQA2018 | [BM25](../reports/00-fiqa-bm25/summary.json) | 648 | 0.2514 | 0.3075 | 0.5593 | 490 |
+| FiQA2018 | [BGE](../reports/02-fiqa-hybrid/dense/summary.json) | 648 | 0.4035 | 0.4879 | 0.6963 | 556 |
+| FiQA2018 | [RRF](../reports/02-fiqa-hybrid/rrf/summary.json) | 648 | 0.3619 | 0.4329 | 0.6927 | 557 |
+| FiQA2018 | [加权融合，迁移](../reports/02-fusion-transfer/target/frozen/summary.json) | 648 | 0.3969 | 0.4701 | 0.6963 | 556 |
 
 ## 重排
 

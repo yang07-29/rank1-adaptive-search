@@ -60,6 +60,25 @@ python scripts/evaluate.py --run "$ROOT/data/runs/FiQA2018_default_predictions.j
 
 在 SciFact 选取 BGE 权重时，全体源域查询上 0.75 的 nDCG@10 为 0.72464，等权为 0.72353。固定五折后，只有四折选 0.75，另一折选 0.5。折外汇总为 0.72100，较等权低 0.00252。[折外区间](../reports/02-fusion-transfer/source/vs-equal/comparison.json) 跨零。源域全部标注已参与参数选择，应视作开发数据。将全源域选出的 [0.75 权重](../reports/02-fusion-transfer/source/weights.json) 冻结，再交给无标签目标域预测入口。
 
+### 冻结迁移与一个容易忽略的边界
+
+在读到 FiQA2018 融合结果之前，[提交 3bf8c95](https://github.com/yang07-29/rank1-adaptive-search/commit/3bf8c95) 已保存从 SciFact 选出的权重。FiQA2018 的 57,638 篇文档全部参与 BGE 精确检索。等权 RRF 的 nDCG@10 为 0.3619，低于 BGE 的 0.4035。使用冻结权重后达到 0.3969，相对等权提升 0.03507，95% 区间 [0.02581, 0.04440]。与 BGE 的差值为 −0.00654，区间 [−0.01900, 0.00618]。该区间不足以说明两者等效。
+
+**为什么加权版和 BGE 的 Recall@100 完全相同？** 两路都先取 100，融合常数为 60。BGE 第 100 位的单路贡献为 `1.5 / 160 = 0.009375`，已大于仅在 BM25 第 1 位出现时的 `0.5 / 61 ≈ 0.008197`。所以在这个权重下，任何 BGE 前百文档都排在所有仅由 BM25 召回的文档之前。对 648 条查询逐一核验，前百集合全部一致，其中 643 条的前十有序列表发生了变化。要找回 BGE 前百以外的正例，需要改变权重、候选深度或合并方式。
+
+[冻结预测指纹](../reports/02-fusion-transfer/target/transfer_config.json) · [与等权的比较](../reports/02-fusion-transfer/target/vs-rrf/comparison.json) · [与单路 BGE 的比较](../reports/02-fusion-transfer/target/vs-dense/comparison.json)
+
+### 候选减半的对照
+
+把两路各 100 篇做等权融合，只送前 50 篇给下游。参照组是原发布文件中的 BM25 前 100 篇。这个对照衡量送入重排器前的候选数和已标注相关文档覆盖。两路召回带来的额外成本未计入。
+
+| 数据集 | BM25 前百 Recall | RRF 前五十 Recall | 配对差值及 95% 区间 |
+|---|---:|---:|---|
+| [SciFact](../reports/02-fusion-transfer/scifact-half-depth/comparison.json) | 0.9127 | 0.9443 | +0.0317 [0.0100, 0.0567] |
+| [FiQA2018](../reports/02-fusion-transfer/fiqa-half-depth/comparison.json) | 0.5593 | 0.6358 | +0.0765 [0.0564, 0.0969] |
+
+这组探索性分析是在看过 SciFact 各深度的覆盖后提出的。最终 nDCG@10 仍取决于重排模型。若更换候选来源，需要补算新增文档，不能直接复用 BM25 的整张得分表。
+
 ## 03 · 学习路由能否超过均匀分配
 
 BM25 初排分数经过查询内归一化，岭回归用首位差距、头尾分布和截断边界等六个特征预测扩展候选池的 Recall 增量。训练只看 SciFact。每批选择预测收益最高的 20% 查询，向下取整。其余查询保留 20 篇。下表只统计候选池覆盖，不包含任何模型重排收益。

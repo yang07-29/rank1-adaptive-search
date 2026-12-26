@@ -8,11 +8,24 @@
 
 ## 主要发现
 
+| 全量测试 | BM25 | BGE | 等权 RRF | 加权 RRF¹ |
+|---|---:|---:|---:|---:|
+| SciFact，300 条 | 0.6870 | 0.7127 | **0.7235** | 0.7210 |
+| FiQA2018，648 条 | 0.2514 | **0.4035** | 0.3619 | 0.3969 |
+
+表内为初排 nDCG@10。¹ 加权 RRF 在 SciFact 报告五折折外结果，在 FiQA2018 使用源域冻结权重。两套数据合计 948 条查询，覆盖 62,821 篇文档。
+
+![两套检索任务的 nDCG@10 配对差值与 95% 区间](docs/retrieval.svg)
+
 **改善候选池有效。** SciFact 的 300 条测试查询中，BM25 和 BGE 等权融合将 nDCG@10 从 0.6870 提高到 **0.7235**，Recall@100 从 0.9127 提高到 **0.9650**。前百至少命中一个正例的查询从 275 条增至 290 条。相对 BM25 的 nDCG@10 差值为 +0.0365，配对 bootstrap 的 95% 区间为 [+0.0158, +0.0574]。相对单独使用 BGE 的区间跨零。[查看比较](reports/02-scifact-hybrid/rrf-vs-bm25/comparison.json)
+
+**不同领域的最佳初排不同。** FiQA2018 上单独使用 BGE 的 nDCG@10 最高。等权融合比 BGE 低 0.0416。将 SciFact 选定的 BGE 权重 0.75 冻结后迁移，差距缩至 0.0065，区间跨零。[加权与等权](reports/02-fusion-transfer/target/vs-rrf/comparison.json) · [加权与 BGE](reports/02-fusion-transfer/target/vs-dense/comparison.json)
+
+**下游候选数减半仍能保留更多正例。** 从每条 100 篇 BM25 文档换成 50 篇等权融合文档，平均候选 Recall 在 [SciFact](reports/02-fusion-transfer/scifact-half-depth/comparison.json) 从 0.9127 升至 0.9443，在 [FiQA2018](reports/02-fusion-transfer/fiqa-half-depth/comparison.json) 从 0.5593 升至 0.6358。若逐对送入重排器，待打分文档对共从 94,800 减至 47,400。两路召回仍各取 100，尚不能推断端到端时间、费用或生成 token 减半。
 
 **按难度分配预算有时会损失覆盖。** FiQA2018 的 648 条查询共用 23,280 个候选名额。均匀分配的候选 Recall 为 0.4530，学习路由为 0.4378，按首两名分差分配为 0.4328。学习路由相对均匀分配的 95% 区间包含零。相同文档对数量也不保证生成成本相同。[查看对照](reports/03-budget/vs-balanced/comparison.json)
 
-以上两项均为候选阶段实验。Rank1 与自行训练的 Qwen 只在已完成真实打分时列入[重排表](docs/results.md#重排)。样本前缀用于检查，论文 7B 模型的结果不可直接与本项目的 1.5B 复测比较。
+以上均为候选阶段实验。Rank1 与自行训练的 Qwen 只在已完成真实打分时列入[重排表](docs/results.md#重排)。样本前缀用于检查，论文 7B 模型的结果不可直接与本项目的 1.5B 复测比较。
 
 ## 方法和代码
 
