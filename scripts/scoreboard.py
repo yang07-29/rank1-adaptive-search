@@ -67,6 +67,23 @@ def page(root):
                        f'| {k} | {systems["initial"]["ndcg@10"]:.4f} | {systems[f"rerank@{k}"]["ndcg@10"]:.4f} '
                        f'| {systems[f"blend@{k}"]["ndcg@10"]:.4f} '
                        f'| {change["delta"]:+.4f} [{lo:+.4f}, {hi:+.4f}] |')
+    if (root / "11-pairwise/manifest.json").exists():
+        out += ["", "## 冻结后跨领域重排", "",
+                "所有列报告 nDCG@10。两域模型使用同一份 BF16 权重。学习排序与去掉模型特征的对照均在 SciFact 五折生成折外结果，再冻结参数用于 FiQA2018。BGE 单路基线使用独立候选，其余方案共享每条查询的同一批 20 篇。",
+                "", "| 任务 | BGE | RRF | 仅分类器 | 等权融合 | 仅学习召回特征 | 学习全部特征 |",
+                "|---|---:|---:|---:|---:|---:|---:|"]
+        for short, title in (("scifact", "SciFact 折外"), ("fiqa", "FiQA2018 迁移")):
+            base = root / f"10-{short}-transfer"
+            path = f"06-{short}-rrf-bf16/eval/summary.json"
+            systems = read_json(root / path)["systems"]
+            dense = read_json(root / f"02-{short}-hybrid/dense/summary.json")["systems"]["initial"]
+            ctl = read_json(base / "retrieval-only/summary.json")["systems"]["initial"]
+            columns = (dense, systems["initial"], systems["rerank@20"], systems["blend@20"],
+                       ctl, systems["learned@20"])
+            out.append(f"| [{title}](../reports/{path}) | " +
+                       " | ".join(f'{entry["ndcg@10"]:.5f}' for entry in columns) + " |")
+        out += ["", "[冻结规则](transfer-protocol.md) · [模型与各折参数](../reports/11-pairwise/model.json) · "
+                "[金融领域分类特征消融](../reports/10-fiqa-transfer/learned-vs-retrieval/comparison.json)"]
     train = sorted(root.glob("05-*/metrics.json"))
     if train:
         out += ["", "## LoRA 训练", "",

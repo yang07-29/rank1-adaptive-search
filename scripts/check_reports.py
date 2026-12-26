@@ -103,6 +103,21 @@ def verify(root):
         trace = [json.loads(s) for s in (path.parent / "train.jsonl").read_text().splitlines()]
         require([x["step"] for x in trace] == list(range(1, info["steps"]+1)), f"{path}: training steps")
         require(info["merged"] and all(math.isfinite(x["loss"]) for x in trace), f"{path}: incomplete model")
+    if (root / "11-pairwise/manifest.json").is_file():
+        from replay_transfer import reconstruct
+        audit = read_json(root / "10-prompt-audit/summary.json")
+        baseline = root / "06-scifact-rrf-label/config.json"
+        for key in ("scifact", "fiqa"):
+            cache = root / f"06-{key}-rrf-bf16"
+            cfg = read_json(cache / "config.json")
+            check = audit["datasets"][key]
+            protocol = read_json(cache / "protocol.json")
+            require(cfg["model_files"] == read_json(baseline)["model_files"] and
+                    cfg["model_files"]["tokenizer.json"] == audit["merged"]
+                    and protocol["frozen_from"] == digest(baseline) and not protocol["target_labels_used_in_scoring"]
+                    and check["pairs"] == cfg["pair_count"] and check["run"] == cfg["source"]
+                    and check["mismatches"] == 0, f"{key}: different inputs or trained weights")
+            reconstruct(root, key)
     print(f"Verified {n} system summaries and {paired} paired comparisons.")
 
 
