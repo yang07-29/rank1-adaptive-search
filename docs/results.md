@@ -35,6 +35,15 @@
 
 [01-cpu-check 配置](../reports/01-cpu-check/config.json) · [01-cpu-matched 配置](../reports/01-cpu-matched/config.json) · [01-native-rank1 配置](../reports/01-native-rank1/config.json) · [01-vllm-pilot 配置](../reports/01-vllm-pilot/config.json) · [06-cpu-hard-reasoning-t512 配置](../reports/06-cpu-hard-reasoning-t512/config.json) · [06-cpu-standard-label 配置](../reports/06-cpu-standard-label/config.json) · [06-native-hard-reasoning-t512 配置](../reports/06-native-hard-reasoning-t512/config.json) · [06-native-standard-label 配置](../reports/06-native-standard-label/config.json) · [06-native-standard-reasoning-t512 配置](../reports/06-native-standard-reasoning-t512/config.json) · [06-scifact-label 配置](../reports/06-scifact-label/config.json) · [06-scifact-rrf-label 配置](../reports/06-scifact-rrf-label/config.json)
 
+## 保留初排次序的重排实验
+
+把初排名次与模型名次做等权倒数排名融合，常数 60。同一行重用完全相同的候选和模型分数。各列均为 SciFact nDCG@10。
+
+| 候选与模型 | 深度 | 初排 | 仅按模型排序 | 融合 | 融合相对初排的差值及 95% 区间 |
+|---|---:|---:|---:|---:|---:|
+| [bm25-label](../reports/08-blend-bm25-label/eval/summary.json) | 20 | 0.6870 | 0.7058 | 0.7230 | +0.0359 [+0.0228, +0.0497] |
+| [rrf-label](../reports/08-blend-rrf-label/eval/summary.json) | 20 | 0.7235 | 0.7094 | 0.7472 | +0.0237 [+0.0087, +0.0385] |
+
 ## LoRA 训练
 
 开发集损失仅在同一监督目标内可比。推理版监督大量中间 token，标签版只监督答案和结束符。训练耗时不计底座加载、开发集验证和合并。

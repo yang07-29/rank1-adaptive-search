@@ -51,6 +51,22 @@ def page(root):
                    f'{spent["capped"]} / {spent["retries"]} | {spent["generation_seconds"]:.1f} |')
         paths.append(f'[{name} 配置](../reports/{name}/config.json)')
     out += ["", " · ".join(paths)]
+    blends = sorted(root.glob("08-blend-*/eval/summary.json"))
+    if blends:
+        out += ["", "## 保留初排次序的重排实验", "",
+                "把初排名次与模型名次做等权倒数排名融合，常数 60。同一行重用完全相同的候选和模型分数。各列均为 SciFact nDCG@10。",
+                "", "| 候选与模型 | 深度 | 初排 | 仅按模型排序 | 融合 | 融合相对初排的差值及 95% 区间 |",
+                "|---|---:|---:|---:|---:|---:|"]
+        for path in blends:
+            folder = path.parent.parent
+            doc = read_json(path)
+            k, systems = doc["top_k"], doc["systems"]
+            change = read_json(folder / "vs-initial/comparison.json")["metrics"]["ndcg@10"]
+            lo, hi = change["ci95"]
+            out.append(f'| [{folder.name.removeprefix("08-blend-")}](../reports/{folder.name}/eval/summary.json) '
+                       f'| {k} | {systems["initial"]["ndcg@10"]:.4f} | {systems[f"rerank@{k}"]["ndcg@10"]:.4f} '
+                       f'| {systems[f"blend@{k}"]["ndcg@10"]:.4f} '
+                       f'| {change["delta"]:+.4f} [{lo:+.4f}, {hi:+.4f}] |')
     train = sorted(root.glob("05-*/metrics.json"))
     if train:
         out += ["", "## LoRA 训练", "",
