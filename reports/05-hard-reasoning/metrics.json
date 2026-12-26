@@ -1,0 +1,38 @@
+{
+  "mode": "reasoning",
+  "model": "Qwen2.5-1.5B",
+  "seed": 12345,
+  "rank": 32,
+  "lr": 0.0001,
+  "steps": 128,
+  "batch_size": 2,
+  "accumulation": 8,
+  "max_length": 2500,
+  "dtype": "torch.float32",
+  "torch": "2.8.0+cu126",
+  "transformers": "4.57.6",
+  "peft": "0.18.1",
+  "train_pairs": 2048,
+  "dev_pairs": 256,
+  "dropped_train": 0,
+  "dropped_dev": 0,
+  "trainable_parameters": 36932608,
+  "manifest_sha256": "1808c8b4c8021484c2e2956a5013bcada58e96f29255af6cc8808b8b5220e511",
+  "dev_before": {
+    "loss": 1.6430815558337493,
+    "target_tokens": 64693
+  },
+  "seconds_training": 3766.063177848235,
+  "pairs_seen": 2048,
+  "target_tokens": 502630,
+  "target_tokens_per_second": 133.46297612754893,
+  "tag_delta_norm": [
+    0.09164401143789291
+  ],
+  "peak_gpu_bytes": 0,
+  "dev_after": {
+    "loss": 0.9366856573936074,
+    "target_tokens": 64693
+  },
+  "merged": true
+}

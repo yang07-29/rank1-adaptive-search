@@ -31,6 +31,7 @@
 
 | 实验 | 样本 | 步数 | 更新参数 | 监督 token | 开发损失，前 → 后 | 训练分钟 |
 |---|---:|---:|---:|---:|---:|---:|
+| [05-hard-reasoning](../reports/05-hard-reasoning/metrics.json) | 2,048 | 128 | 36,932,608 | 502,630 | 1.6431 → 0.9367 | 62.8 |
 | [05-standard-label](../reports/05-standard-label/metrics.json) | 2,048 | 128 | 36,932,608 | 4,096 | 3.2677 → 0.1629 | 22.5 |
 | [05-standard-reasoning](../reports/05-standard-reasoning/metrics.json) | 2,048 | 128 | 36,932,608 | 505,041 | 1.6431 → 0.9358 | 61.4 |
 
