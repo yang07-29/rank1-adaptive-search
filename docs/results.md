@@ -24,8 +24,9 @@
 | [01-cpu-check](../reports/01-cpu-check/eval/summary.json) | 2 × 10 | 512 | 0.5000 | 0.3155 | -0.1845 | 7,619 | 0 / 0 | 299.9 |
 | [01-cpu-matched](../reports/01-cpu-matched/eval/summary.json) | 10 × 20 | 512 | 0.6480 | 0.6466 | -0.0014 | 69,173 | 3 / 3 | 3739.8 |
 | [06-cpu-standard-label](../reports/06-cpu-standard-label/eval/summary.json) | 10 × 20 | 1 | 0.6480 | 0.6868 | +0.0388 | 200 | 0 / 0 | 384.0 |
+| [06-scifact-label](../reports/06-scifact-label/eval/summary.json) | 300 × 20 | 1 | 0.6870 | 0.7058 | +0.0188 | 6,000 | 0 / 0 | 4796.3 |
 
-[01-cpu-check 配置](../reports/01-cpu-check/config.json) · [01-cpu-matched 配置](../reports/01-cpu-matched/config.json) · [06-cpu-standard-label 配置](../reports/06-cpu-standard-label/config.json)
+[01-cpu-check 配置](../reports/01-cpu-check/config.json) · [01-cpu-matched 配置](../reports/01-cpu-matched/config.json) · [06-cpu-standard-label 配置](../reports/06-cpu-standard-label/config.json) · [06-scifact-label 配置](../reports/06-scifact-label/config.json)
 
 ## LoRA 训练
 
