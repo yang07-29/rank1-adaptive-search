@@ -39,6 +39,33 @@ def scores(model, tok, prompts, max_length):
         return pred.tolist()
 
 
+def cached_pairs(folder, config, desired):
+    """Select by query and document IDs only after validating model, text and inference settings."""
+    import hashlib
+    import math
+    previous = json.loads((folder / "config.json").read_text())
+    variable = {"source", "pair_count", "query_count", "top_k", "limit"}
+    if {k: v for k, v in previous.items() if k not in variable} != {
+            k: v for k, v in config.items() if k not in variable}:
+        raise ValueError("Cached inference settings or model differ")
+    payload = (folder / "scores.jsonl").read_bytes()
+    telemetry = json.loads((folder / "telemetry.json").read_text())
+    fingerprint = hashlib.sha256(payload).hexdigest()
+    if fingerprint != telemetry["scores_sha256"]:
+        raise ValueError("Corrupt score cache")
+    rows = {}
+    for line in payload.splitlines():
+        row = json.loads(line)
+        key = row["qid"], row["docid"]
+        if (key in rows or not 0 <= row["score"] <= 1 or row["tokens"] != 1 or
+                not math.isfinite(row["seconds"]) or row["seconds"] < 0):
+            raise ValueError("Invalid or duplicate cached decision")
+        rows[key] = row
+    if not len(rows) == telemetry["pairs"] == previous["pair_count"]:
+        raise ValueError("Incomplete cache")
+    return {key: rows[key] for key in desired if key in rows}, fingerprint
+
+
 def main():
     started = time.perf_counter()
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -55,6 +82,7 @@ def main():
     p.add_argument("--max-length", "--context", type=int, default=16000)
     p.add_argument("--cpu", action="store_true")
     p.add_argument("--plan-only", action="store_true")
+    p.add_argument("--reuse", type=Path, help="Reuse matching decisions from another candidate source")
     args = p.parse_args()
     if args.batch_size < 1 or args.max_length < 2 or args.top_k < 1:
         p.error("Invalid batch size, candidate depth or maximum length")
@@ -98,13 +126,21 @@ def main():
                   model_files={f.name: digest(f) for f in sorted(args.model.iterdir())
                                if f.suffix in (".safetensors", ".json", ".txt")})
     out.mkdir(parents=True, exist_ok=True)
+    decisions = {}
+    if args.reuse:
+        decisions, fingerprint = cached_pairs(args.reuse, config, pairs)
+        atomic_json(out / "provenance.json", dict(source_scores=fingerprint,
+            source_config=digest(args.reuse / "config.json"), reused=len(decisions),
+            new_pairs=len(pairs)-len(decisions), key=["qid", "docid"]))
+    missing = [pair for pair in pairs if pair not in decisions]
+    reused_seconds = sum(row["seconds"] for row in decisions.values())
     atomic_json(out / "config.json", config)
     temp = out / "scores.tmp"
     elapsed = 0.
     context = min(args.max_length, model.config.max_position_embeddings)
     with temp.open("x", encoding="utf-8") as f:
-        for i in range(0, len(pairs), args.batch_size):
-            batch = pairs[i:i + args.batch_size]
+        for i in range(0, len(missing), args.batch_size):
+            batch = missing[i:i + args.batch_size]
             if not args.cpu:
                 torch.cuda.synchronize()
             t0 = time.perf_counter()
@@ -117,12 +153,15 @@ def main():
             for (q, d), value in zip(batch, values, strict=True):
                 item = dict(qid=q, docid=d, score=value, tokens=1, seconds=duration / len(batch),
                             repaired=False, capped=False)
-                print(json.dumps(item, allow_nan=False), file=f)
+                decisions[q, d] = item
             if i % (100 * args.batch_size) == 0:
-                print(f"Scored {i + len(batch)} / {len(pairs)}", flush=True)
+                print(f"Scored {i + len(batch)} / {len(missing)} new pairs", flush=True)
+        for key in pairs:
+            print(json.dumps(decisions[key], allow_nan=False), file=f)
     verify_rows(temp, pairs)
     temp.replace(out / "scores.jsonl")
-    stats = dict(pairs=len(pairs), tokens=len(pairs), retries=0, capped=0, generation_seconds=elapsed,
+    stats = dict(pairs=len(pairs), tokens=len(pairs), retries=0, capped=0, generation_seconds=elapsed+reused_seconds,
+                 new_scoring_seconds=elapsed, reused_batch_shares_seconds=reused_seconds,
                  scores_sha256=digest(out / "scores.jsonl"), total_seconds=time.perf_counter() - started)
     atomic_json(out / "telemetry.json", stats)
     print(json.dumps(stats), flush=True)
