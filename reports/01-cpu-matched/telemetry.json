@@ -1,0 +1,8 @@
+{
+  "pairs": 200,
+  "tokens": 69173,
+  "retries": 3,
+  "capped": 3,
+  "generation_seconds": 3739.7667453680187,
+  "scores_sha256": "b840a6ce5b0f3db662ed1ebf4a09e97a149a9499fdfec8297815d6dafc2ddc25"
+}

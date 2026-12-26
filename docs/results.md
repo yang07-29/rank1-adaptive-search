@@ -22,8 +22,9 @@
 | 实验 | 查询数 × 深度 | 上限 | 初排 | 重排 | Δ nDCG@10 | 生成 token | 截断 / 补判 | 秒 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | [01-cpu-check](../reports/01-cpu-check/eval/summary.json) | 2 × 10 | 512 | 0.5000 | 0.3155 | -0.1845 | 7,619 | 0 / 0 | 299.9 |
+| [01-cpu-matched](../reports/01-cpu-matched/eval/summary.json) | 10 × 20 | 512 | 0.6480 | 0.6466 | -0.0014 | 69,173 | 3 / 3 | 3739.8 |
 
-[01-cpu-check 配置](../reports/01-cpu-check/config.json)
+[01-cpu-check 配置](../reports/01-cpu-check/config.json) · [01-cpu-matched 配置](../reports/01-cpu-matched/config.json)
 
 ## LoRA 训练
 
