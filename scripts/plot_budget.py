@@ -128,12 +128,12 @@ def plot(root):
         f.text(xx, 311, i, 16, MUTED, "middle")
     f.text(525, 343, "生成 token 总量（百万）", 17, INK, "middle")
     f.path([(x(t), y(m)) for t, m in data.values()], BLUE, 2.6)
-    for k, dx, dy in [(20, -16, 49), (36, -20, 47), (100, -18, -43)]:
+    for k, dx, dy in [(20, -11, 49), (36, -20, 48), (100, -18, -43)]:
         t, m = data[k]
         xx, yy = x(t), y(m)
         f.line(xx, yy, xx+dx, yy+dy-6, BLUE, 1.1)
         f.point(xx, yy, BLUE, 5.7)
-        f.text(xx+dx+(6 if dx > 0 else -6), yy+dy, f"K={k}  ·  {m:.4f}", 17, BLUE,
+        f.text(xx+dx+(6 if dx > 0 else -6), yy+dy, f"K = {k}   {m:.4f}", 16, BLUE,
                "start" if dx > 0 else "end", serif=True)
     xx, yy = x(learned["tokens"]), y(learned["ndcg@10"])
     f.point(xx, yy, RUST, 6.7, square=True)

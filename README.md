@@ -1,6 +1,6 @@
 # Rank1 Adaptive Search
 
-基于 [Rank1 原版评分器](https://github.com/orionw/rank1/tree/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b)的检索与重排实验。用公开 1.5B 权重在 A100 上完成 SciFact 的 30,000 对打分，比较混合检索、三组 Qwen LoRA 微调与推理预算分配。再用 5,606 个文档偏好对训练轻量排序器，冻结参数后在金融问答上检验迁移效果。
+检索器和大模型对同一篇文档给出了不同的名次，该信哪一个？在 SciFact 上复测 [Rank1-1.5B](https://github.com/orionw/rank1/tree/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b) 后，我用 BM25 和 BGE 召回候选，微调 Qwen2.5-1.5B 判断相关性，再用同一问题下的文档偏好学习如何组合这些信号。最后固定参数，在 FiQA2018 金融问答上验证。
 
 [46 秒演示视频（MP4，中文字幕）](docs/rank1-demo.mp4) · [结果与逐项证据](docs/results.md) · [实验记录与失败案例](docs/experiments.md) · [完整复现指南](docs/reproduction.md) · [评测协议](docs/evaluation.md)
 
@@ -13,18 +13,23 @@
 | [SciFact 五折折外，300 条](reports/06-scifact-rrf-bf16/eval/summary.json) | 0.7038 | 0.7438 | 0.7241 | **0.7521** |
 | [FiQA2018 冻结迁移，648 条](reports/06-fiqa-rrf-bf16/eval/summary.json) | 0.3668 | 0.3983 | 0.3849 | **0.4209** |
 
+**学权重本身带来多少提升？** 原来的等权方法只看两个名次。补做[相同五项特征的等权对照](reports/12-weight-control/fiqa.json)后，直接求和已达 0.4169，拟合权重再提高 0.0040。这个事后分析区分了特征与计分规则的改变，以及固定特征下权重拟合的作用。
+
 ![金融问答中的两条标注答案。查询 6800 从第 14 名升至第 1 名，查询 4968 从第 2 名升至第 1 名又退至第 3 名。](docs/transfer.svg)
 
-*图 1　同一批 20 篇候选经过三种排序。每条线代表一篇文档，彩色线标出唯一的已标注正例。名次越靠上越好。*
+*图 1　上方每条线对应一篇文档，彩色线标出有相关性标注的回答。下方比较这篇回答与排名最高的另一篇候选。向右的条形为加分，向左为减分，五项合计等于两篇文档的模型分差。*
+
+在问题 4968 上，标注回答排在第三。与第一名相比，它主要输在 BGE 名次上。与第二名相比，它的三项检索特征反而都占优，落后来自分类器。两次比较可以分别[逐项复算](docs/experiments.md#12-逐项复核分差)。
 
 移除分类器名次和条件概率后重新拟合，金融问答上的 nDCG@10 从 0.4209 回落到 0.3849。完整模型相对[这组消融](reports/10-fiqa-transfer/learned-vs-retrieval/comparison.json)提高 0.0360，95% 配对区间为 [+0.0254, +0.0470]。相对[等权融合](reports/10-fiqa-transfer/learned-vs-blend/comparison.json)提高 0.0225，区间为 [+0.0135, +0.0315]。SciFact 上相对等权的区间跨零。
 
 本轮两域均用 BF16、同一份模型和相同批量。旧版 SciFact 使用 CPU FP32，结果另列。FiQA2018 的初排指标在前一轮已知，未用其相关性标注拟合排序器或选取超参数。[实验前锁定的方案](https://github.com/yang07-29/rank1-adaptive-search/commit/2baad18) · [损失函数与防泄漏检查](docs/transfer-protocol.md) · [查询案例](docs/experiments.md#11--冻结成对排序器)
 
-**离线演示**　第一条命令仅用 Python 3.10+ 标准库，从数值记录复算 4,740 条查询级排序。第二条使用 NumPy 重新训练两个模型及各自的五折版本。均无需联网或下载原模型。
+**本地复核**　前两条命令只需 Python 3.10+ 标准库，可核对 4,740 组排名并解释具体文档的分差。最后一条使用 NumPy 重新拟合两套排序器及各自的五折版本。全程无需下载权重。
 
 ~~~bash
 python scripts/replay_transfer.py --qid 6800
+python scripts/explain_ranking.py --qid 4968 --other 165163
 python scripts/replay_transfer.py --refit
 ~~~
 

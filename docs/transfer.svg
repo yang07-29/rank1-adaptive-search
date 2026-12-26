@@ -1,10 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="378" viewBox="0 0 1000 378" role="img" aria-labelledby="title desc">
-<title id="title">FiQA2018 两条查询中的文档名次</title>
-<desc id="desc">高亮为每个查询唯一的标注正例，其余十九篇候选以灰线表示。越靠上名次越高。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="622" viewBox="0 0 1000 622" role="img" aria-labelledby="title desc">
+<title id="title">两条金融查询的排序与分差</title>
+<desc id="desc">上图跟踪标注答案的名次。下图将其相对另一篇候选的得分差分解到五项特征，横轴同尺度。</desc>
 <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="41.00" y="32.00" fill="#1a2026" text-anchor="start" font-family="Georgia, Times New Roman, Times, serif" font-size="21" font-weight="700" font-style="normal">(a)</text>
-<text x="77.00" y="32.00" fill="#1a2026" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" font-style="normal">境外投资者申购美股新股</text>
-<text x="466.00" y="32.00" fill="#515b62" text-anchor="end" font-family="Georgia, Times New Roman, Times, serif" font-size="17" font-weight="400" font-style="normal">Q6800</text>
+<text x="34.00" y="33.00" fill="#174f95" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" font-style="normal">Q6800</text>
+<text x="107.00" y="33.00" fill="#1a2026" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" font-style="normal">境外投资者申购美股新股</text>
 <text x="54.00" y="87.00" fill="#515b62" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">1</text>
 <text x="54.00" y="138.60" fill="#515b62" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">5</text>
 <text x="54.00" y="203.10" fill="#515b62" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">10</text>
@@ -16,82 +15,25 @@
 <text x="266.00" y="361.00" fill="#1a2026" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" font-style="normal">等权融合</text>
 <path d="M456.00,82.00 L456.00,327.10" fill="none" stroke="#adb5bc" stroke-width="1" stroke-linejoin="round" opacity="1"/>
 <text x="456.00" y="361.00" fill="#1a2026" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" font-style="normal">学习排序</text>
-<path d="M76.00,82.00 L266.00,107.80 L456.00,94.90" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="82.00" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="107.80" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="94.90" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M76.00,94.90 L266.00,82.00 L456.00,107.80" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="94.90" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="82.00" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="107.80" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M76.00,107.80 L266.00,94.90 L456.00,120.70" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="107.80" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="94.90" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="120.70" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M76.00,120.70 L266.00,159.40 L456.00,185.20" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="120.70" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="159.40" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="185.20" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M76.00,133.60 L266.00,120.70 L456.00,133.60" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="133.60" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="120.70" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="133.60" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M76.00,146.50 L266.00,172.30 L456.00,211.00" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="146.50" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="172.30" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="211.00" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M76.00,159.40 L266.00,185.20 L456.00,223.90" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="159.40" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="185.20" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="223.90" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M76.00,172.30 L266.00,236.80 L456.00,236.80" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="172.30" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="236.80" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="236.80" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M76.00,185.20 L266.00,133.60 L456.00,146.50" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="185.20" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="133.60" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="146.50" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M76.00,198.10 L266.00,223.90 L456.00,275.50" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="198.10" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="223.90" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="275.50" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M76.00,211.00 L266.00,198.10 L456.00,262.60" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="211.00" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="198.10" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="262.60" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M76.00,223.90 L266.00,288.40 L456.00,301.30" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="223.90" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="288.40" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="301.30" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M76.00,236.80 L266.00,275.50 L456.00,159.40" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="236.80" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="275.50" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="159.40" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M76.00,262.60 L266.00,211.00 L456.00,249.70" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="262.60" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="211.00" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="249.70" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M76.00,275.50 L266.00,249.70 L456.00,172.30" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="275.50" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="249.70" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="172.30" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M76.00,288.40 L266.00,262.60 L456.00,198.10" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="288.40" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="262.60" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="198.10" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M76.00,301.30 L266.00,314.20 L456.00,288.40" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="301.30" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="314.20" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="288.40" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M76.00,314.20 L266.00,301.30 L456.00,327.10" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="314.20" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="301.30" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="327.10" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M76.00,327.10 L266.00,327.10 L456.00,314.20" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="76.00" cy="327.10" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="266.00" cy="327.10" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="456.00" cy="314.20" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
+<path d="M76.00,82.00 L266.00,107.80 L456.00,94.90" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M76.00,94.90 L266.00,82.00 L456.00,107.80" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M76.00,107.80 L266.00,94.90 L456.00,120.70" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M76.00,120.70 L266.00,159.40 L456.00,185.20" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M76.00,133.60 L266.00,120.70 L456.00,133.60" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M76.00,146.50 L266.00,172.30 L456.00,211.00" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M76.00,159.40 L266.00,185.20 L456.00,223.90" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M76.00,172.30 L266.00,236.80 L456.00,236.80" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M76.00,185.20 L266.00,133.60 L456.00,146.50" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M76.00,198.10 L266.00,223.90 L456.00,275.50" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M76.00,211.00 L266.00,198.10 L456.00,262.60" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M76.00,223.90 L266.00,288.40 L456.00,301.30" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M76.00,236.80 L266.00,275.50 L456.00,159.40" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M76.00,262.60 L266.00,211.00 L456.00,249.70" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M76.00,275.50 L266.00,249.70 L456.00,172.30" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M76.00,288.40 L266.00,262.60 L456.00,198.10" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M76.00,301.30 L266.00,314.20 L456.00,288.40" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M76.00,314.20 L266.00,301.30 L456.00,327.10" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M76.00,327.10 L266.00,327.10 L456.00,314.20" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
 <path d="M76.00,249.70 L266.00,146.50 L456.00,82.00" fill="none" stroke="white" stroke-width="6.8" stroke-linejoin="round" opacity="1"/>
 <path d="M76.00,249.70 L266.00,146.50 L456.00,82.00" fill="none" stroke="#174f95" stroke-width="3.5" stroke-linejoin="round" opacity="1"/>
 <circle cx="76.00" cy="249.70" r="13.8" stroke="white" stroke-width="1.7" fill="#174f95"/>
@@ -100,9 +42,27 @@
 <text x="266.00" y="151.90" fill="#ffffff" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="700" font-style="normal">6</text>
 <circle cx="456.00" cy="82.00" r="13.8" stroke="white" stroke-width="1.7" fill="#174f95"/>
 <text x="456.00" y="87.40" fill="#ffffff" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="700" font-style="normal">1</text>
-<text x="529.00" y="32.00" fill="#1a2026" text-anchor="start" font-family="Georgia, Times New Roman, Times, serif" font-size="21" font-weight="700" font-style="normal">(b)</text>
-<text x="565.00" y="32.00" fill="#1a2026" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" font-style="normal">低价股在没有新消息时大幅波动</text>
-<text x="954.00" y="32.00" fill="#515b62" text-anchor="end" font-family="Georgia, Times New Roman, Times, serif" font-size="17" font-weight="400" font-style="normal">Q4968</text>
+<path d="M34.00,389.00 L478.00,389.00" fill="none" stroke="#bfc9d0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="34.00" y="420.00" fill="#1a2026" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" font-style="normal">文档 35191 − 44461</text>
+<text x="478.00" y="420.00" fill="#174f95" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" font-style="normal">分差  +0.6621</text>
+<path d="M272.00,440.00 L272.00,599.00" fill="none" stroke="#73818b" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="34.00" y="459.00" fill="#515b62" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">BM25 名次</text>
+<path d="M272.00,454.00 L211.88,454.00" fill="none" stroke="#788995" stroke-width="10" stroke-linejoin="round" opacity="1"/>
+<text x="478.00" y="459.00" fill="#1a2026" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">−0.5052</text>
+<text x="34.00" y="492.00" fill="#515b62" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">BGE 名次</text>
+<path d="M272.00,487.00 L331.69,487.00" fill="none" stroke="#174f95" stroke-width="10" stroke-linejoin="round" opacity="1"/>
+<text x="478.00" y="492.00" fill="#1a2026" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">+0.5016</text>
+<text x="34.00" y="525.00" fill="#515b62" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">混合名次</text>
+<path d="M272.00,520.00 L177.06,520.00" fill="none" stroke="#788995" stroke-width="10" stroke-linejoin="round" opacity="1"/>
+<text x="478.00" y="525.00" fill="#1a2026" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">−0.7978</text>
+<text x="34.00" y="558.00" fill="#515b62" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">分类名次</text>
+<path d="M272.00,553.00 L362.74,553.00" fill="none" stroke="#174f95" stroke-width="10" stroke-linejoin="round" opacity="1"/>
+<text x="478.00" y="558.00" fill="#1a2026" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">+0.7625</text>
+<text x="34.00" y="591.00" fill="#515b62" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">分类概率</text>
+<path d="M272.00,586.00 L355.42,586.00" fill="none" stroke="#174f95" stroke-width="10" stroke-linejoin="round" opacity="1"/>
+<text x="478.00" y="591.00" fill="#1a2026" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">+0.7010</text>
+<text x="522.00" y="33.00" fill="#b54322" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" font-style="normal">Q4968</text>
+<text x="595.00" y="33.00" fill="#1a2026" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" font-style="normal">低价股在没有新消息时大幅波动</text>
 <text x="542.00" y="87.00" fill="#515b62" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">1</text>
 <text x="542.00" y="138.60" fill="#515b62" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">5</text>
 <text x="542.00" y="203.10" fill="#515b62" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">10</text>
@@ -114,82 +74,25 @@
 <text x="754.00" y="361.00" fill="#1a2026" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" font-style="normal">等权融合</text>
 <path d="M944.00,82.00 L944.00,327.10" fill="none" stroke="#adb5bc" stroke-width="1" stroke-linejoin="round" opacity="1"/>
 <text x="944.00" y="361.00" fill="#1a2026" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" font-style="normal">学习排序</text>
-<path d="M564.00,82.00 L754.00,94.90 L944.00,82.00" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="82.00" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="94.90" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="82.00" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M564.00,107.80 L754.00,172.30 L944.00,211.00" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="107.80" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="172.30" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="211.00" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M564.00,120.70 L754.00,236.80 L944.00,262.60" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="120.70" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="236.80" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="262.60" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M564.00,133.60 L754.00,185.20 L944.00,120.70" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="133.60" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="185.20" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="120.70" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M564.00,146.50 L754.00,133.60 L944.00,198.10" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="146.50" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="133.60" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="198.10" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M564.00,159.40 L754.00,211.00 L944.00,223.90" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="159.40" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="211.00" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="223.90" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M564.00,172.30 L754.00,107.80 L944.00,146.50" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="172.30" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="107.80" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="146.50" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M564.00,185.20 L754.00,146.50 L944.00,159.40" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="185.20" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="146.50" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="159.40" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M564.00,198.10 L754.00,275.50 L944.00,288.40" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="198.10" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="275.50" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="288.40" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M564.00,211.00 L754.00,223.90 L944.00,185.20" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="211.00" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="223.90" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="185.20" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M564.00,223.90 L754.00,249.70 L944.00,236.80" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="223.90" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="249.70" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="236.80" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M564.00,236.80 L754.00,301.30 L944.00,301.30" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="236.80" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="301.30" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="301.30" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M564.00,249.70 L754.00,198.10 L944.00,172.30" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="249.70" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="198.10" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="172.30" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M564.00,262.60 L754.00,120.70 L944.00,94.90" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="262.60" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="120.70" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="94.90" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M564.00,275.50 L754.00,159.40 L944.00,133.60" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="275.50" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="159.40" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="133.60" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M564.00,288.40 L754.00,262.60 L944.00,275.50" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="288.40" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="262.60" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="275.50" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M564.00,301.30 L754.00,327.10 L944.00,327.10" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="301.30" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="327.10" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="327.10" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M564.00,314.20 L754.00,314.20 L944.00,314.20" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="314.20" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="314.20" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="314.20" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<path d="M564.00,327.10 L754.00,288.40 L944.00,249.70" fill="none" stroke="#c4cbd1" stroke-width="1.1" stroke-linejoin="round" opacity="0.78"/>
-<circle cx="564.00" cy="327.10" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="754.00" cy="288.40" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
-<circle cx="944.00" cy="249.70" r="2.6" stroke="white" stroke-width="1.7" fill="#99a4ad"/>
+<path d="M564.00,82.00 L754.00,94.90 L944.00,82.00" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M564.00,107.80 L754.00,172.30 L944.00,211.00" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M564.00,120.70 L754.00,236.80 L944.00,262.60" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M564.00,133.60 L754.00,185.20 L944.00,120.70" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M564.00,146.50 L754.00,133.60 L944.00,198.10" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M564.00,159.40 L754.00,211.00 L944.00,223.90" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M564.00,172.30 L754.00,107.80 L944.00,146.50" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M564.00,185.20 L754.00,146.50 L944.00,159.40" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M564.00,198.10 L754.00,275.50 L944.00,288.40" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M564.00,211.00 L754.00,223.90 L944.00,185.20" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M564.00,223.90 L754.00,249.70 L944.00,236.80" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M564.00,236.80 L754.00,301.30 L944.00,301.30" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M564.00,249.70 L754.00,198.10 L944.00,172.30" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M564.00,262.60 L754.00,120.70 L944.00,94.90" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M564.00,275.50 L754.00,159.40 L944.00,133.60" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M564.00,288.40 L754.00,262.60 L944.00,275.50" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M564.00,301.30 L754.00,327.10 L944.00,327.10" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M564.00,314.20 L754.00,314.20 L944.00,314.20" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<path d="M564.00,327.10 L754.00,288.40 L944.00,249.70" fill="none" stroke="#c1cbd2" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
 <path d="M564.00,94.90 L754.00,82.00 L944.00,107.80" fill="none" stroke="white" stroke-width="6.8" stroke-linejoin="round" opacity="1"/>
 <path d="M564.00,94.90 L754.00,82.00 L944.00,107.80" fill="none" stroke="#b54322" stroke-width="3.5" stroke-linejoin="round" opacity="1"/>
 <circle cx="564.00" cy="94.90" r="13.8" stroke="white" stroke-width="1.7" fill="#b54322"/>
@@ -198,4 +101,23 @@
 <text x="754.00" y="87.40" fill="#ffffff" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="700" font-style="normal">1</text>
 <circle cx="944.00" cy="107.80" r="13.8" stroke="white" stroke-width="1.7" fill="#b54322"/>
 <text x="944.00" y="113.20" fill="#ffffff" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="700" font-style="normal">3</text>
+<path d="M522.00,389.00 L966.00,389.00" fill="none" stroke="#bfc9d0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="522.00" y="420.00" fill="#1a2026" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" font-style="normal">文档 387022 − 118232</text>
+<text x="966.00" y="420.00" fill="#b54322" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" font-style="normal">分差  −1.0055</text>
+<path d="M760.00,440.00 L760.00,599.00" fill="none" stroke="#73818b" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="522.00" y="459.00" fill="#515b62" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">BM25 名次</text>
+<path d="M760.00,454.00 L767.70,454.00" fill="none" stroke="#b54322" stroke-width="10" stroke-linejoin="round" opacity="1"/>
+<text x="966.00" y="459.00" fill="#1a2026" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">+0.0647</text>
+<text x="522.00" y="492.00" fill="#515b62" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">BGE 名次</text>
+<path d="M760.00,487.00 L640.76,487.00" fill="none" stroke="#788995" stroke-width="10" stroke-linejoin="round" opacity="1"/>
+<text x="966.00" y="492.00" fill="#1a2026" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">−1.0020</text>
+<text x="522.00" y="525.00" fill="#515b62" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">混合名次</text>
+<path d="M760.00,520.00 L712.91,520.00" fill="none" stroke="#788995" stroke-width="10" stroke-linejoin="round" opacity="1"/>
+<text x="966.00" y="525.00" fill="#1a2026" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">−0.3957</text>
+<text x="522.00" y="558.00" fill="#515b62" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">分类名次</text>
+<path d="M760.00,553.00 L783.49,553.00" fill="none" stroke="#b54322" stroke-width="10" stroke-linejoin="round" opacity="1"/>
+<text x="966.00" y="558.00" fill="#1a2026" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">+0.1974</text>
+<text x="522.00" y="591.00" fill="#515b62" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">分类概率</text>
+<path d="M760.00,586.00 L775.49,586.00" fill="none" stroke="#b54322" stroke-width="10" stroke-linejoin="round" opacity="1"/>
+<text x="966.00" y="591.00" fill="#1a2026" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">+0.1302</text>
 </svg>

@@ -1,0 +1,35 @@
+{
+  "scope": "Post-hoc diagnostic on previously evaluated FiQA2018 queries",
+  "n_queries": 648,
+  "features": [
+    "bm25_discount",
+    "bge_discount",
+    "rrf_discount",
+    "classifier_discount",
+    "p_true"
+  ],
+  "fixed_weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "two_rank_rrf": 0.39831408634093984,
+  "five_equal": 0.41687925592153147,
+  "five_fitted": 0.42085075623252916,
+  "seed": 42,
+  "resamples": 5000,
+  "order": "query ID, ascending lexical",
+  "fitted_minus_equal": {
+    "delta_ndcg@10": 0.0039715003109977,
+    "ci95": [
+      0.0020105673576804963,
+      0.006145653990863007
+    ],
+    "wins": 48,
+    "ties": 585,
+    "losses": 15
+  },
+  "manifest_sha256": "1f2dde5dcd11571e9af4ebe52923b809d8f9b511106d71a55bfc8d62d61563f3"
+}
