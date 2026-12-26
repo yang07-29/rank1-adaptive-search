@@ -1,0 +1,19 @@
+{
+  "arm": "standard-label",
+  "reference": "01-native-rank1",
+  "reference_model": "rank1-1.5b",
+  "training_metrics_sha256": "62860aca3bb6e66a36d68dae6c5fec601eb81f67ee799b04ff000dc3e58c707e",
+  "reference_top_k": 20,
+  "query_prefix": 10,
+  "same_ordered_pairs": true,
+  "reference_max_tokens": 8192,
+  "max_tokens": 1,
+  "lowered_reasoning_cap": false,
+  "dtype": "torch.bfloat16",
+  "reference_dtype": "float16",
+  "capped_pairs": 0,
+  "repaired_pairs": 0,
+  "tokens": 200,
+  "generation_seconds": 4.448653334751725,
+  "scope": "Prefix smoke test. Batch shares do not measure online latency."
+}
