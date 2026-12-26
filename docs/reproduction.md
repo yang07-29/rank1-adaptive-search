@@ -171,6 +171,17 @@ python3 repo/scripts/compare_runs.py --reference results/01-scifact-rank1/eval -
     --experiment results/08-blend-rrf-label/eval --experiment-name blend@20 --out-dir "$OUT/hybrid-label-vs-rank1"
 ~~~
 
+**跨域学习排序**　依赖两套混合初排、已经合并的标签版模型和 SciFact 原 FP32 分类实验。沿用前面的实验根目录。先以训练时分词器和合并权重分词器分别编码全部输入，再在单张 A100 上计算两域 BF16 分数，最后在 CPU 上拟合、冻结和评估。标签评分阶段要求使用空目录或已完成且配置一致的缓存。
+
+~~~bash
+sbatch --wait repo/slurm/prompt_audit.sbatch
+sbatch --wait repo/slurm/transfer_labels.sbatch
+sbatch --wait repo/slurm/pairwise.sbatch
+env/native/bin/python repo/scripts/replay_transfer.py --reports results --refit
+~~~
+
+只复算已发布的评分结果时，从仓库根目录运行 `python scripts/replay_transfer.py`。添加 `--refit` 从源域数值记录重新训练，需要 NumPy。两种模式都不需要 GPU。完整方法见[跨领域排序实验方案](transfer-protocol.md)。
+
 **可核验的输出**　只从完成的实验目录导出。模型、训练文本、语料、日志与推理原文不进入版本库。下面示例在独立目录生成快照，提交前应检查内容。
 
 ~~~bash
