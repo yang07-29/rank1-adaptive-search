@@ -69,3 +69,59 @@ env/runtime/bin/python repo/scripts/evaluate.py \
 - `shards/` 每片先校验后原子改名。只有全部完成后才写出 `scores.jsonl` 与 `telemetry.json`。评分缺失、重复或出现非有限值会中止。
 - 对原版两次生成均计数，区分长度截断和补判。每个文档的秒数由该批总耗时均摊，不能用于推断在线 P95。
 - 每项评测保留 `summary.json` 和 `per_query.csv`，95% 区间按查询成对重采样。候选覆盖、理想排序上限、真实重排分数分开解释。
+
+## 5. 复跑这批实验
+
+在实验根目录执行。下面的两个 Python 环境和固定版本的上游仓库需按前文准备。首次验证可单独用 CPU 命令，默认只生成 20 个分数。
+
+~~~bash
+cd "$ROOT"
+python3 repo/scripts/fetch.py --root . scifact fiqa rank1-run-files rank1-1.5b bge-small-en-v1.5 Qwen2.5-1.5B rank1-training-data
+for pair in SciFact:scifact FiQA2018:fiqa; do
+    dataset="${pair%:*}"
+    dir="${pair#*:}"
+    python3 repo/scripts/evaluate.py --run "data/runs/${dataset}_default_predictions.json" \
+        --qrels "data/$dir/qrels/test.tsv" --depths 10,20,50,100 --out-dir "results/00-$dir-bm25"
+done
+sbatch --wait repo/slurm/cpu_check.sbatch
+sbatch --wait repo/slurm/hybrid.sbatch
+DATASET=FiQA2018 sbatch --wait repo/slurm/hybrid.sbatch
+sbatch --wait repo/slurm/transfer.sbatch
+sbatch --wait repo/slurm/controls.sbatch
+sbatch --wait repo/slurm/prepare.sbatch
+sbatch --wait repo/slurm/train_check.sbatch
+~~~
+
+**训练**　下列命令对应这批 128 步的 FP32 实验。每步 2 对样本，梯度累积 8 次，有效批量 16。GPU 上可用 `finetune.sbatch` 跑 BF16，两者需放在不同实验根目录，禁止覆盖同名输出。若只想复核数据，停在前一组命令即可。
+
+~~~bash
+for arm in standard-label standard-reasoning hard-reasoning; do
+    VARIANT="${arm%-*}" MODE="${arm#*-}" sbatch --wait repo/slurm/finetune_cpu.sbatch
+done
+RUN_ID=01-cpu-matched K=20 LIMIT=10 TOKENS=512 sbatch --wait --time=01:10:00 repo/slurm/cpu_check.sbatch
+for arm in standard-label standard-reasoning hard-reasoning; do
+    sbatch --wait repo/slurm/eval_cpu.sbatch "$arm"
+done
+~~~
+
+**原始 vLLM 后端**　以下流程先检查 1,000 对，再完成 SciFact 的 30,000 对。两次运行的数据、权重、模型实现、GPU 型号、包版本、解码上限、分块大小和前缀顺序必须相同。首批得分通过校验后可以复用，汇总耗时也包含首次计算。发生超时或中断时使用相同的参数重提，已有完整分片会保留。
+
+~~~bash
+RUN_ID=01-vllm-pilot LIMIT=10 K=100 SHARD=250 TOKENS=8192 sbatch --wait repo/slurm/rank1.sbatch
+PILOT=01-vllm-pilot RUN_ID=01-scifact-rank1 K=100 SHARD=250 TOKENS=8192 \
+    sbatch --wait --time=04:00:00 repo/slurm/rank1.sbatch
+sbatch --wait repo/slurm/replay.sbatch
+~~~
+
+**可核验的输出**　只从完成的实验目录导出。模型、训练文本、语料、日志与推理原文不进入版本库。下面示例在独立目录生成快照，提交前应检查内容。
+
+~~~bash
+python3 repo/scripts/export_reports.py --out-dir snapshots 01-cpu-check 02-scifact-hybrid 03-budget 04-data
+cd repo
+python3 scripts/check_reports.py
+env_python="$ROOT/env/native/bin/python"
+"$env_python" -m unittest discover -s tests -q
+"$env_python" -m unittest discover -s train_ext -q
+~~~
+
+核查命令重新汇总逐查询指标，核对比较方向、输入报告指纹、预算、模型分数条数和训练曲线。完整复算 bootstrap 区间请按[评测说明](evaluation.md)重跑对应比较命令。用户自行切换到其他集群时应修改分区和 GPU 资源名。
