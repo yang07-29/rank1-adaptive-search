@@ -25,6 +25,14 @@
 
 [01-cpu-check 配置](../reports/01-cpu-check/config.json)
 
+## LoRA 训练
+
+开发集损失仅在同一监督目标内可比。推理版监督大量中间 token，标签版只监督答案和结束符。训练耗时不计底座加载、开发集验证和合并。
+
+| 实验 | 样本 | 步数 | 更新参数 | 监督 token | 开发损失，前 → 后 | 训练分钟 |
+|---|---:|---:|---:|---:|---:|---:|
+| [05-standard-label](../reports/05-standard-label/metrics.json) | 2,048 | 128 | 36,932,608 | 4,096 | 3.2677 → 0.1629 | 22.5 |
+
 ## [SciFact 候选覆盖](../reports/03-budget/scifact/summary.json)
 
 | 方案 | 文档对 | 候选 Recall |
