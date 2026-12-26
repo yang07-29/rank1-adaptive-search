@@ -122,6 +122,7 @@ def main():
     p.add_argument("--out-dir", type=Path, required=True)
     p.add_argument("--dataset", choices=["SciFact", "FiQA2018"], default="SciFact")
     p.add_argument("--backend", choices=["vllm", "transformers"], default="vllm")
+    p.add_argument("--cpu", action="store_true", help="Explicit CPU diagnostic with the Transformers backend")
     p.add_argument("--model", default="rank1-1.5b")
     p.add_argument("--run", type=Path)
     p.add_argument("--policy", type=Path)
@@ -133,6 +134,10 @@ def main():
     p.add_argument("--batch-size", type=int, default=32, help="Transformers microbatch")
     p.add_argument("--plan-only", action="store_true")
     args = p.parse_args()
+    if args.cpu:
+        if args.backend != "transformers":
+            p.error("--cpu requires --backend transformers")
+        os.environ["CUDA_VISIBLE_DEVICES"] = ""
     if min(args.shard_size, args.batch_size, args.max_tokens) < 1 or args.context <= args.max_tokens:
         p.error("Check batch size, shard size and context length")
     root, out = args.root.resolve(), args.out_dir
@@ -147,7 +152,7 @@ def main():
                   policy=digest(args.policy) if args.policy else None, model=model_path.name,
                   backend=args.backend, pair_count=len(pairs), query_count=len(queries),
                   top_k=args.top_k, limit=args.limit, max_tokens=args.max_tokens,
-                  context=args.context, shard_size=args.shard_size, dtype="float16",
+                  context=args.context, shard_size=args.shard_size, dtype="float32" if args.cpu else "float16",
                   batch_size=args.batch_size if args.backend == "transformers" else None)
     print(json.dumps(config), flush=True)
     if args.plan_only:
@@ -159,9 +164,9 @@ def main():
     os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_DATASETS_OFFLINE="1",
                       RANK1_HF_BATCH=str(args.batch_size))
     import torch
-    if not torch.cuda.is_available():
+    if not args.cpu and not torch.cuda.is_available():
         raise RuntimeError("A CUDA worker is required")
-    config["gpu"] = torch.cuda.get_device_name()
+    config["gpu"] = None if args.cpu else torch.cuda.get_device_name()
     packages = ["torch", "transformers"] + (["vllm", "mteb"] if args.backend == "vllm" else [])
     config["versions"] = {pkg: metadata.version(pkg) for pkg in packages}
     shard_dir = out / "shards"
@@ -185,10 +190,12 @@ def main():
             meter = model.model
             meter.reset()
             inputs = [(queries[q], docs[d], None) for q, d in batch]
-            torch.cuda.synchronize()
+            if not args.cpu:
+                torch.cuda.synchronize()
             started = time.perf_counter()
             scores = model.predict(inputs)
-            torch.cuda.synchronize()
+            if not args.cpu:
+                torch.cuda.synchronize()
             elapsed = time.perf_counter() - started
             tmp = path.with_suffix(".tmp")
             with tmp.open("w", encoding="utf-8") as f:
