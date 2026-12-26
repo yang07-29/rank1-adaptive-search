@@ -1,0 +1,46 @@
+# 实验结果索引
+
+此页从已归档报告生成。运行中的作业和未校验的分片不计入。每个数字都能追溯到对应配置和逐查询结果。
+
+## 初排
+
+| 数据集 | 方法 | 查询数 | nDCG@10 | MRR@10 | Recall@100 | 前百命中查询 |
+|---|---|---:|---:|---:|---:|---:|
+| SciFact | [BM25](../reports/00-scifact-bm25/summary.json) | 300 | 0.6870 | 0.6503 | 0.9127 | 275 |
+| SciFact | [BGE](../reports/02-scifact-hybrid/dense/summary.json) | 300 | 0.7127 | 0.6822 | 0.9417 | 283 |
+| SciFact | [RRF](../reports/02-scifact-hybrid/rrf/summary.json) | 300 | 0.7235 | 0.6875 | 0.9650 | 290 |
+| SciFact | [加权融合，折外](../reports/02-fusion-transfer/source/oof/summary.json) | 300 | 0.7210 | 0.6891 | 0.9417 | 283 |
+| FiQA2018 | [BM25](../reports/00-fiqa-bm25/summary.json) | 648 | 0.2514 | 0.3075 | 0.5593 | 490 |
+
+## 重排
+
+各行仅与同行初排配对。不同模型、设备、解码上限、候选深度和查询范围之间不能直接归因。标签模型每个分类位置按 1 个 token 计。推理模型包含额外补判。秒数为实测批次耗时之和，不代表在线延迟。
+
+| 实验 | 查询数 × 深度 | 上限 | 初排 | 重排 | Δ nDCG@10 | 生成 token | 截断 / 补判 | 秒 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [01-cpu-check](../reports/01-cpu-check/eval/summary.json) | 2 × 10 | 512 | 0.5000 | 0.3155 | -0.1845 | 7,619 | 0 / 0 | 299.9 |
+
+[01-cpu-check 配置](../reports/01-cpu-check/config.json)
+
+## [SciFact 候选覆盖](../reports/03-budget/scifact/summary.json)
+
+| 方案 | 文档对 | 候选 Recall |
+|---|---:|---:|
+| fixed@20 | 6,000 | 0.8569 |
+| fixed@36 | 10,800 | 0.8802 |
+| random_expected | 10,800 | 0.8681 |
+| adaptive | 10,800 | 0.8799 |
+| fixed@100 | 30,000 | 0.9127 |
+
+## [FiQA2018 候选覆盖](../reports/03-budget/fiqa/summary.json)
+
+| 方案 | 文档对 | 候选 Recall |
+|---|---:|---:|
+| fixed@20 | 12,960 | 0.3954 |
+| balanced | 23,280 | 0.4530 |
+| random_expected | 23,280 | 0.4280 |
+| adaptive | 23,280 | 0.4328 |
+| fixed@100 | 64,800 | 0.5593 |
+| [学习路由](../reports/03-budget/learned-fiqa/summary.json) | 23,280 | 0.4378 |
+
+在仓库根目录运行 `python scripts/scoreboard.py` 刷新此页。

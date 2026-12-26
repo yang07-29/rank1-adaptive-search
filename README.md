@@ -1,30 +1,52 @@
 # Rank1 Adaptive Search
 
-**给定同样的文档打分预算，哪些查询值得调用推理模型？**
+**如果只允许用大模型重排一部分文档，预算应该花在哪里？**
 
-基于 [Rank1](https://github.com/orionw/rank1/tree/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b) 的独立复现实验。重点考察从候选召回到推理重排的质量与成本。先复核公开候选，再运行作者模型，最后比较检索与预算策略。数据、模型及脚本分开存放，仓库只保留可审计的代码、指标和实验记录。
+这个项目基于 [Rank1](https://github.com/orionw/rank1/tree/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b)，把检索拆成三个可单独验证的问题。候选池里是否有相关文档，哪些查询值得增加候选，以及让模型生成推理过程能否改善最终排名。实验覆盖科学论断检索 SciFact 与金融问答 FiQA2018。
 
-[原版评分与断点续跑](docs/reproduction.md) · [训练集检查](reports/00-data-audit/summary.json) · [FiQA2018 初排](reports/00-fiqa-bm25/summary.json)
+[结果与逐项证据](docs/results.md) · [实验记录与失败案例](docs/experiments.md) · [完整复现指南](docs/reproduction.md) · [评测协议](docs/evaluation.md)
 
-## 初排基线
+## 主要发现
 
-[原始评测结果](reports/00-scifact-bm25/summary.json) · [逐查询数据](reports/00-scifact-bm25/per_query.csv) · [实验记录](docs/experiments.md) · [评测协议](docs/evaluation.md)
+**改善候选池有效。** SciFact 的 300 条测试查询中，BM25 和 BGE 等权融合将 nDCG@10 从 0.6870 提高到 **0.7235**，Recall@100 从 0.9127 提高到 **0.9650**。前百至少命中一个正例的查询从 275 条增至 290 条。相对 BM25 的 nDCG@10 差值为 +0.0365，配对 bootstrap 的 95% 区间为 [+0.0158, +0.0574]。相对单独使用 BGE 的区间跨零。[查看比较](reports/02-scifact-hybrid/rrf-vs-bm25/comparison.json)
 
-SciFact 测试集共 300 个查询，339 条相关性标注。使用作者发布的候选排序，nDCG@10 为 0.6870，MRR@10 为 0.6503。275 个查询在前 100 篇中至少找到一篇已标注相关文档。剩余 25 个查询仅靠重排这 100 篇无法命中。
+**按难度分配预算有时会损失覆盖。** FiQA2018 的 648 条查询共用 23,280 个候选名额。均匀分配的候选 Recall 为 0.4530，学习路由为 0.4378，按首两名分差分配为 0.4328。学习路由相对均匀分配的 95% 区间包含零。相同文档对数量也不保证生成成本相同。[查看对照](reports/03-budget/vs-balanced/comparison.json)
 
-## 从零复算
+以上两项均为候选阶段实验。Rank1 与自行训练的 Qwen 只在已完成真实打分时列入[重排表](docs/results.md#重排)。样本前缀用于检查，论文 7B 模型的结果不可直接与本项目的 1.5B 复测比较。
 
-仅需 Python 3.10+ 和 curl。以下命令在仓库根目录执行，无需 GPU。下载器根据 [版本清单](assets.json) 校验内容。
+## 方法和代码
 
-```bash
+| 环节 | 设计 | 关键实现 |
+|---|---|---|
+| 数据与基线 | 固定上游提交、模型和数据指纹，核验候选排序与同分规则 | [版本清单](assets.json) · [评测器](scripts/evaluate.py) |
+| 混合检索 | BGE 向量归一化、分块全库检索、倒数排名融合，五折选择权重并冻结迁移 | [召回](docs/hybrid.md) · [权重迁移](docs/weighted_rrf.md) |
+| 预算分配 | 固定深度、等预算随机期望、首两名分差、岭回归收益预测 | [对照](docs/policy.md) · [无目标标签迁移](docs/learned-router.md) |
+| 推理重排 | 上游评分类，两阶段生成计数，按输入指纹与文档顺序校验断点 | [评分](scripts/run_rank1.py) · [兼容后端](scripts/hf_backend.py) |
+| 监督微调 | Qwen2.5-1.5B，LoRA 秩 32，比较标签监督、推理监督与高重叠负例 | [数据清理和训练](train_ext/README.md) · [同候选比较](slurm/eval_merged.sbatch) |
+
+**一次融合失败。** 查询 1363 的已标注相关文档排在 BM25 首位，BGE 的前 100 篇中没有它。融合时两路共同命中的文档累积分数更高，导致该正例跌到第 16 位。可对照查询 239，两路分别排在第 13、11 位的正例融合后升至第 2 位。[逐查询变化](reports/02-scifact-hybrid/rrf-vs-bm25/changes.csv)
+
+## 如何复核
+
+只需 Python 3.10+ 即可从归档 CSV 复算均值和候选预算，检查比较方向、配置指纹和打分完整性。
+
+~~~bash
+python scripts/check_reports.py
+python scripts/scoreboard.py
+~~~
+
+要从公开候选重新计算 SciFact，另需 curl 和可用的 Hugging Face 下载通道。
+
+~~~bash
 export ROOT="$PWD/artifacts"
 python scripts/fetch.py --root "$ROOT" scifact rank1-run-files
 python scripts/evaluate.py --run "$ROOT/data/runs/SciFact_default_predictions.json" \
   --qrels "$ROOT/data/scifact/qrels/test.tsv" --depths 10,20,50,100 \
   --out-dir "$ROOT/results/00-scifact-bm25"
-python -m unittest discover -s tests -v
-```
+~~~
 
-## 来源
+GPU、CPU 和 Slurm 的完整命令见[复现指南](docs/reproduction.md)。原始语料、模型权重、训练文本和生成原文留在计算环境。仓库保存指标、逐查询差值、数字分数、参数和训练曲线。
 
-原方法与模型归属 Orion Weller 等作者，见 [Rank1 论文](https://arxiv.org/abs/2502.18418)、[上游 MIT 许可](https://github.com/orionw/rank1/blob/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b/LICENSE)、[SciFact](https://huggingface.co/datasets/mteb/scifact) 和 [公开初排文件](https://huggingface.co/datasets/jhu-clsp/rank1-run-files)。复现实验的代码、评测和后续方法在本仓库单独维护。数据与模型沿用各自许可。
+## 归属与范围
+
+原模型、训练数据和提示方法来自 Orion Weller 等作者的 [Rank1 论文](https://arxiv.org/abs/2502.18418) 与 [MIT 上游仓库](https://github.com/orionw/rank1/blob/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b/LICENSE)。本项目独立维护离线评测、混合检索、预算分配、训练对照和实验报告。使用的 [公开初排](https://huggingface.co/datasets/jhu-clsp/rank1-run-files)、[训练样本](https://huggingface.co/datasets/jhu-clsp/rank1-training-data)、[BGE](https://huggingface.co/BAAI/bge-small-en-v1.5) 与 [Qwen](https://huggingface.co/Qwen/Qwen2.5-1.5B) 沿用各自许可。
