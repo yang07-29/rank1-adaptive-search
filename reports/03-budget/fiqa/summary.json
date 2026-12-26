@@ -1,0 +1,390 @@
+{
+  "mode": "candidate_only",
+  "n_queries": 648,
+  "n_run_queries": 648,
+  "limit": null,
+  "sha256": {
+    "run": "2577feddf4851bbdb5d13dac62f843e05321f3963c3987c02e2f2dde29d028d7",
+    "qrels": "6adc2a640dcdd22bb8b3858f89107adef2a7c3db20a63550dfa7a0f71e379e44"
+  },
+  "policy": {
+    "low_k": 20,
+    "high_k": 100,
+    "target_fraction": 0.2,
+    "deep_queries": 129,
+    "effective_fraction": 0.19907407407407407,
+    "planned_pairs": 23280,
+    "fixed_k": 36,
+    "matched_uniform": "balanced",
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "feature": "(score1 - score2) / max(abs(score1), 1e-8)",
+    "tie_break": "ascending text query ID",
+    "scope": "offline batch"
+  },
+  "systems": {
+    "initial": {
+      "ndcg@10": 0.2513896381321363,
+      "mrr@10": 0.30749987752302566,
+      "recall@10": 0.31779402439124665,
+      "candidate_recall": 0.5593334049352569,
+      "oracle_ndcg@10": 0.606807794198939,
+      "candidate_pairs": 64800,
+      "planned_pairs": 0,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 490,
+      "reranked_queries": 0
+    },
+    "fixed@20": {
+      "ndcg@10": 0.2513896381321363,
+      "mrr@10": 0.30749987752302566,
+      "recall@10": 0.31779402439124665,
+      "candidate_recall": 0.395379680333384,
+      "oracle_ndcg@10": 0.43882496237619956,
+      "candidate_pairs": 12960,
+      "planned_pairs": 12960,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 381,
+      "reranked_queries": 0
+    },
+    "fixed@36": {
+      "ndcg@10": 0.2513896381321363,
+      "mrr@10": 0.30749987752302566,
+      "recall@10": 0.31779402439124665,
+      "candidate_recall": 0.45298800565004266,
+      "oracle_ndcg@10": 0.49986085013710807,
+      "candidate_pairs": 23328,
+      "planned_pairs": 23328,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 425,
+      "reranked_queries": 0
+    },
+    "fixed@100": {
+      "ndcg@10": 0.2513896381321363,
+      "mrr@10": 0.30749987752302566,
+      "recall@10": 0.31779402439124665,
+      "candidate_recall": 0.5593334049352569,
+      "oracle_ndcg@10": 0.606807794198939,
+      "candidate_pairs": 64800,
+      "planned_pairs": 64800,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 490,
+      "reranked_queries": 0
+    },
+    "adaptive": {
+      "ndcg@10": 0.2513896381321363,
+      "mrr@10": 0.30749987752302566,
+      "recall@10": 0.31779402439124665,
+      "candidate_recall": 0.43283681339236896,
+      "oracle_ndcg@10": 0.47900437670273077,
+      "candidate_pairs": 23280,
+      "planned_pairs": 23280,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 412,
+      "reranked_queries": 0
+    },
+    "balanced": {
+      "ndcg@10": 0.2513896381321363,
+      "mrr@10": 0.30749987752302566,
+      "recall@10": 0.31779402439124665,
+      "candidate_recall": 0.45298800565004266,
+      "oracle_ndcg@10": 0.49986085013710807,
+      "candidate_pairs": 23280,
+      "planned_pairs": 23280,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 425,
+      "reranked_queries": 0
+    },
+    "random@42": {
+      "ndcg@10": 0.2513896381321363,
+      "mrr@10": 0.30749987752302566,
+      "recall@10": 0.31779402439124665,
+      "candidate_recall": 0.4250716961365109,
+      "oracle_ndcg@10": 0.4678645393994142,
+      "candidate_pairs": 23280,
+      "planned_pairs": 23280,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 396,
+      "reranked_queries": 0
+    },
+    "random@43": {
+      "ndcg@10": 0.2513896381321363,
+      "mrr@10": 0.30749987752302566,
+      "recall@10": 0.31779402439124665,
+      "candidate_recall": 0.43497709851876515,
+      "oracle_ndcg@10": 0.479946226698283,
+      "candidate_pairs": 23280,
+      "planned_pairs": 23280,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 409,
+      "reranked_queries": 0
+    },
+    "random@44": {
+      "ndcg@10": 0.2513896381321363,
+      "mrr@10": 0.30749987752302566,
+      "recall@10": 0.31779402439124665,
+      "candidate_recall": 0.4189725312410497,
+      "oracle_ndcg@10": 0.46241245135803377,
+      "candidate_pairs": 23280,
+      "planned_pairs": 23280,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 395,
+      "reranked_queries": 0
+    },
+    "random@45": {
+      "ndcg@10": 0.2513896381321363,
+      "mrr@10": 0.30749987752302566,
+      "recall@10": 0.31779402439124665,
+      "candidate_recall": 0.436223301732561,
+      "oracle_ndcg@10": 0.4802183977741154,
+      "candidate_pairs": 23280,
+      "planned_pairs": 23280,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 408,
+      "reranked_queries": 0
+    },
+    "random@46": {
+      "ndcg@10": 0.2513896381321363,
+      "mrr@10": 0.30749987752302566,
+      "recall@10": 0.31779402439124665,
+      "candidate_recall": 0.42718809825291304,
+      "oracle_ndcg@10": 0.4695059172339799,
+      "candidate_pairs": 23280,
+      "planned_pairs": 23280,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 397,
+      "reranked_queries": 0
+    },
+    "random_expected": {
+      "ndcg@10": 0.2513896381321363,
+      "mrr@10": 0.30749987752302566,
+      "recall@10": 0.31779402439124665,
+      "candidate_recall": 0.4280186162494976,
+      "oracle_ndcg@10": 0.47226598908165235,
+      "candidate_pairs": 23280,
+      "planned_pairs": 23280,
+      "scored_pairs": 0,
+      "tokens": 0.0,
+      "seconds": 0.0,
+      "candidate_hit_queries": 402.6990740740741,
+      "reranked_queries": 0
+    }
+  },
+  "comparisons": {
+    "balanced": {
+      "same_pair_budget": true,
+      "delta_planned_pairs": 0,
+      "ndcg@10": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "ties": 648,
+        "losses": 0,
+        "delta": 0.0
+      },
+      "recall@10": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "ties": 648,
+        "losses": 0,
+        "delta": 0.0
+      },
+      "candidate_recall": {
+        "ci95": [
+          -0.035266131330946145,
+          -0.005372508150285928
+        ],
+        "wins": 30,
+        "ties": 549,
+        "losses": 69,
+        "delta": -0.02015119225767374
+      },
+      "oracle_ndcg@10": {
+        "ci95": [
+          -0.03629787144341112,
+          -0.005563356011765579
+        ],
+        "wins": 30,
+        "ties": 549,
+        "losses": 69,
+        "delta": -0.020856473434377288
+      }
+    },
+    "fixed@36": {
+      "same_pair_budget": false,
+      "delta_planned_pairs": -48,
+      "ndcg@10": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "ties": 648,
+        "losses": 0,
+        "delta": 0.0
+      },
+      "recall@10": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "ties": 648,
+        "losses": 0,
+        "delta": 0.0
+      },
+      "candidate_recall": {
+        "ci95": [
+          -0.035266131330946145,
+          -0.005372508150285928
+        ],
+        "wins": 30,
+        "ties": 549,
+        "losses": 69,
+        "delta": -0.02015119225767374
+      },
+      "oracle_ndcg@10": {
+        "ci95": [
+          -0.03629787144341112,
+          -0.005563356011765579
+        ],
+        "wins": 30,
+        "ties": 549,
+        "losses": 69,
+        "delta": -0.020856473434377288
+      }
+    },
+    "random_expected": {
+      "same_pair_budget": true,
+      "delta_planned_pairs": 0,
+      "ndcg@10": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "ties": 648,
+        "losses": 0,
+        "delta": 0.0
+      },
+      "recall@10": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "ties": 648,
+        "losses": 0,
+        "delta": 0.0
+      },
+      "candidate_recall": {
+        "ci95": [
+          -0.00593917111996244,
+          0.01633002176340654
+        ],
+        "wins": 45,
+        "ties": 434,
+        "losses": 169,
+        "delta": 0.004818197142871357
+      },
+      "oracle_ndcg@10": {
+        "ci95": [
+          -0.0045073672927145566,
+          0.018611779592689354
+        ],
+        "wins": 45,
+        "ties": 434,
+        "losses": 169,
+        "delta": 0.006738387621078493
+      }
+    },
+    "fixed@100": {
+      "same_pair_budget": false,
+      "delta_planned_pairs": -41520,
+      "ndcg@10": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "ties": 648,
+        "losses": 0,
+        "delta": 0.0
+      },
+      "recall@10": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "ties": 648,
+        "losses": 0,
+        "delta": 0.0
+      },
+      "candidate_recall": {
+        "ci95": [
+          -0.14685337810337812,
+          -0.10716096317948169
+        ],
+        "wins": 0,
+        "ties": 479,
+        "losses": 169,
+        "delta": -0.12649659154288784
+      },
+      "oracle_ndcg@10": {
+        "ci95": [
+          -0.14815227961731597,
+          -0.10810841389443868
+        ],
+        "wins": 0,
+        "ties": 479,
+        "losses": 169,
+        "delta": -0.12780341749620824
+      }
+    }
+  },
+  "bootstrap": {
+    "resamples": 5000,
+    "seed": 42,
+    "unit": "query"
+  },
+  "notes": [
+    "Comparisons are adaptive minus each named reference. CIs condition on fixed assignments.",
+    "Random expectation is analytic across all uniform subsets of the same size. Seeds are examples.",
+    "Pair budgets do not equal token, wall-time or dollar budgets. Seconds are allocated batch shares.",
+    "Without model scores, top-10 metrics reflect the initial order within each selected prefix.",
+    "Oracle nDCG is a candidate ceiling. Query selection uses a batch quota, not an online threshold."
+  ]
+}

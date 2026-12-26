@@ -1,0 +1,120 @@
+{
+  "version": "ridge-budget-v1",
+  "objective": "candidate_recall",
+  "runtime": {
+    "python": "3.13.13",
+    "numpy": "2.3.5",
+    "script_sha256": "e1fbdc0980648c4d16dc8557fae1d27c630a18f591cc208c45709efe8ac18a3c",
+    "evaluator_sha256": "c4e3f878da7df156e89edeba9603d0343c93b1b7076934056a2da66fc362aac0"
+  },
+  "source": {
+    "name": "SciFact",
+    "n_queries": 300,
+    "sha256": {
+      "source_run": "2640d4339e4f6ab7f71315b6e0de0d75c9c2731500951d725ed39c09031d8d42",
+      "source_qrels": "0864bb985e0ca2367ba217977e72004d549054b2b06666ed9d4825ac7c21284c"
+    },
+    "mean_gain": 0.05572222222222223,
+    "positive": 22,
+    "negative": 0,
+    "constant_target": false,
+    "model_scored_pairs": 0
+  },
+  "target": {
+    "name": "FiQA2018",
+    "run_sha256": "2577feddf4851bbdb5d13dac62f843e05321f3963c3987c02e2f2dde29d028d7",
+    "n_queries": 648,
+    "labels_used": false,
+    "model_scored_pairs": 0,
+    "deep_queries": 129,
+    "planned_pairs": 23280,
+    "mean_planned_depth": 35.925925925925924,
+    "policy_sha256": "010b3a5293cb9fc8f58ad897c90bad949c4ae0125e36f7d9dd46d890902f6546"
+  },
+  "allocation": {
+    "low_k": 20,
+    "high_k": 100,
+    "fraction": 0.2,
+    "rule": "descending estimated gain, ascending text query ID, floor(fraction * N)"
+  },
+  "notes": [
+    "Source labels are development data. The source out-of-fold analysis is diagnostic.",
+    "Predicted gains are unconstrained regression values. A fixed quota may select negative gains.",
+    "Target policies contain no measured target quality or inference costs."
+  ],
+  "source_oof": {
+    "folds": [
+      {
+        "fold": 0,
+        "train": 240,
+        "held_out": 60,
+        "deep": 12,
+        "constant_training_target": false
+      },
+      {
+        "fold": 1,
+        "train": 240,
+        "held_out": 60,
+        "deep": 12,
+        "constant_training_target": false
+      },
+      {
+        "fold": 2,
+        "train": 240,
+        "held_out": 60,
+        "deep": 12,
+        "constant_training_target": false
+      },
+      {
+        "fold": 3,
+        "train": 240,
+        "held_out": 60,
+        "deep": 12,
+        "constant_training_target": false
+      },
+      {
+        "fold": 4,
+        "train": 240,
+        "held_out": 60,
+        "deep": 12,
+        "constant_training_target": false
+      }
+    ],
+    "planned_pairs": 10800,
+    "means": {
+      "shallow": 0.8569444444444444,
+      "deep": 0.9126666666666667,
+      "learned": 0.8787777777777778,
+      "random_expected": 0.8680888888888889,
+      "first_gap": 0.8798888888888888
+    },
+    "learned_minus": {
+      "random_expected": {
+        "ci95": [
+          -0.0011999999999999997,
+          0.024800000000000003
+        ],
+        "wins": 9,
+        "ties": 278,
+        "losses": 13,
+        "delta": 0.01068888888888889
+      },
+      "first_gap": {
+        "ci95": [
+          -0.011111111111111112,
+          0.008888888888888889
+        ],
+        "wins": 1,
+        "ties": 297,
+        "losses": 2,
+        "delta": -0.0011111111111111113
+      }
+    },
+    "bootstrap": {
+      "seed": 42,
+      "resamples": 5000,
+      "scope": "paired query deltas conditional on fixed out-of-fold assignments"
+    }
+  },
+  "model_sha256": "bf6686b1264da9560f2c34e6dc7ba25aa049614ba8e254c573301042d8881d64"
+}

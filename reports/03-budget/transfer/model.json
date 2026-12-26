@@ -1,0 +1,61 @@
+{
+  "l2": 0.2,
+  "intercept": 0.05572222222222223,
+  "features": [
+    {
+      "name": "first_gap",
+      "expression": "s[1] - s[2]",
+      "mean": 0.23049312867441824,
+      "scale": 0.1838769471754608,
+      "coefficient": -0.014773086842441921
+    },
+    {
+      "name": "head_drop",
+      "expression": "s[1] - s[low]",
+      "mean": 0.5651918106109654,
+      "scale": 0.14764628214112338,
+      "coefficient": -0.02959366510088517
+    },
+    {
+      "name": "boundary_gap",
+      "expression": "s[low] - s[low+1]",
+      "mean": 0.004862786556139014,
+      "scale": 0.0056005156711628245,
+      "coefficient": -0.0043098705079786526
+    },
+    {
+      "name": "tail_drop",
+      "expression": "s[low+1] - s[high]",
+      "mean": 0.14376714905240356,
+      "scale": 0.0532515565449435,
+      "coefficient": -0.0033951354670087234
+    },
+    {
+      "name": "head_excess",
+      "expression": "mean(s[1:low]) - s[low]",
+      "mean": 0.11756066503640258,
+      "scale": 0.03839904189161058,
+      "coefficient": 0.013791070848596626
+    },
+    {
+      "name": "tail_std",
+      "expression": "population_std(s[low+1:high])",
+      "mean": 0.0399587853131665,
+      "scale": 0.015042192940101187,
+      "coefficient": -0.01144066745980291
+    }
+  ],
+  "constant_target": false,
+  "version": "ridge-budget-v1",
+  "objective": "candidate_recall",
+  "source": "SciFact",
+  "source_queries": 300,
+  "low_k": 20,
+  "high_k": 100,
+  "normalization": "s = score / max(abs(score[1]), abs(score[high]), 1e-8), one-based inclusive",
+  "formula": "intercept + sum(coefficient * (feature - mean) / scale)",
+  "sha256": {
+    "source_run": "2640d4339e4f6ab7f71315b6e0de0d75c9c2731500951d725ed39c09031d8d42",
+    "source_qrels": "0864bb985e0ca2367ba217977e72004d549054b2b06666ed9d4825ac7c21284c"
+  }
+}
