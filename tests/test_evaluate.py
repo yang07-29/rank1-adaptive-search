@@ -14,6 +14,13 @@ import evaluate  # noqa: E402
 
 
 class MetricsTest(unittest.TestCase):
+    def test_fusion_uses_both_ranks_and_keeps_prior_on_exact_ties(self):
+        self.assertEqual(evaluate.blend_order(["x", "y"], ["y", "x"]), ["x", "y"])
+        self.assertEqual(evaluate.blend_order(["a", "b", "c"], ["b", "c", "a"]), ["b", "a", "c"])
+        for bad in (["b", "b"], ["a"], ["a", "x"]):
+            with self.assertRaises(ValueError):
+                evaluate.blend_order(["a", "b"], bad)
+
     def test_graded_gain_and_unretrieved_documents(self):
         result = evaluate.metrics(["a", "b"], {"a": 1, "b": 3, "c": 2, "d": 0})
         self.assertAlmostEqual(result["ndcg@10"], (1 + 3 * 0.630929754) / (3 + 2 * 0.630929754 + 0.5))
@@ -96,6 +103,25 @@ class CliTest(unittest.TestCase):
         # Final TREC ties prioritize text ID "2", putting relevant "1" second.
         row = next(r for r in rows if r["system"] == "rerank@2" and r["qid"] == "a")
         self.assertEqual(row["first_rank"], "2")
+
+    def test_rank_fusion_preserves_candidates_and_cost_at_each_depth(self):
+        result, rows = self.invoke("--scores", self.scores, "--depths", "1,2", "--blend-initial")
+        self.assertEqual(result["fusion"]["constant"], 60)
+        for k in (1, 2):
+            plain = result["systems"][f"rerank@{k}"]
+            fused = result["systems"][f"blend@{k}"]
+            for metric in ("candidate_recall", "scored_pairs", "seconds", "tokens", "oracle_ndcg@10"):
+                self.assertEqual(plain[metric], fused[metric])
+        # The two queries move in opposite directions and cancel out in the mean.
+        rank = {(r["system"], r["qid"]): r["first_rank"] for r in rows}
+        for qid in ("z", "a"):
+            self.assertEqual(rank["blend@2", qid], rank["initial", qid])
+            self.assertNotEqual(rank["blend@2", qid], rank["rerank@2", qid])
+
+    def test_fusion_needs_model_scores_and_fixed_depth(self):
+        for args in ([], ["--scores", self.scores, "--policy", self.policy]):
+            with self.assertRaises(SystemExit):
+                self.invoke("--blend-initial", *args)
 
     def test_run_insertion_order_and_no_scores(self):
         report, rows = self.invoke("--limit", 1, "--depths", "1,2")

@@ -111,7 +111,16 @@ def optional_sum(values):
     return None if None in items else sum(items)
 
 
-def evaluate_query(qid, docs, initial, rel, scores, depth, use_scores):
+def blend_order(initial_order, model_order):
+    """Give the initial rank and the model rank one vote each, retaining prior order on ties."""
+    prior = {doc: i for i, doc in enumerate(initial_order, 1)}
+    model = {doc: i for i, doc in enumerate(model_order, 1)}
+    if prior.keys() != model.keys() or len(prior) != len(initial_order) or len(model) != len(model_order):
+        raise ValueError("Fusion needs two permutations of exactly the same candidates")
+    return sorted(initial_order, key=lambda d: 1 / (60 + prior[d]) + 1 / (60 + model[d]), reverse=True)
+
+
+def evaluate_query(qid, docs, initial, rel, scores, depth, use_scores, blend=False):
     # docs already has the requested maximum depth. Zero preserves that ranking.
     selected = docs[:depth] if depth else docs
     if use_scores and depth:
@@ -120,6 +129,9 @@ def evaluate_query(qid, docs, initial, rel, scores, depth, use_scores):
             raise ValueError(f"{qid}: missing {len(missing)} of {depth} scores, e.g. {missing[0]}")
         used = [scores[d] for d in selected]
         order = sorted(selected, key=lambda d: (scores[d][0], d), reverse=True)
+        if blend:
+            prior = sorted(selected, key=lambda d: (initial[d], d), reverse=True)
+            order = blend_order(prior, order)
     else:
         used = []
         order = sorted(selected, key=lambda d: (initial[d], d), reverse=True)
@@ -167,6 +179,9 @@ def paired_bootstrap(deltas, n_resamples, seed):
 
 
 def plans(args, qids):
+    blend = getattr(args, "blend_initial", False)
+    if blend and (not args.scores or args.policy):
+        raise ValueError("Rank fusion requires scores and fixed candidate depths")
     default = [] if args.policy else [args.top_k]
     depths = [int(v) for v in args.depths.split(",")] if args.depths else default
     if any(not 1 <= k <= args.top_k for k in depths):
@@ -175,6 +190,8 @@ def plans(args, qids):
     result = {"initial": dict.fromkeys(qids, 0)}
     for k in depths:
         result[f"{prefix}@{k}"] = dict.fromkeys(qids, k)
+        if blend:
+            result[f"blend@{k}"] = dict.fromkeys(qids, k)
     if args.policy:
         policy = read_json(args.policy)
         for qid in qids:
@@ -206,7 +223,8 @@ def evaluate(args):
         # The MTEB submodule uses stable descending sort for choosing the prefix.
         docs = sorted(raw, key=raw.get, reverse=True)[:args.top_k]
         for name, plan in systems.items():
-            row = evaluate_query(qid, docs, raw, rels[qid], scores[qid], plan[qid], bool(args.scores))
+            row = evaluate_query(qid, docs, raw, rels[qid], scores[qid], plan[qid], bool(args.scores),
+                                 blend=name.startswith("blend@"))
             row["system"] = name
             rows[name].append(row)
     if args.reference not in rows:
@@ -237,6 +255,9 @@ def evaluate(args):
             "Unknown telemetry is null. Planned pairs count requested model calls before cache reuse.",
         ],
     }
+    if getattr(args, "blend_initial", False):
+        report["fusion"] = {"method": "reciprocal_rank", "constant": 60, "weights": [1, 1],
+                            "tie_break": "initial_order", "rank_origin": 1}
     return report, rows
 
 
@@ -246,6 +267,8 @@ def main(argv=None):
     parser.add_argument("--qrels", required=True, type=Path)
     parser.add_argument("--out-dir", required=True, type=Path)
     parser.add_argument("--scores", type=Path)
+    parser.add_argument("--blend-initial", action="store_true",
+                        help="Add a fixed equal-vote RRF of the initial and model ranks at each depth")
     parser.add_argument("--policy", type=Path)
     parser.add_argument("--top-k", type=int, default=100)
     parser.add_argument("--depths", help="comma-separated fixed prefix sizes, e.g. 10,20,100")
