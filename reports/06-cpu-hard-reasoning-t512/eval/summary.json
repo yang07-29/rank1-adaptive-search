@@ -1,0 +1,68 @@
+{
+  "n_queries": 10,
+  "n_run_queries": 300,
+  "n_qrels_queries": 300,
+  "top_k": 20,
+  "limit": 10,
+  "mode": "rerank",
+  "sha256": {
+    "run": "2640d4339e4f6ab7f71315b6e0de0d75c9c2731500951d725ed39c09031d8d42",
+    "qrels": "0864bb985e0ca2367ba217977e72004d549054b2b06666ed9d4825ac7c21284c",
+    "scores": "188b52a523444640afb041fb33fa32a25cb7c3665de615334d869689de8b740a"
+  },
+  "reference": "initial",
+  "bootstrap": {
+    "resamples": 5000,
+    "seed": 42,
+    "unit": "query"
+  },
+  "systems": {
+    "initial": {
+      "ndcg@10": 0.6480266943961079,
+      "mrr@10": 0.6166666666666667,
+      "recall@10": 0.75,
+      "candidate_recall": 0.75,
+      "oracle_ndcg@10": 0.7613147192765458,
+      "candidate_pairs": 200,
+      "planned_pairs": 0,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 8,
+      "reranked_queries": 0
+    },
+    "rerank@20": {
+      "ndcg@10": 0.4964263086904791,
+      "mrr@10": 0.4642857142857143,
+      "recall@10": 0.6,
+      "candidate_recall": 0.75,
+      "oracle_ndcg@10": 0.7613147192765458,
+      "candidate_pairs": 200,
+      "planned_pairs": 200,
+      "scored_pairs": 200,
+      "tokens": 66357,
+      "seconds": 2499.0317589547485,
+      "candidate_hit_queries": 8,
+      "reranked_queries": 10
+    }
+  },
+  "comparisons": {
+    "rerank@20": {
+      "delta_ndcg@10": -0.15160038570562884,
+      "ci95": [
+        -0.4,
+        0.05197330560389207
+      ],
+      "wins": 1,
+      "ties": 6,
+      "losses": 3
+    }
+  },
+  "notes": [
+    "Stable score sort selects candidates. Final ties use descending text document ID.",
+    "Zero policy depth preserves the initial top-k. Positive depths return only that prefix.",
+    "Candidate-only scores use the first-stage order. Oracle nDCG is an upper bound.",
+    "Seconds sum batch shares for consumed pairs. Replays do not measure end-to-end latency.",
+    "Unknown telemetry is null. Planned pairs count requested model calls before cache reuse."
+  ]
+}

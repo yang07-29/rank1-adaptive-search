@@ -1,0 +1,19 @@
+{
+  "arm": "hard-reasoning",
+  "reference": "01-cpu-matched",
+  "reference_model": "rank1-1.5b",
+  "training_metrics_sha256": "a65f0076c1b077b69d2d4680d4f1a7c698ef176e0dfc929ce718d444604f87e7",
+  "reference_top_k": 20,
+  "query_prefix": 10,
+  "same_ordered_pairs": true,
+  "reference_max_tokens": 512,
+  "max_tokens": 512,
+  "lowered_reasoning_cap": false,
+  "dtype": "float32",
+  "reference_dtype": "float32",
+  "capped_pairs": 3,
+  "repaired_pairs": 3,
+  "tokens": 66357,
+  "generation_seconds": 2499.0317589547485,
+  "scope": "Prefix smoke test. Batch shares do not measure online latency."
+}
