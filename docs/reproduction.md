@@ -189,6 +189,7 @@ python3 repo/scripts/export_reports.py --out-dir snapshots 01-cpu-check 02-scifa
 cd repo
 python3 scripts/check_reports.py
 python3 scripts/plot_budget.py
+python3 scripts/plot_transfer.py
 env_python="$ROOT/env/native/bin/python"
 "$env_python" -m unittest discover -s tests -q
 "$env_python" -m unittest discover -s train_ext -q

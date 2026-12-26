@@ -1,12 +1,34 @@
 # Rank1 Adaptive Search
 
-**大模型把正确答案从第 1 名挤到第 13 名时，还应该完全相信它吗？**
+**在科学文献上学到的排序规则，换成金融问答还能用吗？**
 
-用 [Rank1 原版评分器](https://github.com/orionw/rank1/tree/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b)和公开 1.5B 权重在 A100 上完成 SciFact 的 30,000 对打分，再比较混合检索、三组 Qwen LoRA 微调、按查询分配推理预算和保留初排名次的重排方案。检索实验另覆盖金融问答 FiQA2018。
+用 [Rank1 原版评分器](https://github.com/orionw/rank1/tree/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b)和公开 1.5B 权重在 A100 上完成 SciFact 的 30,000 对打分，比较混合检索、三组 Qwen LoRA 微调与推理预算分配。最后用 5,606 个文档偏好对训练轻量排序器，冻结参数后在金融问答上检查迁移效果。
 
 [结果与逐项证据](docs/results.md) · [实验记录与失败案例](docs/experiments.md) · [完整复现指南](docs/reproduction.md) · [评测协议](docs/evaluation.md)
 
-## 先看一个能复跑的结果
+## 从等权投票到学习排序
+
+**FiQA2018 上，学习排序的 nDCG@10 达到 0.4209。** 在全部 648 条查询上，原先的等权融合得到 0.3983，低于单路 BGE 的 0.4035。新排序器把检索名次与 Qwen 相关性分数结合起来，沿用等权融合已经计算的 12,960 个分类分数。相对等权融合，167 条查询改善、381 条不变、100 条退步。
+
+| 评测范围 | 仅按分类器排序 | 等权名次融合 | 仅学习召回特征 | 学习全部特征 |
+|---|---:|---:|---:|---:|
+| [SciFact 五折折外，300 条](reports/06-scifact-rrf-bf16/eval/summary.json) | 0.7038 | 0.7438 | 0.7241 | **0.7521** |
+| [FiQA2018 冻结迁移，648 条](reports/06-fiqa-rrf-bf16/eval/summary.json) | 0.3668 | 0.3983 | 0.3849 | **0.4209** |
+
+![金融问答六种排序结果和三项配对差值](docs/transfer.svg)
+
+**大模型特征值多少？** 从相同的训练对中移除分类器名次和条件概率，重新拟合。金融问答上的 nDCG@10 从 0.4209 回落到 0.3849。完整模型相对[这组消融](reports/10-fiqa-transfer/learned-vs-retrieval/comparison.json)提高 0.0360，95% 配对区间为 [+0.0254, +0.0470]。相对[等权融合](reports/10-fiqa-transfer/learned-vs-blend/comparison.json)提高 0.0225，区间为 [+0.0135, +0.0315]。SciFact 上相对等权的区间跨零。
+
+本轮两域均用 BF16、同一份模型和相同批量。旧版 SciFact 使用 CPU FP32，结果另列。FiQA2018 的初排指标在前一轮已知，未用其相关性标注拟合排序器或选取超参数。[实验前锁定的方案](https://github.com/yang07-29/rank1-adaptive-search/commit/2baad18) · [损失函数与防泄漏检查](docs/transfer-protocol.md) · [查询案例](docs/experiments.md#11--冻结成对排序器)
+
+**离线演示**　第一条命令仅用 Python 3.10+ 标准库，从数值记录复算 4,740 条查询级排序。第二条使用 NumPy 重新训练两个模型及各自的五折版本。均无需联网或下载原模型。
+
+~~~bash
+python scripts/replay_transfer.py --qid 6800
+python scripts/replay_transfer.py --refit
+~~~
+
+## 大模型为什么把正例从第 1 名挤到第 13 名
 
 在 SciFact 全部 300 条查询上，混合召回后把前 20 篇交给自己微调的 Qwen2.5-1.5B 分类器。完全按模型分数排序时，nDCG@10 从 **0.7235 降到 0.7094**。让初排和模型各投一票，通过等权倒数排名融合保留两路信息，结果升至 **0.7472**。两种重排共用 6,000 个分数，没有增加模型调用。
 
@@ -18,7 +40,7 @@
 | 混合初排 → 仅按分类器排序 | 0.7094 | 相对混合初排 −0.0141 | [−0.0418, +0.0134] |
 | 混合初排 → 初排与分类器名次融合 | **0.7472** | 相对混合初排 +0.0237 | [+0.0087, +0.0385] |
 
-融合相对[纯分类器排序](reports/08-blend-rrf-label/vs-model/comparison.json)有 69 胜、200 平、31 负。相对[公开 BM25](reports/08-blend-rrf-label/vs-bm25/comparison.json)的总差值为 +0.0602，其中包含召回和排序两处改动。方案由 SciFact 退步案例启发，属于探索性结果。FiQA2018 用于初排和候选预算迁移，尚未验证这条重排路径。
+融合相对[纯分类器排序](reports/08-blend-rrf-label/vs-model/comparison.json)有 69 胜、200 平、31 负。相对[公开 BM25](reports/08-blend-rrf-label/vs-bm25/comparison.json)的总差值为 +0.0602，其中包含召回和排序两处改动。这是第一轮 CPU FP32 的探索性实验。新一轮在两个领域都使用 BF16，单独记录了[运行配置变化的影响](reports/10-scifact-transfer/bf16-vs-fp32/comparison.json)。
 
 **本地演示**　只需 Python 3.10+，无需下载权重。脚本从归档分数和正例位置重新计算三种次序，核对全部 900 条查询级记录。星号标出已标注正例。
 
@@ -76,6 +98,7 @@ python scripts/replay_demo.py --qid 1362
 | 推理重排 | 上游评分类，两阶段生成计数，按输入指纹与文档顺序校验断点 | [评分](scripts/run_rank1.py) · [兼容后端](scripts/hf_backend.py) |
 | 监督微调 | Qwen2.5-1.5B，LoRA 秩 32，比较标签监督、推理监督与高重叠负例 | [数据清理和训练](train_ext/README.md) · [同候选比较](slurm/eval_merged.sbatch) |
 | 排序融合 | 对同一候选集保留初排名次，固定参数后比较两种排序 | [回放任务](slurm/blend.sbatch) · [离线演示](scripts/replay_demo.py) |
+| 学习排序 | 查询等权的成对逻辑损失，五折预测、冻结迁移与分类特征消融 | [拟合](scripts/pairwise_rank.py) · [离线重训](scripts/replay_transfer.py) |
 
 **一次融合失败。** 查询 1363 的已标注相关文档排在 BM25 首位，BGE 的前 100 篇中没有它。融合时两路共同命中的文档累积分数更高，导致该正例跌到第 16 位。可对照查询 239，两路分别排在第 13、11 位的正例融合后升至第 2 位。[逐查询变化](reports/02-scifact-hybrid/rrf-vs-bm25/changes.csv)
 

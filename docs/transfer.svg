@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 500" width="1120" height="500" role="img">
+<title>在 SciFact 拟合，冻结参数后迁移到 FiQA2018</title>
+<rect width="1120" height="500" rx="14" fill="#f7fafc"/>
+<g font-family="Segoe UI,Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif">
+<text x="30" y="43" fill="#102d42" font-size="26" font-weight="700" text-anchor="start">学到的排序规则能否迁移到金融问答？</text>
+<text x="1090" y="42" fill="#496175" font-size="17" font-weight="400" text-anchor="end">FiQA2018    /    648 条查询</text>
+<text x="30" y="78" fill="#496175" font-size="17" font-weight="400" text-anchor="start">仅用 SciFact 标注拟合，冻结后评估。分类器和两种融合方法共用同一批 12,960 个分数。</text>
+<rect x="30.00" y="98" width="1060.00" height="1" rx="0" fill="#d5e2e9"/>
+<rect x="525.00" y="119" width="1.00" height="275" rx="0" fill="#d5e2e9"/>
+<text x="30" y="140" fill="#102d42" font-size="20" font-weight="700" text-anchor="start">各方案的 nDCG@10</text>
+<text x="557" y="140" fill="#102d42" font-size="20" font-weight="700" text-anchor="start">学习全部特征相对三个对照的差值</text>
+<text x="30" y="183" fill="#102d42" font-size="16" font-weight="400" text-anchor="start">混合初排</text>
+<rect x="176.00" y="172" width="210.00" height="9" rx="4" fill="#dfebf0"/>
+<rect x="176.00" y="172" width="168.87" height="9" rx="4" fill="#7a99ac"/>
+<text x="489" y="183" fill="#102d42" font-size="17" font-weight="400" text-anchor="end">0.36187</text>
+<text x="30" y="222" fill="#102d42" font-size="16" font-weight="400" text-anchor="start">仅按分类器排序</text>
+<rect x="176.00" y="211" width="210.00" height="9" rx="4" fill="#dfebf0"/>
+<rect x="176.00" y="211" width="171.18" height="9" rx="4" fill="#7a99ac"/>
+<text x="489" y="222" fill="#102d42" font-size="17" font-weight="400" text-anchor="end">0.36682</text>
+<text x="30" y="261" fill="#102d42" font-size="16" font-weight="400" text-anchor="start">仅用召回特征</text>
+<rect x="176.00" y="250" width="210.00" height="9" rx="4" fill="#dfebf0"/>
+<rect x="176.00" y="250" width="179.60" height="9" rx="4" fill="#7a99ac"/>
+<text x="489" y="261" fill="#102d42" font-size="17" font-weight="400" text-anchor="end">0.38485</text>
+<text x="30" y="300" fill="#102d42" font-size="16" font-weight="400" text-anchor="start">等权名次融合</text>
+<rect x="176.00" y="289" width="210.00" height="9" rx="4" fill="#dfebf0"/>
+<rect x="176.00" y="289" width="185.88" height="9" rx="4" fill="#7a99ac"/>
+<text x="489" y="300" fill="#102d42" font-size="17" font-weight="400" text-anchor="end">0.39831</text>
+<text x="30" y="339" fill="#102d42" font-size="16" font-weight="400" text-anchor="start">单路 BGE</text>
+<rect x="176.00" y="328" width="210.00" height="9" rx="4" fill="#dfebf0"/>
+<rect x="176.00" y="328" width="188.29" height="9" rx="4" fill="#7a99ac"/>
+<text x="489" y="339" fill="#102d42" font-size="17" font-weight="400" text-anchor="end">0.40347</text>
+<rect x="20.00" y="353" width="483.00" height="36" rx="6" fill="#daf2eb"/>
+<text x="30" y="378" fill="#006b63" font-size="16" font-weight="700" text-anchor="start">学习全部特征</text>
+<rect x="176.00" y="367" width="210.00" height="9" rx="4" fill="#dfebf0"/>
+<rect x="176.00" y="367" width="196.40" height="9" rx="4" fill="#006b63"/>
+<text x="489" y="378" fill="#006b63" font-size="17" font-weight="700" text-anchor="end">0.42085</text>
+<text x="557" y="188" fill="#102d42" font-size="16" font-weight="700" text-anchor="start">等权名次融合</text>
+<text x="840" y="188" fill="#006b63" font-size="17" font-weight="700" text-anchor="end">+0.02254</text>
+<text x="1086" y="188" fill="#496175" font-size="16" font-weight="400" text-anchor="end">[+0.01352, +0.03147]</text>
+<rect x="565.00" y="210" width="510.00" height="2" rx="0" fill="#d5e2e9"/>
+<rect x="612.23" y="200" width="1.60" height="22" rx="0" fill="#496175"/>
+<rect x="739.97" y="209" width="169.50" height="4" rx="2" fill="#006b63"/>
+<rect x="738.97" y="204" width="2.00" height="14" rx="0" fill="#006b63"/>
+<rect x="908.46" y="204" width="2.00" height="14" rx="0" fill="#006b63"/>
+<circle cx="825.10" cy="211" r="6.4" fill="#006b63" stroke="white" stroke-width="2"/>
+<text x="557" y="267" fill="#102d42" font-size="16" font-weight="700" text-anchor="start">单路 BGE</text>
+<text x="840" y="267" fill="#006b63" font-size="17" font-weight="700" text-anchor="end">+0.01738</text>
+<text x="1086" y="267" fill="#496175" font-size="16" font-weight="400" text-anchor="end">[+0.00281, +0.03244]</text>
+<rect x="565.00" y="289" width="510.00" height="2" rx="0" fill="#d5e2e9"/>
+<rect x="612.23" y="279" width="1.60" height="22" rx="0" fill="#496175"/>
+<rect x="638.77" y="288" width="279.82" height="4" rx="2" fill="#006b63"/>
+<rect x="637.77" y="283" width="2.00" height="14" rx="0" fill="#006b63"/>
+<rect x="917.60" y="283" width="2.00" height="14" rx="0" fill="#006b63"/>
+<circle cx="776.35" cy="290" r="6.4" fill="#006b63" stroke="white" stroke-width="2"/>
+<text x="557" y="346" fill="#102d42" font-size="16" font-weight="700" text-anchor="start">仅用召回特征</text>
+<text x="840" y="346" fill="#006b63" font-size="17" font-weight="700" text-anchor="end">+0.03600</text>
+<text x="1086" y="346" fill="#496175" font-size="16" font-weight="400" text-anchor="end">[+0.02539, +0.04699]</text>
+<rect x="565.00" y="368" width="510.00" height="2" rx="0" fill="#d5e2e9"/>
+<rect x="612.23" y="358" width="1.60" height="22" rx="0" fill="#496175"/>
+<rect x="852.06" y="367" width="204.05" height="4" rx="2" fill="#006b63"/>
+<rect x="851.06" y="362" width="2.00" height="14" rx="0" fill="#006b63"/>
+<rect x="1055.11" y="362" width="2.00" height="14" rx="0" fill="#006b63"/>
+<circle cx="952.27" cy="369" r="6.4" fill="#006b63" stroke="white" stroke-width="2"/>
+<text x="608" y="397" fill="#496175" font-size="14" font-weight="400" text-anchor="start">0</text>
+<rect x="30.00" y="414" width="1060.00" height="1" rx="0" fill="#d5e2e9"/>
+<text x="30" y="447" fill="#496175" font-size="16" font-weight="400" text-anchor="start">右图为按查询配对抽样 5,000 次得到的 95% 区间。点为平均差值，零线右侧表示学习全部特征得分更高。</text>
+<text x="30" y="476" fill="#496175" font-size="16" font-weight="400" text-anchor="start">仅用召回特征的对照移除分类器名次和概率后重新训练。单路 BGE 使用独立候选集，其余方案共享前 20 篇。</text>
+</g></svg>
