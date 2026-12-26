@@ -1,74 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="416" viewBox="0 0 1000 416" role="img" aria-labelledby="title desc">
-<title id="title">Change in first-stage nDCG@10</title>
-<desc id="desc">Paired 95% query bootstrap intervals for BGE and reciprocal rank fusion.</desc>
-<rect width="1000" height="416" rx="14" fill="#f8fafc"/>
-<g font-family="Inter,Segoe UI,Arial,sans-serif" fill="#0f2437">
-<text x="24.00" y="35" font-size="22" font-weight="700" fill="#0f2437" text-anchor="start">First-stage retrieval  /  Change in nDCG@10</text>
-<text x="24.00" y="61" font-size="15" font-weight="400" fill="#43596d" text-anchor="start">Each row compares the same queries. Positive values favor the first method.</text>
-<text x="24.00" y="98" font-size="14" font-weight="600" fill="#0f2437" text-anchor="start">Corpus</text>
-<text x="134.00" y="98" font-size="14" font-weight="600" fill="#0f2437" text-anchor="start">Comparison</text>
-<text x="738.00" y="98" font-size="14" font-weight="600" fill="#0f2437" text-anchor="start">Change      [95% paired interval]</text>
-<path d="M282.00 113 L282.00 361" stroke="#dae3eb" stroke-width="1"/>
-<text x="282.00" y="98" font-size="13" font-weight="400" fill="#43596d" text-anchor="middle">-0.10</text>
-<path d="M350.67 113 L350.67 361" stroke="#dae3eb" stroke-width="1"/>
-<text x="350.67" y="98" font-size="13" font-weight="400" fill="#43596d" text-anchor="middle">-0.05</text>
-<path d="M419.33 113 L419.33 361" stroke="#74869a" stroke-width="1.7"/>
-<text x="419.33" y="98" font-size="13" font-weight="400" fill="#43596d" text-anchor="middle">0.00</text>
-<path d="M488.00 113 L488.00 361" stroke="#dae3eb" stroke-width="1"/>
-<text x="488.00" y="98" font-size="13" font-weight="400" fill="#43596d" text-anchor="middle">0.05</text>
-<path d="M556.67 113 L556.67 361" stroke="#dae3eb" stroke-width="1"/>
-<text x="556.67" y="98" font-size="13" font-weight="400" fill="#43596d" text-anchor="middle">0.10</text>
-<path d="M625.33 113 L625.33 361" stroke="#dae3eb" stroke-width="1"/>
-<text x="625.33" y="98" font-size="13" font-weight="400" fill="#43596d" text-anchor="middle">0.15</text>
-<path d="M694.00 113 L694.00 361" stroke="#dae3eb" stroke-width="1"/>
-<text x="694.00" y="98" font-size="13" font-weight="400" fill="#43596d" text-anchor="middle">0.20</text>
-<text x="24.00" y="137" font-size="16" font-weight="700" fill="#0f2437" text-anchor="start">SciFact</text>
-<text x="24.00" y="159" font-size="14" font-weight="400" fill="#43596d" text-anchor="start">n = 300</text>
-<text x="134.00" y="138" font-size="15" font-weight="400" fill="#0f2437" text-anchor="start">BGE vs BM25</text>
-<path d="M413.45 133 L497.11 133" stroke="#4e6385" stroke-width="3"/>
-<path d="M413.45 128 L413.45 138" stroke="#4e6385" stroke-width="2"/>
-<path d="M497.11 128 L497.11 138" stroke="#4e6385" stroke-width="2"/>
-<circle cx="454.59" cy="133" r="6" fill="#4e6385" stroke="white" stroke-width="1.5"/>
-<text x="738.00" y="138" font-size="16" font-weight="700" fill="#4e6385" text-anchor="start">+0.0257</text>
-<text x="820.00" y="138" font-size="15" font-weight="400" fill="#0f2437" text-anchor="start">[-0.0043, +0.0566]</text>
-<text x="134.00" y="178" font-size="15" font-weight="400" fill="#0f2437" text-anchor="start">RRF vs BM25</text>
-<path d="M441.02 173 L498.13 173" stroke="#116962" stroke-width="3"/>
-<path d="M441.02 168 L441.02 178" stroke="#116962" stroke-width="2"/>
-<path d="M498.13 168 L498.13 178" stroke="#116962" stroke-width="2"/>
-<circle cx="469.45" cy="173" r="6" fill="#116962" stroke="white" stroke-width="1.5"/>
-<text x="738.00" y="178" font-size="16" font-weight="700" fill="#116962" text-anchor="start">+0.0365</text>
-<text x="820.00" y="178" font-size="15" font-weight="400" fill="#0f2437" text-anchor="start">[+0.0158, +0.0574]</text>
-<text x="134.00" y="218" font-size="15" font-weight="400" fill="#0f2437" text-anchor="start">RRF vs BGE</text>
-<path d="M405.36 213 L462.56 213" stroke="#4e6385" stroke-width="3"/>
-<path d="M405.36 208 L405.36 218" stroke="#4e6385" stroke-width="2"/>
-<path d="M462.56 208 L462.56 218" stroke="#4e6385" stroke-width="2"/>
-<circle cx="434.19" cy="213" r="6" fill="#4e6385" stroke="white" stroke-width="1.5"/>
-<text x="738.00" y="218" font-size="16" font-weight="700" fill="#4e6385" text-anchor="start">+0.0108</text>
-<text x="820.00" y="218" font-size="15" font-weight="400" fill="#0f2437" text-anchor="start">[-0.0102, +0.0315]</text>
-<text x="24.00" y="267" font-size="16" font-weight="700" fill="#0f2437" text-anchor="start">FiQA2018</text>
-<text x="24.00" y="289" font-size="14" font-weight="400" fill="#43596d" text-anchor="start">n = 648</text>
-<path d="M24.00 238 L976.00 238" stroke="#c4d2dc" stroke-width="1"/>
-<text x="134.00" y="268" font-size="15" font-weight="400" fill="#0f2437" text-anchor="start">BGE vs BM25</text>
-<path d="M595.78 263 L660.67 263" stroke="#116962" stroke-width="3"/>
-<path d="M595.78 258 L595.78 268" stroke="#116962" stroke-width="2"/>
-<path d="M660.67 258 L660.67 268" stroke="#116962" stroke-width="2"/>
-<circle cx="628.20" cy="263" r="6" fill="#116962" stroke="white" stroke-width="1.5"/>
-<text x="738.00" y="268" font-size="16" font-weight="700" fill="#116962" text-anchor="start">+0.1521</text>
-<text x="820.00" y="268" font-size="15" font-weight="400" fill="#0f2437" text-anchor="start">[+0.1285, +0.1757]</text>
-<text x="134.00" y="308" font-size="15" font-weight="400" fill="#0f2437" text-anchor="start">RRF vs BM25</text>
-<path d="M550.01 303 L592.85 303" stroke="#116962" stroke-width="3"/>
-<path d="M550.01 298 L550.01 308" stroke="#116962" stroke-width="2"/>
-<path d="M592.85 298 L592.85 308" stroke="#116962" stroke-width="2"/>
-<circle cx="571.06" cy="303" r="6" fill="#116962" stroke="white" stroke-width="1.5"/>
-<text x="738.00" y="308" font-size="16" font-weight="700" fill="#116962" text-anchor="start">+0.1105</text>
-<text x="820.00" y="308" font-size="15" font-weight="400" fill="#0f2437" text-anchor="start">[+0.0952, +0.1263]</text>
-<text x="134.00" y="348" font-size="15" font-weight="400" fill="#0f2437" text-anchor="start">RRF vs BGE</text>
-<path d="M338.71 343 L385.82 343" stroke="#a73f24" stroke-width="3"/>
-<path d="M338.71 338 L338.71 348" stroke="#a73f24" stroke-width="2"/>
-<path d="M385.82 338 L385.82 348" stroke="#a73f24" stroke-width="2"/>
-<circle cx="362.19" cy="343" r="6" fill="#a73f24" stroke="white" stroke-width="1.5"/>
-<text x="738.00" y="348" font-size="16" font-weight="700" fill="#a73f24" text-anchor="start">-0.0416</text>
-<text x="820.00" y="348" font-size="15" font-weight="400" fill="#0f2437" text-anchor="start">[-0.0587, -0.0244]</text>
-<text x="24.00" y="394" font-size="14" font-weight="400" fill="#43596d" text-anchor="start">5,000 paired resamples per comparison. Intervals are unadjusted for multiple comparisons.</text>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="304" viewBox="0 0 1000 304" role="img" aria-labelledby="title desc">
+<title id="title">两组检索方法的 nDCG@10 差值</title>
+<desc id="desc">以第一种方法减去第二种方法。每行上方蓝色圆点表示 SciFact，下方红色方块表示 FiQA2018。</desc>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<path d="M201.00,25.00 L231.00,25.00" fill="none" stroke="#174f95" stroke-width="2" stroke-linejoin="round" opacity="1"/>
+<circle cx="216.00" cy="25.00" r="6" stroke="white" stroke-width="1.7" fill="#174f95"/>
+<text x="240.00" y="31.00" fill="#1a2026" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" font-style="normal">SciFact</text>
+<path d="M345.00,25.00 L375.00,25.00" fill="none" stroke="#b54322" stroke-width="2" stroke-linejoin="round" opacity="1"/>
+<rect x="354.00" y="19.00" width="12" height="12" stroke="white" stroke-width="1.7" fill="#b54322"/>
+<text x="384.00" y="31.00" fill="#1a2026" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" font-style="normal">FiQA2018</text>
+<text x="942.00" y="31.00" fill="#1a2026" text-anchor="end" font-family="Georgia, Times New Roman, Times, serif" font-size="18" font-weight="400" font-style="normal">Δ nDCG@10   (95% CI)</text>
+<path d="M282.18,47.00 L282.18,261.00" fill="none" stroke="#dce1e4" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="282.18" y="286.00" fill="#515b62" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">−0.05</text>
+<path d="M414.14,47.00 L414.14,261.00" fill="none" stroke="#515b62" stroke-width="1.2" stroke-linejoin="round" opacity="1" stroke-dasharray="5 4"/>
+<text x="414.14" y="286.00" fill="#515b62" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">0</text>
+<path d="M546.11,47.00 L546.11,261.00" fill="none" stroke="#dce1e4" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="546.11" y="286.00" fill="#515b62" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">0.05</text>
+<path d="M678.07,47.00 L678.07,261.00" fill="none" stroke="#dce1e4" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="678.07" y="286.00" fill="#515b62" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">0.10</text>
+<path d="M810.04,47.00 L810.04,261.00" fill="none" stroke="#dce1e4" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="810.04" y="286.00" fill="#515b62" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">0.15</text>
+<path d="M942.00,47.00 L942.00,261.00" fill="none" stroke="#dce1e4" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="942.00" y="286.00" fill="#515b62" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">0.20</text>
+<path d="M203.00,261.00 L942.00,261.00" fill="none" stroke="#515b62" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="21.00" y="89.00" fill="#1a2026" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" font-style="normal">BGE − BM25</text>
+<path d="M402.83,70.50 L563.61,70.50" fill="none" stroke="#174f95" stroke-width="2.1" stroke-linejoin="round" opacity="1"/>
+<path d="M402.83,65.50 L402.83,75.50" fill="none" stroke="#174f95" stroke-width="1.8" stroke-linejoin="round" opacity="1"/>
+<path d="M563.61,65.50 L563.61,75.50" fill="none" stroke="#174f95" stroke-width="1.8" stroke-linejoin="round" opacity="1"/>
+<circle cx="481.90" cy="70.50" r="6.4" stroke="white" stroke-width="1.7" fill="#174f95"/>
+<text x="574.61" y="75.50" fill="#174f95" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">+0.0257</text>
+<path d="M753.24,95.50 L877.94,95.50" fill="none" stroke="#b54322" stroke-width="2.1" stroke-linejoin="round" opacity="1"/>
+<path d="M753.24,90.50 L753.24,100.50" fill="none" stroke="#b54322" stroke-width="1.8" stroke-linejoin="round" opacity="1"/>
+<path d="M877.94,90.50 L877.94,100.50" fill="none" stroke="#b54322" stroke-width="1.8" stroke-linejoin="round" opacity="1"/>
+<rect x="809.14" y="89.10" width="12.8" height="12.8" stroke="white" stroke-width="1.7" fill="#b54322"/>
+<text x="742.24" y="100.50" fill="#b54322" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">+0.1521</text>
+<text x="21.00" y="160.00" fill="#1a2026" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" font-style="normal">RRF − BM25</text>
+<path d="M455.82,141.50 L565.58,141.50" fill="none" stroke="#174f95" stroke-width="2.1" stroke-linejoin="round" opacity="1"/>
+<path d="M455.82,136.50 L455.82,146.50" fill="none" stroke="#174f95" stroke-width="1.8" stroke-linejoin="round" opacity="1"/>
+<path d="M565.58,136.50 L565.58,146.50" fill="none" stroke="#174f95" stroke-width="1.8" stroke-linejoin="round" opacity="1"/>
+<circle cx="510.46" cy="141.50" r="6.4" stroke="white" stroke-width="1.7" fill="#174f95"/>
+<text x="576.58" y="146.50" fill="#174f95" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">+0.0365</text>
+<path d="M665.28,166.50 L747.60,166.50" fill="none" stroke="#b54322" stroke-width="2.1" stroke-linejoin="round" opacity="1"/>
+<path d="M665.28,161.50 L665.28,171.50" fill="none" stroke="#b54322" stroke-width="1.8" stroke-linejoin="round" opacity="1"/>
+<path d="M747.60,161.50 L747.60,171.50" fill="none" stroke="#b54322" stroke-width="1.8" stroke-linejoin="round" opacity="1"/>
+<rect x="699.33" y="160.10" width="12.8" height="12.8" stroke="white" stroke-width="1.7" fill="#b54322"/>
+<text x="758.60" y="171.50" fill="#b54322" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">+0.1105</text>
+<text x="21.00" y="231.00" fill="#1a2026" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" font-style="normal">RRF − BGE</text>
+<path d="M387.29,212.50 L497.21,212.50" fill="none" stroke="#174f95" stroke-width="2.1" stroke-linejoin="round" opacity="1"/>
+<path d="M387.29,207.50 L387.29,217.50" fill="none" stroke="#174f95" stroke-width="1.8" stroke-linejoin="round" opacity="1"/>
+<path d="M497.21,207.50 L497.21,217.50" fill="none" stroke="#174f95" stroke-width="1.8" stroke-linejoin="round" opacity="1"/>
+<circle cx="442.70" cy="212.50" r="6.4" stroke="white" stroke-width="1.7" fill="#174f95"/>
+<text x="508.21" y="217.50" fill="#174f95" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">+0.0108</text>
+<path d="M259.21,237.50 L349.74,237.50" fill="none" stroke="#b54322" stroke-width="2.1" stroke-linejoin="round" opacity="1"/>
+<path d="M259.21,232.50 L259.21,242.50" fill="none" stroke="#b54322" stroke-width="1.8" stroke-linejoin="round" opacity="1"/>
+<path d="M349.74,232.50 L349.74,242.50" fill="none" stroke="#b54322" stroke-width="1.8" stroke-linejoin="round" opacity="1"/>
+<rect x="297.93" y="231.10" width="12.8" height="12.8" stroke="white" stroke-width="1.7" fill="#b54322"/>
+<text x="248.21" y="242.50" fill="#b54322" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">−0.0416</text>
 </svg>

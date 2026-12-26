@@ -1,106 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="532" viewBox="0 0 1120 532" role="img" aria-labelledby="title desc">
-<title id="title">SciFact 上 Rank1 等预算重排回放</title>
-<desc id="desc">共 300 条查询。表格给出六种方案的排序质量、文档对数和生成量。右图比较学习路由相对三种等预算对照的平均差值及其 95% 配对区间。</desc>
-<rect x="0.5" y="0.5" width="1119" height="531" rx="15" fill="#f8fafc" stroke="#d8e2e9"/>
-<g font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" style="font-variant-numeric:tabular-nums">
-<text x="30" y="42" font-size="26" fill="#102d42" font-weight="700" text-anchor="start">SciFact  ·  Rank1 重排预算回放</text>
-<text x="1090" y="40" font-size="16" fill="#485e71" font-weight="500" text-anchor="end">300 条查询   /   相同模型分数</text>
-<text x="30" y="75" font-size="17" fill="#485e71" font-weight="400" text-anchor="start">每种等预算方案都处理 10,800 个查询与文档配对，平均每条查询重排 36 篇。固定 20 篇和 100 篇作为额外对照。</text>
-<path d="M30.00,94 L1090.00,94" stroke="#d7e2e9" stroke-width="1" fill="none"/>
-<path d="M566.00,115 L566.00,425" stroke="#d7e2e9" stroke-width="1" fill="none"/>
-<text x="30" y="132" font-size="20" fill="#102d42" font-weight="700" text-anchor="start">排序质量与生成量</text>
-<text x="30" y="166" font-size="15" fill="#485e71" font-weight="600" text-anchor="start">重排方案</text>
-<text x="231" y="166" font-size="15" fill="#485e71" font-weight="600" text-anchor="end">文档对</text>
-<text x="328" y="166" font-size="15" fill="#485e71" font-weight="600" text-anchor="end">nDCG@10</text>
-<text x="535" y="166" font-size="15" fill="#485e71" font-weight="600" text-anchor="end">生成 token 总数</text>
-<path d="M30.00,178 L535.00,178" stroke="#d7e2e9" stroke-width="1" fill="none"/>
-<text x="30" y="207" font-size="16" fill="#102d42" font-weight="400" text-anchor="start">固定 20 篇</text>
-<text x="231" y="207" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">6,000</text>
-<text x="328" y="207" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">0.72679</text>
-<rect x="351" y="197" width="77.00" height="8" rx="4" fill="#dbe5eb"/>
-<rect x="351" y="197" width="15.67" height="8" rx="4" fill="#7490a9"/>
-<text x="535" y="207" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">1,975,632</text>
-<path d="M30.00,221 L535.00,221" stroke="#d7e2e9" stroke-width="1" fill="none"/>
-<text x="30" y="247" font-size="16" fill="#102d42" font-weight="400" text-anchor="start">固定 36 篇</text>
-<text x="231" y="247" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">10,800</text>
-<text x="328" y="247" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">0.72168</text>
-<rect x="351" y="237" width="77.00" height="8" rx="4" fill="#dbe5eb"/>
-<rect x="351" y="237" width="27.99" height="8" rx="4" fill="#7490a9"/>
-<text x="535" y="247" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">3,529,607</text>
-<text x="30" y="287" font-size="16" fill="#102d42" font-weight="400" text-anchor="start">分差路由</text>
-<text x="231" y="287" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">10,800</text>
-<text x="328" y="287" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">0.72412</text>
-<rect x="351" y="277" width="77.00" height="8" rx="4" fill="#dbe5eb"/>
-<rect x="351" y="277" width="28.03" height="8" rx="4" fill="#7490a9"/>
-<text x="535" y="287" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">3,534,823</text>
-<text x="30" y="327" font-size="16" fill="#102d42" font-weight="400" text-anchor="start">随机分配期望</text>
-<text x="231" y="327" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">10,800</text>
-<text x="328" y="327" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">0.72397</text>
-<rect x="351" y="317" width="77.00" height="8" rx="4" fill="#dbe5eb"/>
-<rect x="351" y="317" width="27.93" height="8" rx="4" fill="#7490a9"/>
-<text x="535" y="327" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">3,522,643</text>
-<rect x="20" y="342" width="526.00" height="38" rx="7" fill="#dcf2ed"/>
-<text x="30" y="367" font-size="16" fill="#006b63" font-weight="700" text-anchor="start">学习路由（折外）</text>
-<text x="231" y="367" font-size="16" fill="#006b63" font-weight="700" text-anchor="end">10,800</text>
-<text x="328" y="367" font-size="16" fill="#006b63" font-weight="700" text-anchor="end">0.72660</text>
-<rect x="351" y="357" width="77.00" height="8" rx="4" fill="#dbe5eb"/>
-<rect x="351" y="357" width="28.23" height="8" rx="4" fill="#006b63"/>
-<text x="535" y="367" font-size="16" fill="#006b63" font-weight="700" text-anchor="end">3,559,736</text>
-<path d="M30.00,381 L535.00,381" stroke="#d7e2e9" stroke-width="1" fill="none"/>
-<text x="30" y="407" font-size="16" fill="#102d42" font-weight="400" text-anchor="start">固定 100 篇</text>
-<text x="231" y="407" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">30,000</text>
-<text x="328" y="407" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">0.71265</text>
-<rect x="351" y="397" width="77.00" height="8" rx="4" fill="#dbe5eb"/>
-<rect x="351" y="397" width="77.00" height="8" rx="4" fill="#7490a9"/>
-<text x="535" y="407" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">9,710,688</text>
-<text x="595" y="132" font-size="20" fill="#102d42" font-weight="700" text-anchor="start">学习路由相对各对照的 nDCG@10 差值</text>
-<text x="595" y="163" font-size="15" fill="#485e71" font-weight="400" text-anchor="start">点为平均差，横线为 95% 配对区间。正值表示学习路由更高。</text>
-<text x="595" y="201" font-size="16" fill="#102d42" font-weight="600" text-anchor="start">对照 · 固定 36 篇</text>
-<text x="858" y="201" font-size="16" fill="#405f86" font-weight="700" text-anchor="end">+0.00492</text>
-<text x="1090" y="201" font-size="15" fill="#485e71" font-weight="400" text-anchor="end">[−0.00526, +0.01482]</text>
-<path d="M612.00,223 L1074.00,223" stroke="#d5dfe7" stroke-width="1.5" fill="none"/>
-<path d="M612.00,218 L612.00,228" stroke="#bfced9" stroke-width="1.5" fill="none"/>
-<path d="M727.50,218 L727.50,228" stroke="#bfced9" stroke-width="1.5" fill="none"/>
-<path d="M843.00,210 L843.00,236" stroke="#688092" stroke-width="1.5" fill="none"/>
-<path d="M958.50,218 L958.50,228" stroke="#bfced9" stroke-width="1.5" fill="none"/>
-<path d="M1074.00,218 L1074.00,228" stroke="#bfced9" stroke-width="1.5" fill="none"/>
-<path d="M782.26,223 L1014.22,223" stroke="#405f86" stroke-width="3.5" fill="none"/>
-<path d="M782.26,217 L782.26,229" stroke="#405f86" stroke-width="2.5" fill="none"/>
-<path d="M1014.22,217 L1014.22,229" stroke="#405f86" stroke-width="2.5" fill="none"/>
-<circle cx="899.82" cy="223" r="6.5" fill="#405f86" stroke="#fff" stroke-width="1.8"/>
-<text x="595" y="281" font-size="16" fill="#102d42" font-weight="600" text-anchor="start">对照 · 分差路由</text>
-<text x="858" y="281" font-size="16" fill="#405f86" font-weight="700" text-anchor="end">+0.00247</text>
-<text x="1090" y="281" font-size="15" fill="#485e71" font-weight="400" text-anchor="end">[−0.00429, +0.00921]</text>
-<path d="M612.00,303 L1074.00,303" stroke="#d5dfe7" stroke-width="1.5" fill="none"/>
-<path d="M612.00,298 L612.00,308" stroke="#bfced9" stroke-width="1.5" fill="none"/>
-<path d="M727.50,298 L727.50,308" stroke="#bfced9" stroke-width="1.5" fill="none"/>
-<path d="M843.00,290 L843.00,316" stroke="#688092" stroke-width="1.5" fill="none"/>
-<path d="M958.50,298 L958.50,308" stroke="#bfced9" stroke-width="1.5" fill="none"/>
-<path d="M1074.00,298 L1074.00,308" stroke="#bfced9" stroke-width="1.5" fill="none"/>
-<path d="M793.47,303 L949.37,303" stroke="#405f86" stroke-width="3.5" fill="none"/>
-<path d="M793.47,297 L793.47,309" stroke="#405f86" stroke-width="2.5" fill="none"/>
-<path d="M949.37,297 L949.37,309" stroke="#405f86" stroke-width="2.5" fill="none"/>
-<circle cx="871.59" cy="303" r="6.5" fill="#405f86" stroke="#fff" stroke-width="1.8"/>
-<text x="595" y="361" font-size="16" fill="#102d42" font-weight="600" text-anchor="start">对照 · 随机分配期望</text>
-<text x="858" y="361" font-size="16" fill="#405f86" font-weight="700" text-anchor="end">+0.00263</text>
-<text x="1090" y="361" font-size="15" fill="#485e71" font-weight="400" text-anchor="end">[−0.00181, +0.00703]</text>
-<path d="M612.00,383 L1074.00,383" stroke="#d5dfe7" stroke-width="1.5" fill="none"/>
-<path d="M612.00,378 L612.00,388" stroke="#bfced9" stroke-width="1.5" fill="none"/>
-<path d="M727.50,378 L727.50,388" stroke="#bfced9" stroke-width="1.5" fill="none"/>
-<path d="M843.00,370 L843.00,396" stroke="#688092" stroke-width="1.5" fill="none"/>
-<path d="M958.50,378 L958.50,388" stroke="#bfced9" stroke-width="1.5" fill="none"/>
-<path d="M1074.00,378 L1074.00,388" stroke="#bfced9" stroke-width="1.5" fill="none"/>
-<path d="M822.09,383 L924.18,383" stroke="#405f86" stroke-width="3.5" fill="none"/>
-<path d="M822.09,377 L822.09,389" stroke="#405f86" stroke-width="2.5" fill="none"/>
-<path d="M924.18,377 L924.18,389" stroke="#405f86" stroke-width="2.5" fill="none"/>
-<circle cx="873.41" cy="383" r="6.5" fill="#405f86" stroke="#fff" stroke-width="1.8"/>
-<text x="595" y="422" font-size="14" fill="#485e71" font-weight="400" text-anchor="start">−0.02000</text>
-<text x="727.5" y="422" font-size="14" fill="#485e71" font-weight="400" text-anchor="middle">−0.01000</text>
-<text x="843" y="422" font-size="14" fill="#485e71" font-weight="400" text-anchor="middle">0</text>
-<text x="958.5" y="422" font-size="14" fill="#485e71" font-weight="400" text-anchor="middle">+0.01000</text>
-<text x="1090" y="422" font-size="14" fill="#485e71" font-weight="400" text-anchor="end">+0.02000</text>
-<path d="M30.00,444 L1090.00,444" stroke="#d7e2e9" stroke-width="1" fill="none"/>
-<text x="30" y="476" font-size="15" fill="#485e71" font-weight="400" text-anchor="start">按查询配对重采样 5,000 次，固定折外分配。随机分配取所有等配额抽样的解析期望，生成量四舍五入到整数。</text>
-<text x="30" y="505" font-size="15" fill="#485e71" font-weight="400" text-anchor="start">文档对数相同，生成 token 数仍可不同。离线分数回放不能衡量线上延迟。</text>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360" role="img" aria-labelledby="title desc">
+<title id="title">SciFact 固定候选深度与生成量</title>
+<desc id="desc">蓝线为相同 300 条查询每条重排 10 至 100 篇时的 nDCG@10，方块为五折学习路由。</desc>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="22.00" y="26.00" fill="#1a2026" text-anchor="start" font-family="Georgia, Times New Roman, Times, serif" font-size="18" font-weight="400" font-style="normal">nDCG@10</text>
+<path d="M88.00,286.00 L963.00,286.00" fill="none" stroke="#515b62" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="74.00" y="291.00" fill="#515b62" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">0.710</text>
+<path d="M88.00,238.00 L963.00,238.00" fill="none" stroke="#dce1e4" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="74.00" y="243.00" fill="#515b62" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">0.715</text>
+<path d="M88.00,190.00 L963.00,190.00" fill="none" stroke="#dce1e4" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="74.00" y="195.00" fill="#515b62" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">0.720</text>
+<path d="M88.00,142.00 L963.00,142.00" fill="none" stroke="#dce1e4" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="74.00" y="147.00" fill="#515b62" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">0.725</text>
+<path d="M88.00,94.00 L963.00,94.00" fill="none" stroke="#dce1e4" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="74.00" y="99.00" fill="#515b62" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">0.730</text>
+<path d="M88.00,46.00 L963.00,46.00" fill="none" stroke="#dce1e4" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="74.00" y="51.00" fill="#515b62" text-anchor="end" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">0.735</text>
+<path d="M111.65,286.00 L111.65,292.00" fill="none" stroke="#515b62" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="111.65" y="311.00" fill="#515b62" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">1</text>
+<path d="M206.24,286.00 L206.24,292.00" fill="none" stroke="#515b62" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="206.24" y="311.00" fill="#515b62" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">2</text>
+<path d="M300.84,286.00 L300.84,292.00" fill="none" stroke="#515b62" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="300.84" y="311.00" fill="#515b62" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">3</text>
+<path d="M395.43,286.00 L395.43,292.00" fill="none" stroke="#515b62" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="395.43" y="311.00" fill="#515b62" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">4</text>
+<path d="M490.03,286.00 L490.03,292.00" fill="none" stroke="#515b62" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="490.03" y="311.00" fill="#515b62" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">5</text>
+<path d="M584.62,286.00 L584.62,292.00" fill="none" stroke="#515b62" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="584.62" y="311.00" fill="#515b62" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">6</text>
+<path d="M679.22,286.00 L679.22,292.00" fill="none" stroke="#515b62" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="679.22" y="311.00" fill="#515b62" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">7</text>
+<path d="M773.81,286.00 L773.81,292.00" fill="none" stroke="#515b62" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="773.81" y="311.00" fill="#515b62" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">8</text>
+<path d="M868.41,286.00 L868.41,292.00" fill="none" stroke="#515b62" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="868.41" y="311.00" fill="#515b62" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">9</text>
+<path d="M963.00,286.00 L963.00,292.00" fill="none" stroke="#515b62" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<text x="963.00" y="311.00" fill="#515b62" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" font-style="normal">10</text>
+<text x="525.00" y="343.00" fill="#1a2026" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" font-style="normal">生成 token 总量（百万）</text>
+<path d="M111.83,143.69 L120.90,132.86 L130.14,93.55 L139.38,99.70 L148.53,89.16 L157.81,78.42 L166.97,103.02 L176.21,113.53 L185.52,127.82 L194.69,117.04 L203.94,124.78 L213.05,119.49 L222.36,125.07 L231.48,138.84 L240.72,110.94 L249.96,117.24 L259.05,128.87 L268.22,138.41 L277.32,150.43 L286.46,148.15 L295.68,141.66 L304.80,157.24 L313.89,159.46 L322.97,161.59 L332.83,149.71 L341.84,155.67 L350.94,173.88 L360.09,174.86 L369.28,188.77 L378.57,190.21 L387.86,192.65 L396.90,194.05 L406.00,198.14 L415.13,199.91 L424.19,199.91 L434.00,218.54 L443.66,218.54 L452.81,219.40 L461.94,215.85 L470.91,218.21 L480.04,236.57 L489.18,226.82 L498.25,227.21 L507.38,230.35 L516.54,232.31 L525.72,232.77 L534.68,242.75 L543.77,238.29 L552.86,241.22 L562.05,241.22 L571.20,241.60 L580.25,210.61 L589.39,210.61 L598.52,211.00 L607.65,211.38 L616.63,212.78 L625.74,212.78 L634.84,224.21 L643.94,224.21 L653.06,225.64 L662.24,225.64 L671.35,224.23 L680.47,224.69 L689.51,225.53 L698.54,226.27 L707.62,226.27 L716.75,239.52 L725.75,240.50 L734.94,241.48 L743.97,241.48 L753.13,241.48 L762.12,243.55 L771.38,243.55 L780.48,232.65 L789.56,232.65 L798.59,232.65 L807.73,232.65 L816.79,233.38 L825.91,234.37 L835.69,235.42 L844.79,235.42 L853.88,235.42 L862.96,237.64 L872.00,238.58 L881.09,238.58 L890.22,240.27 L899.27,245.44 L908.37,248.04 L917.44,248.04 L926.56,258.58 L935.63,260.56" fill="none" stroke="#174f95" stroke-width="2.6" stroke-linejoin="round" opacity="1"/>
+<path d="M203.94,124.78 L187.94,167.78" fill="none" stroke="#174f95" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<circle cx="203.94" cy="124.78" r="5.7" stroke="white" stroke-width="1.7" fill="#174f95"/>
+<text x="181.94" y="173.78" fill="#174f95" text-anchor="end" font-family="Georgia, Times New Roman, Times, serif" font-size="17" font-weight="400" font-style="normal">K=20  ·  0.7268</text>
+<path d="M350.94,173.88 L330.94,214.88" fill="none" stroke="#174f95" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<circle cx="350.94" cy="173.88" r="5.7" stroke="white" stroke-width="1.7" fill="#174f95"/>
+<text x="324.94" y="220.88" fill="#174f95" text-anchor="end" font-family="Georgia, Times New Roman, Times, serif" font-size="17" font-weight="400" font-style="normal">K=36  ·  0.7217</text>
+<path d="M935.63,260.56 L917.63,211.56" fill="none" stroke="#174f95" stroke-width="1.1" stroke-linejoin="round" opacity="1"/>
+<circle cx="935.63" cy="260.56" r="5.7" stroke="white" stroke-width="1.7" fill="#174f95"/>
+<text x="911.63" y="217.56" fill="#174f95" text-anchor="end" font-family="Georgia, Times New Roman, Times, serif" font-size="17" font-weight="400" font-style="normal">K=100  ·  0.7127</text>
+<rect x="347.09" y="119.96" width="13.4" height="13.4" stroke="white" stroke-width="1.7" fill="#b54322"/>
+<text x="368.79" y="132.66" fill="#b54322" text-anchor="start" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" font-style="normal">学习路由   0.7266</text>
 </svg>

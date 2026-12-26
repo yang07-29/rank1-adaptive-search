@@ -1,12 +1,10 @@
 # Rank1 Adaptive Search
 
-**在科学文献上学到的排序规则，换成金融问答还能用吗？**
-
-用 [Rank1 原版评分器](https://github.com/orionw/rank1/tree/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b)和公开 1.5B 权重在 A100 上完成 SciFact 的 30,000 对打分，比较混合检索、三组 Qwen LoRA 微调与推理预算分配。最后用 5,606 个文档偏好对训练轻量排序器，冻结参数后在金融问答上检查迁移效果。
+基于 [Rank1 原版评分器](https://github.com/orionw/rank1/tree/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b)的检索与重排实验。用公开 1.5B 权重在 A100 上完成 SciFact 的 30,000 对打分，比较混合检索、三组 Qwen LoRA 微调与推理预算分配。再用 5,606 个文档偏好对训练轻量排序器，冻结参数后在金融问答上检验迁移效果。
 
 [结果与逐项证据](docs/results.md) · [实验记录与失败案例](docs/experiments.md) · [完整复现指南](docs/reproduction.md) · [评测协议](docs/evaluation.md)
 
-## 从等权投票到学习排序
+## 从科学文献到金融问答
 
 **FiQA2018 上，学习排序的 nDCG@10 达到 0.4209。** 在全部 648 条查询上，原先的等权融合得到 0.3983，低于单路 BGE 的 0.4035。新排序器把检索名次与 Qwen 相关性分数结合起来，沿用等权融合已经计算的 12,960 个分类分数。相对等权融合，167 条查询改善、381 条不变、100 条退步。
 
@@ -15,9 +13,11 @@
 | [SciFact 五折折外，300 条](reports/06-scifact-rrf-bf16/eval/summary.json) | 0.7038 | 0.7438 | 0.7241 | **0.7521** |
 | [FiQA2018 冻结迁移，648 条](reports/06-fiqa-rrf-bf16/eval/summary.json) | 0.3668 | 0.3983 | 0.3849 | **0.4209** |
 
-![金融问答六种排序结果和三项配对差值](docs/transfer.svg)
+![金融问答中的两条标注答案。查询 6800 从第 14 名升至第 1 名，查询 4968 从第 2 名升至第 1 名又退至第 3 名。](docs/transfer.svg)
 
-**大模型特征值多少？** 从相同的训练对中移除分类器名次和条件概率，重新拟合。金融问答上的 nDCG@10 从 0.4209 回落到 0.3849。完整模型相对[这组消融](reports/10-fiqa-transfer/learned-vs-retrieval/comparison.json)提高 0.0360，95% 配对区间为 [+0.0254, +0.0470]。相对[等权融合](reports/10-fiqa-transfer/learned-vs-blend/comparison.json)提高 0.0225，区间为 [+0.0135, +0.0315]。SciFact 上相对等权的区间跨零。
+*图 1　同一批 20 篇候选经过三种排序。每条线代表一篇文档，彩色线标出唯一的已标注正例。名次越靠上越好。*
+
+移除分类器名次和条件概率后重新拟合，金融问答上的 nDCG@10 从 0.4209 回落到 0.3849。完整模型相对[这组消融](reports/10-fiqa-transfer/learned-vs-retrieval/comparison.json)提高 0.0360，95% 配对区间为 [+0.0254, +0.0470]。相对[等权融合](reports/10-fiqa-transfer/learned-vs-blend/comparison.json)提高 0.0225，区间为 [+0.0135, +0.0315]。SciFact 上相对等权的区间跨零。
 
 本轮两域均用 BF16、同一份模型和相同批量。旧版 SciFact 使用 CPU FP32，结果另列。FiQA2018 的初排指标在前一轮已知，未用其相关性标注拟合排序器或选取超参数。[实验前锁定的方案](https://github.com/yang07-29/rank1-adaptive-search/commit/2baad18) · [损失函数与防泄漏检查](docs/transfer-protocol.md) · [查询案例](docs/experiments.md#11--冻结成对排序器)
 
@@ -28,7 +28,7 @@ python scripts/replay_transfer.py --qid 6800
 python scripts/replay_transfer.py --refit
 ~~~
 
-## 大模型为什么把正例从第 1 名挤到第 13 名
+## SciFact 重排对照
 
 在 SciFact 全部 300 条查询上，混合召回后把前 20 篇交给自己微调的 Qwen2.5-1.5B 分类器。完全按模型分数排序时，nDCG@10 从 **0.7235 降到 0.7094**。让初排和模型各投一票，通过等权倒数排名融合保留两路信息，结果升至 **0.7472**。两种重排共用 6,000 个分数，没有增加模型调用。
 
@@ -51,7 +51,7 @@ python scripts/replay_demo.py --qid 1362
 
 查询 1292 的正例在初排、仅按模型排序、名次融合时分别排在第 1、13、5。查询 1362 则是第 15、1、8。保留初排名次有时能纠正模型的错误，也会削弱正确的改判。[复查融合方法与逐条结果](docs/experiments.md#08--保留初排名次)
 
-## Rank1 需要重排多少篇
+## 重排深度与推理成本
 
 在 SciFact 的 300 条查询上，按作者公开的 BM25 候选文件取前 100 篇，用 vLLM 0.7.2 调用原版评分器。共生成 **9,710,688 个 token**，6 对触及长度上限并补判。上游模型重排后 nDCG@10 为 **0.7127**，相比初排有 71 条改善、176 条不变、53 条退步。[评分配置](reports/01-scifact-rank1/config.json) · [完整评测](reports/01-scifact-rank1/eval/summary.json) · [分数缓存](reports/01-scifact-rank1/scores.jsonl)
 
@@ -59,7 +59,9 @@ python scripts/replay_demo.py --qid 1362
 
 同样使用 10,800 个候选对时，五折学习路由比固定取 36 篇高 0.00492，但相对三种等预算对照的区间都跨零。实际部署前应先验证简单策略。[实验设计与局限](docs/experiments.md#07--用原模型分数回放预算分配)
 
-![SciFact 上不同重排预算的质量、生成量和配对差值](docs/budget.svg)
+![SciFact 上固定深度的质量与生成量曲线，以及学习路由的实测点](docs/budget.svg)
+
+*图 2　蓝线逐一回放固定深度 K = 10 至 100，方块表示五折学习路由。横轴只统计选中候选的生成量。曲线用于探索，不能据此确定最佳部署深度。*
 
 ## 两个领域的检索结果
 
@@ -71,6 +73,8 @@ python scripts/replay_demo.py --qid 1362
 表内为初排 nDCG@10。¹ 加权 RRF 在 SciFact 报告五折折外结果，在 FiQA2018 使用源域冻结权重。两套数据合计 948 条查询，覆盖 62,821 篇文档。
 
 ![两套检索任务的 nDCG@10 配对差值与 95% 区间](docs/retrieval.svg)
+
+*图 3　前一种方法减去后一种方法。横线为按查询配对抽样 5,000 次得到的 95% 区间，竖虚线表示没有差异。*
 
 **改善候选池有效。** SciFact 的 300 条测试查询中，BM25 和 BGE 等权融合将 nDCG@10 从 0.6870 提高到 **0.7235**，Recall@100 从 0.9127 提高到 **0.9650**。前百至少命中一个正例的查询从 275 条增至 290 条。相对 BM25 的 nDCG@10 差值为 +0.0365，配对 bootstrap 的 95% 区间为 [+0.0158, +0.0574]。相对单独使用 BGE 的区间跨零。[查看比较](reports/02-scifact-hybrid/rrf-vs-bm25/comparison.json)
 

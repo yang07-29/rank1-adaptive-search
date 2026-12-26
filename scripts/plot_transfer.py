@@ -1,89 +1,50 @@
-"""Generate a FiQA2018 ranking and ablation plot from validated numeric reports."""
-import argparse
-from pathlib import Path
-import math
-from xml.sax.saxutils import escape
-from evaluate import read_json, digest
+"""Trace both a win and a loss through the same three rankings on FiQA2018."""
+from figure import Figure, render, INK, MUTED, BLUE, RUST
+from replay_transfer import reconstruct
+
+CASES = [("6800", "境外投资者申购美股新股", BLUE), ("4968", "低价股在没有新消息时大幅波动", RUST)]
+STAGES = [("initial", "混合初排"), ("blend@20", "等权融合"), ("learned@20", "学习排序")]
 
 
 def plot(root):
-    folder = root / "10-fiqa-transfer"
-    path = root / "06-fiqa-rrf-bf16/eval/summary.json"
-    results = read_json(path)
-    tabs = results["systems"]
-    n = results["n_queries"]
-    contrasts = []
-    for filename, title in (("learned-vs-blend", "等权名次融合"), ("learned-vs-dense", "单路 BGE"),
-                            ("learned-vs-retrieval", "仅用召回特征")):
-        obj = read_json(folder / filename / "comparison.json")
-        metric = obj["metrics"]["ndcg@10"]
-        if not (obj["experiment_report"] == digest(path) and obj["experiment"] == "learned@20"
-                and obj["n_queries"] == n == 648 and obj["resamples"] == 5000
-                and math.isclose(metric["after"], tabs["learned@20"]["ndcg@10"])
-                and math.isclose(metric["delta"], metric["after"] - metric["before"])):
-            raise ValueError(f"Unmatched evidence: {filename}")
-        contrasts.append((title, metric))
-    rows = [("混合初排", tabs["initial"]["ndcg@10"]), ("仅按分类器排序", tabs["rerank@20"]["ndcg@10"]),
-            ("仅用召回特征", contrasts[2][1]["before"]), ("等权名次融合", contrasts[0][1]["before"]),
-            ("单路 BGE", contrasts[1][1]["before"]), ("学习全部特征", tabs["learned@20"]["ndcg@10"])]
-    ink, muted, green, line = "#102d42", "#496175", "#006b63", "#d5e2e9"
-    items = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 500" width="1120" height="500" role="img">',
-             '<title>在 SciFact 拟合，冻结参数后迁移到 FiQA2018</title>',
-             '<rect width="1120" height="500" rx="14" fill="#f7fafc"/>',
-             '<g font-family="Segoe UI,Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif">']
-
-    def label(x, y, value, size=16, color=ink, bold=False, end=False):
-        items.append(f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" font-weight="{700 if bold else 400}" '
-                     f'text-anchor="{"end" if end else "start"}">{escape(value)}</text>')
-
-    def bar(x, y, width, height, color, radius=0):
-        items.append(f'<rect x="{x:.2f}" y="{y}" width="{width:.2f}" height="{height}" rx="{radius}" fill="{color}"/>')
-
-    label(30, 43, "学到的排序规则能否迁移到金融问答？", 26, bold=True)
-    label(1090, 42, "FiQA2018    /    648 条查询", 17, muted, end=True)
-    label(30, 78, "仅用 SciFact 标注拟合，冻结后评估。分类器和两种融合方法共用同一批 12,960 个分数。", 17, muted)
-    bar(30, 98, 1060, 1, line)
-    bar(525, 119, 1, 275, line)
-    label(30, 140, "各方案的 nDCG@10", 20, bold=True)
-    label(557, 140, "学习全部特征相对三个对照的差值", 20, bold=True)
-    for i, (name, value) in enumerate(rows):
-        y = 183 + 39*i
-        highlight = i == len(rows)-1
-        color = green if highlight else ink
-        if highlight:
-            bar(20, y-25, 483, 36, "#daf2eb", 6)
-        label(30, y, name, color=color, bold=highlight)
-        bar(176, y-11, 210, 9, "#dfebf0", 4)
-        bar(176, y-11, 210 * value / .45, 9, green if highlight else "#7a99ac", 4)
-        label(489, y, f"{value:.5f}", 17, color, highlight, True)
-    lo = min([0.0] + [m["ci95"][0] for _, m in contrasts])
-    hi = max([0.0] + [m["ci95"][1] for _, m in contrasts])
-    lower, upper = min(-.005, lo-.002), max(.005, hi+.002)
-    def x(v):
-        return 565 + 510 * (v-lower)/(upper-lower)
-    for i, (name, m) in enumerate(contrasts):
-        y = 188 + 79*i
-        a, b = m["ci95"]
-        color = green if a > 0 else "#405f86"
-        label(557, y, name, 16, ink, True)
-        label(840, y, f'{m["delta"]:+.5f}', 17, color, True, True)
-        label(1086, y, f"[{a:+.5f}, {b:+.5f}]", 16, muted, False, True)
-        bar(565, y+22, 510, 2, line)
-        bar(x(0), y+12, 1.6, 22, muted)
-        bar(x(a), y+21, x(b)-x(a), 4, color, 2)
-        for v in (a, b):
-            bar(x(v)-1, y+16, 2, 14, color)
-        items.append(f'<circle cx="{x(m["delta"]):.2f}" cy="{y+23}" r="6.4" fill="{color}" stroke="white" stroke-width="2"/>')
-    label(round(x(0)-4), 397, "0", 14, muted)
-    bar(30, 414, 1060, 1, line)
-    label(30, 447, "右图为按查询配对抽样 5,000 次得到的 95% 区间。点为平均差值，零线右侧表示学习全部特征得分更高。", 16, muted)
-    label(30, 476, "仅用召回特征的对照移除分类器名次和概率后重新训练。单路 BGE 使用独立候选集，其余方案共享前 20 篇。", 16, muted)
-    return "\n".join([*items, "</g></svg>", ""])
+    data = reconstruct(root, "fiqa")
+    f = Figure(1000, 378, "FiQA2018 两条查询中的文档名次",
+               "高亮为每个查询唯一的标注正例，其余十九篇候选以灰线表示。越靠上名次越高。")
+    for i, (qid, name, color) in enumerate(CASES):
+        orders, positive, _ = data[qid]
+        if len(positive) != 1 or not set(positive) <= set(orders["initial"]):
+            raise ValueError("This view needs a unique positive document in each candidate list")
+        target = next(iter(positive))
+        left = 76 + i*488
+        cols = [left, left+190, left+380]
+        f.text(left-35, 32, f"({chr(97+i)})", 21, INK, bold=True, serif=True)
+        f.text(left+1, 32, name, 18, bold=True)
+        f.text(cols[-1]+10, 32, f"Q{qid}", 17, MUTED, "end", serif=True)
+        def y(rank):
+            return 82 + (rank-1)*12.9
+        for rank in (1, 5, 10, 15, 20):
+            f.text(left-22, y(rank)+5, rank, 16, MUTED, "end")
+        for x, (_, title) in zip(cols, STAGES):
+            f.line(x, y(1), x, y(20), "#adb5bc", 1)
+            f.text(x, 361, title, 17, INK, "middle")
+        def trace(d):
+            return [(x, y(orders[k].index(d)+1)) for x, (k, _) in zip(cols, STAGES)]
+        for d in orders["initial"]:
+            if d == target:
+                continue
+            pts = trace(d)
+            f.path(pts, "#c4cbd1", 1.1, opacity=.78)
+            for x, yy in pts:
+                f.point(x, yy, "#99a4ad", 2.6)
+        points = trace(target)
+        f.path(points, "white", 6.8)
+        f.path(points, color, 3.5)
+        for (x, yy), (key, _) in zip(points, STAGES):
+            rank = orders[key].index(target)+1
+            f.point(x, yy, color, 13.8)
+            f.text(x, yy+5.4, rank, 15.5, "#ffffff", "middle", True)
+    return f.svg()
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--reports", type=Path, default=Path("reports"))
-    p.add_argument("--out", type=Path, default=Path("docs/transfer.svg"))
-    args = p.parse_args()
-    args.out.write_text(plot(args.reports), encoding="utf-8", newline="\n")
+    render(plot, "transfer.svg", __doc__)

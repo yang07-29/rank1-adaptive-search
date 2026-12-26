@@ -15,6 +15,12 @@ python scripts/scoreboard.py
 
 演示读取按初排次序存放的 6,000 个分数和 300 条查询的正例位置，分别对初排、纯分类器排序和两者的名次融合复算 nDCG、MRR、Recall、理想上限与首个正例位置。只要有一行与归档不符，程序就会报错。它验证分数到指标的计算。要从模型重新得到分数，请继续下面的步骤。
 
+运行 `python scripts/plot_transfer.py`、`python scripts/plot_retrieval.py` 与 `python scripts/plot_budget.py` 可离线重绘三张图。要从原始标签重新建立预算曲线使用的正例位置文件，在仓库根目录运行下列命令。脚本会先验证候选文件、标注和评分缓存，再核对深度 20、36、100 的值与归档一致。
+
+~~~bash
+python scripts/plot_budget.py --build-from ../data/runs/SciFact_default_predictions.json ../data/scifact/qrels/test.tsv
+~~~
+
 ## 1. 准备资源
 
 仓库目录名取 `repo`，与 `models`、`results`、`data` 同级。也可以从仓库根目录执行以下命令，把父目录设为独立实验目录。
