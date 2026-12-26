@@ -1,0 +1,82 @@
+{
+  "reference": "fixed@100",
+  "experiment": "fixed@20",
+  "reference_report": "b22e514ac7c343ca17a937aaa5fa607cc33d819134a94e61cc912523eec8c2e5",
+  "experiment_report": "b22e514ac7c343ca17a937aaa5fa607cc33d819134a94e61cc912523eec8c2e5",
+  "n_queries": 300,
+  "resamples": 5000,
+  "seed": 42,
+  "sign": "experiment minus reference",
+  "conditions": {
+    "same_run": true,
+    "same_mode": true,
+    "planned_pairs": [
+      30000,
+      6000
+    ],
+    "same_score_cache": true
+  },
+  "metrics": {
+    "ndcg@10": {
+      "ci95": [
+        -0.0007718157308299643,
+        0.028840937795009562
+      ],
+      "wins": 45,
+      "ties": 242,
+      "losses": 13,
+      "delta": 0.014143663918787948,
+      "before": 0.7126501175841671,
+      "after": 0.726793781502955
+    },
+    "mrr@10": {
+      "ci95": [
+        0.006943121693121694,
+        0.03576455026455026
+      ],
+      "wins": 42,
+      "ties": 249,
+      "losses": 9,
+      "delta": 0.021392857142857144,
+      "before": 0.683255291005291,
+      "after": 0.7046481481481481
+    },
+    "recall@10": {
+      "ci95": [
+        -0.03133333333333333,
+        0.022666666666666665
+      ],
+      "wins": 10,
+      "ties": 277,
+      "losses": 13,
+      "delta": -0.004277777777777777,
+      "before": 0.8313888888888888,
+      "after": 0.8271111111111111
+    },
+    "candidate_recall": {
+      "ci95": [
+        -0.08044444444444444,
+        -0.033
+      ],
+      "wins": 0,
+      "ties": 278,
+      "losses": 22,
+      "delta": -0.05572222222222223,
+      "before": 0.9126666666666667,
+      "after": 0.8569444444444444
+    },
+    "oracle_ndcg@10": {
+      "ci95": [
+        -0.0777744613581348,
+        -0.03100510832294488
+      ],
+      "wins": 0,
+      "ties": 278,
+      "losses": 22,
+      "delta": -0.0533467791886584,
+      "before": 0.9136502976933953,
+      "after": 0.8603035185047369
+    }
+  },
+  "primary": "ndcg@10"
+}

@@ -51,6 +51,21 @@ python3 repo/scripts/policy.py --run data/runs/SciFact_default_predictions.json 
     --low-k 10 --high-k 20 --fraction 0.2 --limit 10 --out-dir results/03-scifact-pilot
 ~~~
 
+### 在 A100 上使用作者原版 vLLM 评分器
+
+先用 SciFact 的前 10 条查询逐条打分前 100 篇，校验 [1,000 对先导分数](../reports/01-vllm-pilot/telemetry.json)以及输入、权重、硬件和版本信息。全量任务[复用这 1,000 个分数](../reports/01-scifact-rank1/provenance.json)，再计算剩余 29,000 对。120 个分片各有 250 对，每条查询恰好有 100 篇不同文档。最终只计算一次每对的代价。
+
+| 同一批 300 条查询 | nDCG@10 | MRR@10 | Recall@10 |
+|---|---:|---:|---:|
+| BM25 原始次序 | 0.6870 | 0.6503 | 0.8180 |
+| Rank1-1.5B 重排前 100 篇 | 0.7127 | 0.6833 | 0.8314 |
+
+上游模型带来的 nDCG@10 差值为 +0.02562，71 胜、176 平、53 负，95% 配对区间 [−0.00892, +0.05787] 跨零。所有样本保留在分母中，包括前百没有标注正例的 25 条查询。共生成 9,710,688 个 token，平均每对 323.69 个，有 6 对触及上限并补判。包含先导批次的评分批次总耗时为 3,424.2 秒，未计排队、下载和加载。
+
+使用 NVIDIA A100 80GB PCIe、FP16、vLLM 0.7.2、Torch 2.5.1、Transformers 4.48.2 与作者固定的 MTEB 子模块。上游类负责提示构造和评分，候选从固定文件离线加载。这里复测公开 1.5B 权重在单一任务上的表现，不能外推到论文 7B 模型或完整评测套件。
+
+[原始配置](../reports/01-scifact-rank1/config.json) · [指标及配对区间](../reports/01-scifact-rank1/eval/summary.json) · [30,000 个分数](../reports/01-scifact-rank1/scores.jsonl) · [生成统计](../reports/01-scifact-rank1/telemetry.json)
+
 ## 02 · 从候选池中找回漏掉的相关文档
 
 对 SciFact 全部 5,183 篇文档编码，在 300 个查询上进行精确余弦检索，分别评估 BGE-only、BM25 和两路等权 RRF。每路先截取 100 篇，融合后仍保留 100 篇。比较采用相同查询上的 5,000 次配对重采样，种子 42，区间未做多重比较校正。
@@ -174,6 +189,18 @@ SOURCE=rrf sbatch --wait repo/slurm/label_full.sbatch
 
 **运行记录**　CPU 标准推理版的首次运行在完成 140 对后达到作业时限。重新提交时逐一校验已有 7 个完整分片，补齐余下 60 对。最终的 [200 个分数](../reports/06-cpu-standard-reasoning-t512/scores.jsonl)经过 ID、顺序和完整性检查。标签版的一次前向计算也要处理全部输入 token，不能用生成位置数的比值估算部署加速倍数。
 
+## 07 · 用原模型分数回放预算分配
+
+用同一份完整的 Rank1 分数回放不同候选深度。固定 36 篇与三种分配策略均用 10,800 对。分差路由挑选最小相对分差的 60 条查询取 100 篇，剩余 240 条只取 20 篇。随机对照对同配额的均匀随机分配取解析期望。学习路由使用初排的六个分数特征，以从 20 扩到 100 篇后 nDCG@10 的增量为目标，拟合岭回归。每折用 240 条查询训练，只对留出的 60 条预测，其中 12 条获得扩展。
+
+![Rank1 等预算回放与配对区间](budget.svg)
+
+学习路由的 nDCG@10 为 0.72660，固定 36 篇为 0.72168。差值 +0.00492，95% 区间 [−0.00526, +0.01482]。学习路由相对分差和随机期望的差值分别为 +0.00247 和 +0.00263，区间也都跨零。配对区间以已有的折外分配为条件，没有在每次重采样时重新拟合。这里仅使用 SciFact 的模型分数。生成的 FiQA2018 分配表还没有对应的 Rank1 分数。
+
+**更值得追问的对照**　每条只重排 20 篇，候选 Recall 从 0.9127 降至 0.8569，但 nDCG@10 从 0.71265 变为 0.72679。相对前百重排，45 条查询改善、242 条不变、13 条退步。差值的区间 [−0.00077, +0.02884] 包含零，不能据此断言缩小候选一定更好。6,000 对对应 1,975,632 个生成 token，比全部 30,000 对少 79.66%。这些是同一次打分中被选中的输出 token，没计输入计算、建索引成本或单独部署的运行时间。完整回放实验已经支付全量推理成本。
+
+[完整对照](../reports/07-scifact-replay/controls/summary.json) · [五折分配](../reports/07-scifact-replay/fit/oof_predictions.csv) · [等预算固定深度](../reports/07-scifact-replay/vs-fixed@36/comparison.json) · [分差](../reports/07-scifact-replay/vs-adaptive/comparison.json) · [随机期望](../reports/07-scifact-replay/vs-random_expected/comparison.json) · [固定 20 对比 100](../reports/09-contrasts/shallow-vs-full/comparison.json) · [学习路由对比 100](../reports/09-contrasts/learned-vs-full/comparison.json)
+
 ## 08 · 保留初排名次
 
 **假设**　如果分类器对靠后的某些干扰项过度自信，完全覆盖初排会抹掉一个仍然有用的信号。将两路名次融合，可以让某一路的异常分数影响变小。代价是另一路的正确改判也会被削弱。
@@ -192,4 +219,10 @@ SOURCE=rrf sbatch --wait repo/slurm/label_full.sbatch
 | 1292 | 56893404 | 1 → 13 → 5 | 融合把掉出前十的正例带回前十，仍未恢复首位 |
 | 1362 | 8290953 | 15 → 1 → 8 | 模型本来已经找准，保留初排名次损失了部分收益 |
 
-运行 `python scripts/replay_demo.py --qid 1292` 或传入 1362，逐篇查看初排名次、模型名次、融合名次与条件概率。只归档二元正例总数和前 20 篇内的正例位置。计算 nDCG 和 Recall 时保留候选外正例对分母的影响。
+运行 `python scripts/replay_demo.py --qid 1292` 或传入 1362，逐篇查看初排名次、模型名次、融合名次与条件概率。演示用的标注文件只归档二元正例总数和前 20 篇内的正例位置。计算 nDCG 和 Recall 时保留候选外正例对分母的影响。
+
+**把同一规则用于作者模型**　对 BM25 的前 100 篇和 Rank1 的重排名次做同样的等权融合，nDCG@10 从 0.71265 升至 0.72923。[相对原模型的差值](../reports/08-blend-bm25-rank1/vs-model/comparison.json)为 +0.01658，区间 [−0.00711, +0.04117]。方向与标签版相同，但证据较弱。
+
+## 09 · 如何解释两条完整检索路径的差异
+
+公开 BM25 → Rank1 前百重排得到 0.71265。混合检索 → 标签版前 20 篇 → 保留初排名次得到 0.74724。[按相同查询配对](../reports/09-contrasts/hybrid-label-vs-rank1/comparison.json)，差值为 +0.03459，区间 [+0.00270, +0.06843]。两条路径的候选来源、深度、模型、监督方式和最终排序规则都变了。该结果只能比较整条路径。要单独判断最后一步的价值，应看第 08 节复用同一分数文件的对照。

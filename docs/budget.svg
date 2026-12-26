@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="532" viewBox="0 0 1120 532" role="img" aria-labelledby="title desc">
+<title id="title">SciFact 上 Rank1 等预算重排回放</title>
+<desc id="desc">共 300 条查询。表格给出六种方案的排序质量、文档对数和生成量。右图比较学习路由相对三种等预算对照的平均差值及其 95% 配对区间。</desc>
+<rect x="0.5" y="0.5" width="1119" height="531" rx="15" fill="#f8fafc" stroke="#d8e2e9"/>
+<g font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="30" y="42" font-size="26" fill="#102d42" font-weight="700" text-anchor="start">SciFact  ·  Rank1 重排预算回放</text>
+<text x="1090" y="40" font-size="16" fill="#485e71" font-weight="500" text-anchor="end">300 条查询   /   相同模型分数</text>
+<text x="30" y="75" font-size="17" fill="#485e71" font-weight="400" text-anchor="start">每种等预算方案都处理 10,800 个查询与文档配对，平均每条查询重排 36 篇。固定 20 篇和 100 篇作为额外对照。</text>
+<path d="M30.00,94 L1090.00,94" stroke="#d7e2e9" stroke-width="1" fill="none"/>
+<path d="M566.00,115 L566.00,425" stroke="#d7e2e9" stroke-width="1" fill="none"/>
+<text x="30" y="132" font-size="20" fill="#102d42" font-weight="700" text-anchor="start">排序质量与生成量</text>
+<text x="30" y="166" font-size="15" fill="#485e71" font-weight="600" text-anchor="start">重排方案</text>
+<text x="231" y="166" font-size="15" fill="#485e71" font-weight="600" text-anchor="end">文档对</text>
+<text x="328" y="166" font-size="15" fill="#485e71" font-weight="600" text-anchor="end">nDCG@10</text>
+<text x="535" y="166" font-size="15" fill="#485e71" font-weight="600" text-anchor="end">生成 token 总数</text>
+<path d="M30.00,178 L535.00,178" stroke="#d7e2e9" stroke-width="1" fill="none"/>
+<text x="30" y="207" font-size="16" fill="#102d42" font-weight="400" text-anchor="start">固定 20 篇</text>
+<text x="231" y="207" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">6,000</text>
+<text x="328" y="207" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">0.72679</text>
+<rect x="351" y="197" width="77.00" height="8" rx="4" fill="#dbe5eb"/>
+<rect x="351" y="197" width="15.67" height="8" rx="4" fill="#7490a9"/>
+<text x="535" y="207" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">1,975,632</text>
+<path d="M30.00,221 L535.00,221" stroke="#d7e2e9" stroke-width="1" fill="none"/>
+<text x="30" y="247" font-size="16" fill="#102d42" font-weight="400" text-anchor="start">固定 36 篇</text>
+<text x="231" y="247" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">10,800</text>
+<text x="328" y="247" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">0.72168</text>
+<rect x="351" y="237" width="77.00" height="8" rx="4" fill="#dbe5eb"/>
+<rect x="351" y="237" width="27.99" height="8" rx="4" fill="#7490a9"/>
+<text x="535" y="247" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">3,529,607</text>
+<text x="30" y="287" font-size="16" fill="#102d42" font-weight="400" text-anchor="start">分差路由</text>
+<text x="231" y="287" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">10,800</text>
+<text x="328" y="287" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">0.72412</text>
+<rect x="351" y="277" width="77.00" height="8" rx="4" fill="#dbe5eb"/>
+<rect x="351" y="277" width="28.03" height="8" rx="4" fill="#7490a9"/>
+<text x="535" y="287" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">3,534,823</text>
+<text x="30" y="327" font-size="16" fill="#102d42" font-weight="400" text-anchor="start">随机分配期望</text>
+<text x="231" y="327" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">10,800</text>
+<text x="328" y="327" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">0.72397</text>
+<rect x="351" y="317" width="77.00" height="8" rx="4" fill="#dbe5eb"/>
+<rect x="351" y="317" width="27.93" height="8" rx="4" fill="#7490a9"/>
+<text x="535" y="327" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">3,522,643</text>
+<rect x="20" y="342" width="526.00" height="38" rx="7" fill="#dcf2ed"/>
+<text x="30" y="367" font-size="16" fill="#006b63" font-weight="700" text-anchor="start">学习路由（折外）</text>
+<text x="231" y="367" font-size="16" fill="#006b63" font-weight="700" text-anchor="end">10,800</text>
+<text x="328" y="367" font-size="16" fill="#006b63" font-weight="700" text-anchor="end">0.72660</text>
+<rect x="351" y="357" width="77.00" height="8" rx="4" fill="#dbe5eb"/>
+<rect x="351" y="357" width="28.23" height="8" rx="4" fill="#006b63"/>
+<text x="535" y="367" font-size="16" fill="#006b63" font-weight="700" text-anchor="end">3,559,736</text>
+<path d="M30.00,381 L535.00,381" stroke="#d7e2e9" stroke-width="1" fill="none"/>
+<text x="30" y="407" font-size="16" fill="#102d42" font-weight="400" text-anchor="start">固定 100 篇</text>
+<text x="231" y="407" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">30,000</text>
+<text x="328" y="407" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">0.71265</text>
+<rect x="351" y="397" width="77.00" height="8" rx="4" fill="#dbe5eb"/>
+<rect x="351" y="397" width="77.00" height="8" rx="4" fill="#7490a9"/>
+<text x="535" y="407" font-size="16" fill="#102d42" font-weight="400" text-anchor="end">9,710,688</text>
+<text x="595" y="132" font-size="20" fill="#102d42" font-weight="700" text-anchor="start">学习路由相对各对照的 nDCG@10 差值</text>
+<text x="595" y="163" font-size="15" fill="#485e71" font-weight="400" text-anchor="start">点为平均差，横线为 95% 配对区间。正值表示学习路由更高。</text>
+<text x="595" y="201" font-size="16" fill="#102d42" font-weight="600" text-anchor="start">对照 · 固定 36 篇</text>
+<text x="858" y="201" font-size="16" fill="#405f86" font-weight="700" text-anchor="end">+0.00492</text>
+<text x="1090" y="201" font-size="15" fill="#485e71" font-weight="400" text-anchor="end">[−0.00526, +0.01482]</text>
+<path d="M612.00,223 L1074.00,223" stroke="#d5dfe7" stroke-width="1.5" fill="none"/>
+<path d="M612.00,218 L612.00,228" stroke="#bfced9" stroke-width="1.5" fill="none"/>
+<path d="M727.50,218 L727.50,228" stroke="#bfced9" stroke-width="1.5" fill="none"/>
+<path d="M843.00,210 L843.00,236" stroke="#688092" stroke-width="1.5" fill="none"/>
+<path d="M958.50,218 L958.50,228" stroke="#bfced9" stroke-width="1.5" fill="none"/>
+<path d="M1074.00,218 L1074.00,228" stroke="#bfced9" stroke-width="1.5" fill="none"/>
+<path d="M782.26,223 L1014.22,223" stroke="#405f86" stroke-width="3.5" fill="none"/>
+<path d="M782.26,217 L782.26,229" stroke="#405f86" stroke-width="2.5" fill="none"/>
+<path d="M1014.22,217 L1014.22,229" stroke="#405f86" stroke-width="2.5" fill="none"/>
+<circle cx="899.82" cy="223" r="6.5" fill="#405f86" stroke="#fff" stroke-width="1.8"/>
+<text x="595" y="281" font-size="16" fill="#102d42" font-weight="600" text-anchor="start">对照 · 分差路由</text>
+<text x="858" y="281" font-size="16" fill="#405f86" font-weight="700" text-anchor="end">+0.00247</text>
+<text x="1090" y="281" font-size="15" fill="#485e71" font-weight="400" text-anchor="end">[−0.00429, +0.00921]</text>
+<path d="M612.00,303 L1074.00,303" stroke="#d5dfe7" stroke-width="1.5" fill="none"/>
+<path d="M612.00,298 L612.00,308" stroke="#bfced9" stroke-width="1.5" fill="none"/>
+<path d="M727.50,298 L727.50,308" stroke="#bfced9" stroke-width="1.5" fill="none"/>
+<path d="M843.00,290 L843.00,316" stroke="#688092" stroke-width="1.5" fill="none"/>
+<path d="M958.50,298 L958.50,308" stroke="#bfced9" stroke-width="1.5" fill="none"/>
+<path d="M1074.00,298 L1074.00,308" stroke="#bfced9" stroke-width="1.5" fill="none"/>
+<path d="M793.47,303 L949.37,303" stroke="#405f86" stroke-width="3.5" fill="none"/>
+<path d="M793.47,297 L793.47,309" stroke="#405f86" stroke-width="2.5" fill="none"/>
+<path d="M949.37,297 L949.37,309" stroke="#405f86" stroke-width="2.5" fill="none"/>
+<circle cx="871.59" cy="303" r="6.5" fill="#405f86" stroke="#fff" stroke-width="1.8"/>
+<text x="595" y="361" font-size="16" fill="#102d42" font-weight="600" text-anchor="start">对照 · 随机分配期望</text>
+<text x="858" y="361" font-size="16" fill="#405f86" font-weight="700" text-anchor="end">+0.00263</text>
+<text x="1090" y="361" font-size="15" fill="#485e71" font-weight="400" text-anchor="end">[−0.00181, +0.00703]</text>
+<path d="M612.00,383 L1074.00,383" stroke="#d5dfe7" stroke-width="1.5" fill="none"/>
+<path d="M612.00,378 L612.00,388" stroke="#bfced9" stroke-width="1.5" fill="none"/>
+<path d="M727.50,378 L727.50,388" stroke="#bfced9" stroke-width="1.5" fill="none"/>
+<path d="M843.00,370 L843.00,396" stroke="#688092" stroke-width="1.5" fill="none"/>
+<path d="M958.50,378 L958.50,388" stroke="#bfced9" stroke-width="1.5" fill="none"/>
+<path d="M1074.00,378 L1074.00,388" stroke="#bfced9" stroke-width="1.5" fill="none"/>
+<path d="M822.09,383 L924.18,383" stroke="#405f86" stroke-width="3.5" fill="none"/>
+<path d="M822.09,377 L822.09,389" stroke="#405f86" stroke-width="2.5" fill="none"/>
+<path d="M924.18,377 L924.18,389" stroke="#405f86" stroke-width="2.5" fill="none"/>
+<circle cx="873.41" cy="383" r="6.5" fill="#405f86" stroke="#fff" stroke-width="1.8"/>
+<text x="595" y="422" font-size="14" fill="#485e71" font-weight="400" text-anchor="start">−0.02000</text>
+<text x="727.5" y="422" font-size="14" fill="#485e71" font-weight="400" text-anchor="middle">−0.01000</text>
+<text x="843" y="422" font-size="14" fill="#485e71" font-weight="400" text-anchor="middle">0</text>
+<text x="958.5" y="422" font-size="14" fill="#485e71" font-weight="400" text-anchor="middle">+0.01000</text>
+<text x="1090" y="422" font-size="14" fill="#485e71" font-weight="400" text-anchor="end">+0.02000</text>
+<path d="M30.00,444 L1090.00,444" stroke="#d7e2e9" stroke-width="1" fill="none"/>
+<text x="30" y="476" font-size="15" fill="#485e71" font-weight="400" text-anchor="start">按查询配对重采样 5,000 次，固定折外分配。随机分配取所有等配额抽样的解析期望，生成量四舍五入到整数。</text>
+<text x="30" y="505" font-size="15" fill="#485e71" font-weight="400" text-anchor="start">文档对数相同，生成 token 数仍可不同。离线分数回放不能衡量线上延迟。</text>
+</g>
+</svg>
