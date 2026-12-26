@@ -1,0 +1,8 @@
+{
+  "arm": "standard-label",
+  "training_metrics_sha256": "62860aca3bb6e66a36d68dae6c5fec601eb81f67ee799b04ff000dc3e58c707e",
+  "frozen_from": "24f7f99ec5b8318ce15c1c574542a706f634471a059a0ac69247038c540a6874",
+  "candidate_source": "equal-weight RRF at 20",
+  "dataset": "SciFact",
+  "target_labels_used_in_scoring": false
+}

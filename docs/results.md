@@ -29,13 +29,15 @@
 | [06-cpu-hard-reasoning-t512](../reports/06-cpu-hard-reasoning-t512/eval/summary.json) | 10 × 20 | 512 | 0.6480 | 0.4964 | -0.1516 | 66,357 | 3 / 3 | 2499.0 |
 | [06-cpu-standard-label](../reports/06-cpu-standard-label/eval/summary.json) | 10 × 20 | 1 | 0.6480 | 0.6868 | +0.0388 | 200 | 0 / 0 | 384.0 |
 | [06-cpu-standard-reasoning-t512](../reports/06-cpu-standard-reasoning-t512/eval/summary.json) | 10 × 20 | 512 | 0.6480 | 0.4246 | -0.2234 | 66,468 | 2 / 2 | 4869.9 |
+| [06-fiqa-rrf-bf16](../reports/06-fiqa-rrf-bf16/eval/summary.json) | 648 × 20 | 1 | 0.3619 | 0.3668 | +0.0050 | 12,960 | 0 / 0 | 202.0 |
 | [06-native-hard-reasoning-t512](../reports/06-native-hard-reasoning-t512/eval/summary.json) | 10 × 20 | 512 | 0.6480 | 0.3747 | -0.2733 | 66,293 | 3 / 3 | 103.9 |
 | [06-native-standard-label](../reports/06-native-standard-label/eval/summary.json) | 10 × 20 | 1 | 0.6480 | 0.6868 | +0.0388 | 200 | 0 / 0 | 4.4 |
 | [06-native-standard-reasoning-t512](../reports/06-native-standard-reasoning-t512/eval/summary.json) | 10 × 20 | 512 | 0.6480 | 0.4316 | -0.2165 | 65,823 | 0 / 0 | 100.1 |
 | [06-scifact-label](../reports/06-scifact-label/eval/summary.json) | 300 × 20 | 1 | 0.6870 | 0.7058 | +0.0188 | 6,000 | 0 / 0 | 4796.3 |
+| [06-scifact-rrf-bf16](../reports/06-scifact-rrf-bf16/eval/summary.json) | 300 × 20 | 1 | 0.7235 | 0.7038 | -0.0198 | 6,000 | 0 / 0 | 93.9 |
 | [06-scifact-rrf-label](../reports/06-scifact-rrf-label/eval/summary.json) | 300 × 20 | 1 | 0.7235 | 0.7094 | -0.0141 | 6,000 | 0 / 0 | 4760.1 |
 
-[01-cpu-check 配置](../reports/01-cpu-check/config.json) · [01-cpu-matched 配置](../reports/01-cpu-matched/config.json) · [01-native-rank1 配置](../reports/01-native-rank1/config.json) · [01-scifact-rank1 配置](../reports/01-scifact-rank1/config.json) · [01-vllm-pilot 配置](../reports/01-vllm-pilot/config.json) · [06-cpu-hard-reasoning-t512 配置](../reports/06-cpu-hard-reasoning-t512/config.json) · [06-cpu-standard-label 配置](../reports/06-cpu-standard-label/config.json) · [06-cpu-standard-reasoning-t512 配置](../reports/06-cpu-standard-reasoning-t512/config.json) · [06-native-hard-reasoning-t512 配置](../reports/06-native-hard-reasoning-t512/config.json) · [06-native-standard-label 配置](../reports/06-native-standard-label/config.json) · [06-native-standard-reasoning-t512 配置](../reports/06-native-standard-reasoning-t512/config.json) · [06-scifact-label 配置](../reports/06-scifact-label/config.json) · [06-scifact-rrf-label 配置](../reports/06-scifact-rrf-label/config.json)
+[01-cpu-check 配置](../reports/01-cpu-check/config.json) · [01-cpu-matched 配置](../reports/01-cpu-matched/config.json) · [01-native-rank1 配置](../reports/01-native-rank1/config.json) · [01-scifact-rank1 配置](../reports/01-scifact-rank1/config.json) · [01-vllm-pilot 配置](../reports/01-vllm-pilot/config.json) · [06-cpu-hard-reasoning-t512 配置](../reports/06-cpu-hard-reasoning-t512/config.json) · [06-cpu-standard-label 配置](../reports/06-cpu-standard-label/config.json) · [06-cpu-standard-reasoning-t512 配置](../reports/06-cpu-standard-reasoning-t512/config.json) · [06-fiqa-rrf-bf16 配置](../reports/06-fiqa-rrf-bf16/config.json) · [06-native-hard-reasoning-t512 配置](../reports/06-native-hard-reasoning-t512/config.json) · [06-native-standard-label 配置](../reports/06-native-standard-label/config.json) · [06-native-standard-reasoning-t512 配置](../reports/06-native-standard-reasoning-t512/config.json) · [06-scifact-label 配置](../reports/06-scifact-label/config.json) · [06-scifact-rrf-bf16 配置](../reports/06-scifact-rrf-bf16/config.json) · [06-scifact-rrf-label 配置](../reports/06-scifact-rrf-label/config.json)
 
 ## 保留初排次序的重排实验
 
@@ -46,6 +48,17 @@
 | [bm25-label](../reports/08-blend-bm25-label/eval/summary.json) | 20 | 0.6870 | 0.7058 | 0.7230 | +0.0359 [+0.0228, +0.0497] |
 | [bm25-rank1](../reports/08-blend-bm25-rank1/eval/summary.json) | 100 | 0.6870 | 0.7127 | 0.7292 | +0.0422 [+0.0224, +0.0626] |
 | [rrf-label](../reports/08-blend-rrf-label/eval/summary.json) | 20 | 0.7235 | 0.7094 | 0.7472 | +0.0237 [+0.0087, +0.0385] |
+
+## 冻结后跨领域重排
+
+所有列报告 nDCG@10。两域模型使用同一份 BF16 权重。学习排序与去掉模型特征的对照均在 SciFact 五折生成折外结果，再冻结参数用于 FiQA2018。BGE 单路基线使用独立候选，其余方案共享每条查询的同一批 20 篇。
+
+| 任务 | BGE | RRF | 仅分类器 | 等权融合 | 仅学习召回特征 | 学习全部特征 |
+|---|---:|---:|---:|---:|---:|---:|
+| [SciFact 折外](../reports/06-scifact-rrf-bf16/eval/summary.json) | 0.71271 | 0.72353 | 0.70377 | 0.74385 | 0.72406 | 0.75209 |
+| [FiQA2018 迁移](../reports/06-fiqa-rrf-bf16/eval/summary.json) | 0.40347 | 0.36187 | 0.36682 | 0.39831 | 0.38485 | 0.42085 |
+
+[冻结规则](transfer-protocol.md) · [模型与各折参数](../reports/11-pairwise/model.json) · [金融领域分类特征消融](../reports/10-fiqa-transfer/learned-vs-retrieval/comparison.json)
 
 ## LoRA 训练
 

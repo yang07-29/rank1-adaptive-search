@@ -1,0 +1,11 @@
+{
+  "pairs": 12960,
+  "tokens": 12960,
+  "retries": 0,
+  "capped": 0,
+  "generation_seconds": 202.042922956869,
+  "new_scoring_seconds": 202.042922956869,
+  "reused_batch_shares_seconds": 0,
+  "scores_sha256": "c33f6bd7ecbc2857ea971ee1fa16f56b4468887780b5f913d195e2b5d0049573",
+  "total_seconds": 235.31336704082787
+}
