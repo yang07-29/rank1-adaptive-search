@@ -158,12 +158,26 @@ python3 repo/scripts/compare_runs.py --reference results/00-scifact-bm25 \
     --out-dir results/08-blend-rrf-label/vs-bm25
 ~~~
 
+**跨预算与完整路径的比较**　下面三项对照的预算不同。前两项共用相同的 Rank1 缓存。最后一项同时更换候选来源和模型，不能单独估计某个组件的贡献。
+
+~~~bash
+R=results/07-scifact-replay
+OUT=results/09-contrasts
+python3 repo/scripts/compare_runs.py --reference "$R/controls" --reference-name fixed@100 \
+    --experiment "$R/controls" --experiment-name fixed@20 --out-dir "$OUT/shallow-vs-full"
+python3 repo/scripts/compare_runs.py --reference "$R/controls" --reference-name fixed@100 \
+    --experiment "$R/oof" --experiment-name policy --out-dir "$OUT/learned-vs-full"
+python3 repo/scripts/compare_runs.py --reference results/01-scifact-rank1/eval --reference-name rerank@100 \
+    --experiment results/08-blend-rrf-label/eval --experiment-name blend@20 --out-dir "$OUT/hybrid-label-vs-rank1"
+~~~
+
 **可核验的输出**　只从完成的实验目录导出。模型、训练文本、语料、日志与推理原文不进入版本库。下面示例在独立目录生成快照，提交前应检查内容。
 
 ~~~bash
 python3 repo/scripts/export_reports.py --out-dir snapshots 01-cpu-check 02-scifact-hybrid 03-budget 04-data
 cd repo
 python3 scripts/check_reports.py
+python3 scripts/plot_budget.py
 env_python="$ROOT/env/native/bin/python"
 "$env_python" -m unittest discover -s tests -q
 "$env_python" -m unittest discover -s train_ext -q
