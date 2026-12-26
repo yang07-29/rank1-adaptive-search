@@ -4,6 +4,8 @@
 
 基于 [Rank1](https://github.com/orionw/rank1/tree/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b) 的独立复现实验。重点考察从候选召回到推理重排的质量与成本。先复核公开候选，再运行作者模型，最后比较检索与预算策略。数据、模型及脚本分开存放，仓库只保留可审计的代码、指标和实验记录。
 
+[原版评分与断点续跑](docs/reproduction.md) · [训练集检查](reports/00-data-audit/summary.json) · [FiQA2018 初排](reports/00-fiqa-bm25/summary.json)
+
 ## 初排基线
 
 [原始评测结果](reports/00-scifact-bm25/summary.json) · [逐查询数据](reports/00-scifact-bm25/per_query.csv) · [实验记录](docs/experiments.md) · [评测协议](docs/evaluation.md)

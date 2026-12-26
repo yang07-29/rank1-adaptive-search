@@ -1,0 +1,19 @@
+{
+  "sha256": "c79dce594854533b206785e2d6b2419d9dcb4abf6b708a315010185ef5f60db3",
+  "n_records": 385791,
+  "distinct_instructions": 1,
+  "labels": {
+    "true": 136080,
+    "false": 249711
+  },
+  "first_1000_labels": {
+    "true": 1000
+  },
+  "output_chars": {
+    "0": 289,
+    "50": 1143,
+    "95": 1863,
+    "99": 2453,
+    "100": 4033
+  }
+}

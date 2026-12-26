@@ -1,0 +1,139 @@
+{
+  "n_queries": 648,
+  "n_run_queries": 648,
+  "n_qrels_queries": 648,
+  "top_k": 100,
+  "limit": null,
+  "mode": "candidate_only",
+  "sha256": {
+    "run": "2577feddf4851bbdb5d13dac62f843e05321f3963c3987c02e2f2dde29d028d7",
+    "qrels": "6adc2a640dcdd22bb8b3858f89107adef2a7c3db20a63550dfa7a0f71e379e44"
+  },
+  "reference": "initial",
+  "bootstrap": {
+    "resamples": 5000,
+    "seed": 42,
+    "unit": "query"
+  },
+  "systems": {
+    "initial": {
+      "ndcg@10": 0.2513896381321363,
+      "mrr@10": 0.30749987752302566,
+      "recall@10": 0.31779402439124665,
+      "candidate_recall": 0.5593334049352569,
+      "oracle_ndcg@10": 0.606807794198939,
+      "candidate_pairs": 64800,
+      "planned_pairs": 0,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 490,
+      "reranked_queries": 0
+    },
+    "candidate@10": {
+      "ndcg@10": 0.2513896381321363,
+      "mrr@10": 0.30749987752302566,
+      "recall@10": 0.31779402439124665,
+      "candidate_recall": 0.31779402439124665,
+      "oracle_ndcg@10": 0.35604663396813346,
+      "candidate_pairs": 6480,
+      "planned_pairs": 6480,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 318,
+      "reranked_queries": 0
+    },
+    "candidate@20": {
+      "ndcg@10": 0.2513896381321363,
+      "mrr@10": 0.30749987752302566,
+      "recall@10": 0.31779402439124665,
+      "candidate_recall": 0.395379680333384,
+      "oracle_ndcg@10": 0.43882496237619956,
+      "candidate_pairs": 12960,
+      "planned_pairs": 12960,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 381,
+      "reranked_queries": 0
+    },
+    "candidate@50": {
+      "ndcg@10": 0.2513896381321363,
+      "mrr@10": 0.30749987752302566,
+      "recall@10": 0.31779402439124665,
+      "candidate_recall": 0.4770639168787317,
+      "oracle_ndcg@10": 0.5247631110030762,
+      "candidate_pairs": 32400,
+      "planned_pairs": 32400,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 441,
+      "reranked_queries": 0
+    },
+    "candidate@100": {
+      "ndcg@10": 0.2513896381321363,
+      "mrr@10": 0.30749987752302566,
+      "recall@10": 0.31779402439124665,
+      "candidate_recall": 0.5593334049352569,
+      "oracle_ndcg@10": 0.606807794198939,
+      "candidate_pairs": 64800,
+      "planned_pairs": 64800,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 490,
+      "reranked_queries": 0
+    }
+  },
+  "comparisons": {
+    "candidate@10": {
+      "delta_ndcg@10": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "wins": 0,
+      "ties": 648,
+      "losses": 0
+    },
+    "candidate@20": {
+      "delta_ndcg@10": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "wins": 0,
+      "ties": 648,
+      "losses": 0
+    },
+    "candidate@50": {
+      "delta_ndcg@10": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "wins": 0,
+      "ties": 648,
+      "losses": 0
+    },
+    "candidate@100": {
+      "delta_ndcg@10": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "wins": 0,
+      "ties": 648,
+      "losses": 0
+    }
+  },
+  "notes": [
+    "Stable score sort selects candidates. Final ties use descending text document ID.",
+    "Zero policy depth preserves the initial top-k. Positive depths return only that prefix.",
+    "Candidate-only scores use the first-stage order. Oracle nDCG is an upper bound.",
+    "Seconds sum batch shares for consumed pairs. Replays do not measure end-to-end latency.",
+    "Unknown telemetry is null. Planned pairs count requested model calls before cache reuse."
+  ]
+}
