@@ -128,7 +128,7 @@ def fit(args):
     write_json(out / "weights.json", model, pretty=True)
     write_json(out / "oof.json", oof)
     with (out / "per_query.csv").open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys(), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     report["sha256"] = {k: ev.digest(out / k) for k in ("oof.json", "weights.json", "per_query.csv")}
