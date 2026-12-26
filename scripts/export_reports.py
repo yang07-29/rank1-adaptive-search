@@ -13,7 +13,7 @@ SAFE = {
     "changes.csv", "manifest.json", "model.json", "oof_policy.json", "policy.json",
     "assignments.json", "target_predictions.csv", "oof_predictions.csv", "metrics.json",
     "protocol.json", "cv.json", "weights.json", "transfer_config.json", "provenance.json",
-    "positive_ranks.json",
+    "positive_ranks.json", "positions.json", "margins.json", "retrieval_only.json",
 }
 NUMERIC = {"step", "loss", "target_tokens", "lr", "grad_norm"}
 SCORES = {"qid", "docid", "score", "tokens", "repaired", "capped", "seconds"}
