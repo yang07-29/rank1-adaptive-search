@@ -77,4 +77,15 @@
 | fixed@100 | 64,800 | 0.5593 |
 | [学习路由](../reports/03-budget/learned-fiqa/summary.json) | 23,280 | 0.4378 |
 
+## [SciFact 实际模型分数回放](../reports/07-scifact-replay/controls/summary.json)
+
+| 方案 | 文档对 | nDCG@10 | token |
+|---|---:|---:|---:|
+| fixed@20 | 6,000 | 0.7268 | 1,975,632 |
+| fixed@36 | 10,800 | 0.7217 | 3,529,607 |
+| random_expected | 10,800 | 0.7240 | 3,522,643 |
+| adaptive | 10,800 | 0.7241 | 3,534,823 |
+| fixed@100 | 30,000 | 0.7127 | 9,710,688 |
+| [学习路由](../reports/07-scifact-replay/oof/summary.json) | 10,800 | 0.7266 | 3,559,736 |
+
 在仓库根目录运行 `python scripts/scoreboard.py` 刷新此页。

@@ -1,0 +1,69 @@
+{
+  "n_queries": 300,
+  "n_run_queries": 300,
+  "n_qrels_queries": 300,
+  "top_k": 100,
+  "limit": null,
+  "mode": "rerank",
+  "sha256": {
+    "run": "2640d4339e4f6ab7f71315b6e0de0d75c9c2731500951d725ed39c09031d8d42",
+    "qrels": "0864bb985e0ca2367ba217977e72004d549054b2b06666ed9d4825ac7c21284c",
+    "scores": "98cc065b4f905f0a8e5f03c0ad11adb9526ce660362d883ce23f1774a348660c",
+    "policy": "8423edb8d00f6fb6f1714df13cac9c78f11de8f788042879718900bcbe039236"
+  },
+  "reference": "initial",
+  "bootstrap": {
+    "resamples": 5000,
+    "seed": 42,
+    "unit": "query"
+  },
+  "systems": {
+    "initial": {
+      "ndcg@10": 0.687033323238415,
+      "mrr@10": 0.650339947089947,
+      "recall@10": 0.8180000000000001,
+      "candidate_recall": 0.9126666666666667,
+      "oracle_ndcg@10": 0.9136502976933953,
+      "candidate_pairs": 30000,
+      "planned_pairs": 0,
+      "scored_pairs": 0,
+      "tokens": 0,
+      "seconds": 0,
+      "candidate_hit_queries": 275,
+      "reranked_queries": 0
+    },
+    "policy": {
+      "ndcg@10": 0.7265978458121196,
+      "mrr@10": 0.7035648148148148,
+      "recall@10": 0.8282222222222222,
+      "candidate_recall": 0.8677222222222222,
+      "oracle_ndcg@10": 0.86996607049674,
+      "candidate_pairs": 10800,
+      "planned_pairs": 10800,
+      "scored_pairs": 10800,
+      "tokens": 3559736,
+      "seconds": 1218.72885402143,
+      "candidate_hit_queries": 263,
+      "reranked_queries": 300
+    }
+  },
+  "comparisons": {
+    "policy": {
+      "delta_ndcg@10": 0.03956452257370458,
+      "ci95": [
+        0.009465281979097084,
+        0.06909086503028322
+      ],
+      "wins": 68,
+      "ties": 191,
+      "losses": 41
+    }
+  },
+  "notes": [
+    "Stable score sort selects candidates. Final ties use descending text document ID.",
+    "Zero policy depth preserves the initial top-k. Positive depths return only that prefix.",
+    "Candidate-only scores use the first-stage order. Oracle nDCG is an upper bound.",
+    "Seconds sum batch shares for consumed pairs. Replays do not measure end-to-end latency.",
+    "Unknown telemetry is null. Planned pairs count requested model calls before cache reuse."
+  ]
+}
