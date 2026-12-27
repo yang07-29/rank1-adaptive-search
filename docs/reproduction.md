@@ -1,5 +1,7 @@
 # Rank1 复现指南
 
+[第 24 组跨社区实验](cqa.md)提供标准库离线审计、NumPy 完整重排和 Slurm 原始文本重跑三个入口。用 `python -S scripts/cqa_audit.py` 可从已公开名次重算新样本上动态与静态的差值。
+
 [复现第 21–23 组同预算实验](fusion.md)可从已公布的 6,480 对分数开始，也可以从原始文本重跑 Qwen 前向和两种金融域融合模型。运行 `python scripts/search_demo.py` 后点“同预算”可按题核验。
 
 本仓库从公开权重进行评测。上游的训练和评估配置见 [Rank1](https://github.com/orionw/rank1/tree/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b) 与[论文附录 A](https://arxiv.org/html/2502.18418v2#A1)。7B 论文表格、公开小模型的复测和自行微调的实验须分列。使用 SciFact 英文检索任务，FiQA2018 可用作跨领域检查。

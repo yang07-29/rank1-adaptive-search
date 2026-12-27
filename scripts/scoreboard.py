@@ -5,6 +5,31 @@ from check_reports import verify
 from evaluate import digest, read_json
 
 
+def cqa_results(root):
+    """Recompute the matched contrast and the assignment decomposition before publishing."""
+    folder = root / "24-cqa"
+    if not (folder / "metrics.json").exists():
+        return []
+    from cqa_audit import audit
+    report, routing = audit(folder)
+    p = report["primary"]
+    low, high = p["stratified_ci"]
+    r = routing["overall"]
+    info = report["overall"]
+    decision = "通过" if p["stable"] else "未通过"
+    return ["## CQADupStack · 金融域参数跨社区复测", "",
+            "[方案和复现](cqa.md) · [逐题记录](../reports/24-cqa/paired.csv) · "
+            "[汇总](../reports/24-cqa/metrics.json) · [权重重配](../reports/24-cqa/routing.json)", "",
+            "| 静态 nDCG@10 | 动态 nDCG@10 | 动态减静态 | 95% 分层区间 | 胜 / 平 / 负 | 正社区 |",
+            "|---:|---:|---:|---:|---:|---:|",
+            f"| {r['static']:.5f} | {r['context']:.5f} | {p['delta']:+.5f} | "
+            f"[{low:+.5f}, {high:+.5f}] | {info['wins']} / {info['ties']} / {info['losses']} | "
+            f"{p['positive']}/12 |", "",
+            f"每社区 54 题，共享 6,480 个 Qwen 评分。稳定性判据{decision}。"
+            f"社区内随机重配同一批权重，精确期望 {r['uniform_reassignment']:.5f}，"
+            f"原配对高 {r['assignment']:+.5f}。重配只用来诊断机制。", ""]
+
+
 def fusion_results(root):
     """Check provenance and the paired aggregates before indexing a ten-call run."""
     from collections import defaultdict
@@ -115,6 +140,7 @@ def page(root):
         "",
         "[结果图与数据来源](figures.md) · [图册 PDF](rank-results.pdf) · [逐题预算与蒸馏](partial-ranking.md) · [CPU 推理](partial-cpu.md) · [现场检索](live-index.md)",
         "",
+        *cqa_results(root),
         *fusion_results(root),
         *fiqa_diagnostics(root),
         "## 初排",
