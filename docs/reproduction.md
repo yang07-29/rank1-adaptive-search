@@ -2,6 +2,8 @@
 
 本仓库从公开权重进行评测。上游的训练和评估配置见 [Rank1](https://github.com/orionw/rank1/tree/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b) 与[论文附录 A](https://arxiv.org/html/2502.18418v2#A1)。7B 论文表格、公开小模型的复测和自行微调的实验须分列。使用 SciFact 英文检索任务，FiQA2018 可用作跨领域检查。
 
+新增实验可按 [每题十篇与重训](partial-ranking.md)、[CPU 实测](partial-cpu.md)、[英文新问题检索](live-index.md) 分开复查。用 Matplotlib 和中文字体重绘首页及预算实验的四张图，运行 `python scripts/plot_results.py --proof artifacts/figures`。
+
 ## 0. 克隆后在笔记本上复核
 
 在仓库根目录用 Python 3.10 或更新版本运行，下面四条命令均只用标准库，不访问网络。
@@ -47,7 +49,7 @@ python scripts/render_demo.py --out demo.mp4
 
 ### 重绘结果图
 
-运行 `python scripts/plot_transfer.py`、`python scripts/plot_retrieval.py` 与 `python scripts/plot_budget.py` 可离线重绘三张图。要从原始标签重新建立预算曲线使用的正例位置文件，在仓库根目录运行下列命令。脚本会先验证候选文件、标注和评分缓存，再核对深度 20、36、100 的值与归档一致。
+运行 `python scripts/plot_transfer.py`、`python scripts/plot_retrieval.py` 与 `python scripts/plot_budget.py` 可离线重绘早期的三张图。要从原始标签重新建立预算曲线使用的正例位置文件，在仓库根目录运行下列命令。脚本会先验证候选文件、标注和评分缓存，再核对深度 20、36、100 的值与归档一致。
 
 ~~~bash
 python scripts/plot_budget.py --build-from ../data/runs/SciFact_default_predictions.json ../data/scifact/qrels/test.tsv

@@ -12,6 +12,8 @@ def page(root):
         "",
         "此页从已归档报告生成。运行中的作业和未校验的分片不计入。每个数字都能追溯到对应配置和逐查询结果。",
         "",
+        "[全量对照](rank-gains.png) · [逐题预算与蒸馏](partial-ranking.md) · [CPU 推理](partial-cpu.md) · [现场检索](live-index.md)",
+        "",
         "## 初排",
         "",
         "| 数据集 | 方法 | 查询数 | nDCG@10 | MRR@10 | Recall@100 | 前百命中查询 |",
