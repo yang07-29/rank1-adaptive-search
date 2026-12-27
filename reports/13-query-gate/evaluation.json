@@ -1,0 +1,156 @@
+{
+  "scope": "Post-hoc FiQA replay. Pair counts are planned, not online timing measurements.",
+  "frozen_sha256": "13f1e20ad178a88618956ec44748d92ff1d44626293fc8d08a261a0e27f48cea",
+  "decisions_sha256": "58c46639603f02b05c41e0ccc974f2240acf6a1566b3438432b11c94f2f83b9b",
+  "target_labels_sha256": "8275eaaae3a3cf6c24466863a5e9eee622c21424175f19e831d298967bf54079",
+  "queries": 648,
+  "seed": 42,
+  "resamples": 5000,
+  "budgets": [
+    {
+      "percent": 0,
+      "qwen_queries": 0,
+      "qwen_pairs": 0,
+      "ndcg@10": {
+        "random_expected": 0.3848502725140917,
+        "ridge": 0.3848502725140917,
+        "disagreement": 0.3848502725140917,
+        "oracle": 0.3848502725140917
+      }
+    },
+    {
+      "percent": 25,
+      "qwen_queries": 162,
+      "qwen_pairs": 3240,
+      "ndcg@10": {
+        "random_expected": 0.3938503934437011,
+        "ridge": 0.4034707937978731,
+        "disagreement": 0.40279164231387304,
+        "oracle": 0.43760626184717555
+      },
+      "ridge_minus_random_expected": {
+        "delta_ndcg@10": 0.009620400354171981,
+        "ci95": [
+          0.003964991953928941,
+          0.015357032474525007
+        ],
+        "wins": 148,
+        "ties": 359,
+        "losses": 141
+      },
+      "ridge_minus_disagreement": {
+        "delta_ndcg@10": 0.0006791514840000628,
+        "ci95": [
+          -0.005444073460066621,
+          0.006812570892937325
+        ],
+        "wins": 39,
+        "ties": 578,
+        "losses": 31
+      },
+      "ridge_minus_full": {
+        "delta_ndcg@10": -0.01737996243465609,
+        "ci95": [
+          -0.025773503831878666,
+          -0.009225911711607155
+        ],
+        "wins": 81,
+        "ties": 450,
+        "losses": 117
+      }
+    },
+    {
+      "percent": 50,
+      "qwen_queries": 324,
+      "qwen_pairs": 6480,
+      "ndcg@10": {
+        "random_expected": 0.4028505143733105,
+        "ridge": 0.41096980386137727,
+        "disagreement": 0.4115274977207503,
+        "oracle": 0.438070622245827
+      },
+      "ridge_minus_random_expected": {
+        "delta_ndcg@10": 0.008119289488066821,
+        "ci95": [
+          0.0025952581245056723,
+          0.01367632159323647
+        ],
+        "wins": 160,
+        "ties": 359,
+        "losses": 129
+      },
+      "ridge_minus_disagreement": {
+        "delta_ndcg@10": -0.0005576938593730514,
+        "ci95": [
+          -0.006695704565775851,
+          0.005838792043016434
+        ],
+        "wins": 44,
+        "ties": 559,
+        "losses": 45
+      },
+      "ridge_minus_full": {
+        "delta_ndcg@10": -0.009880952371151896,
+        "ci95": [
+          -0.01579358389753567,
+          -0.003982732518422877
+        ],
+        "wins": 53,
+        "ties": 518,
+        "losses": 77
+      }
+    },
+    {
+      "percent": 75,
+      "qwen_queries": 486,
+      "qwen_pairs": 9720,
+      "ndcg@10": {
+        "random_expected": 0.41185063530291977,
+        "ridge": 0.41590284000178174,
+        "disagreement": 0.4149096436023598,
+        "oracle": 0.438070622245827
+      },
+      "ridge_minus_random_expected": {
+        "delta_ndcg@10": 0.0040522046988619494,
+        "ci95": [
+          0.00026985059216463143,
+          0.007636061368591193
+        ],
+        "wins": 167,
+        "ties": 359,
+        "losses": 122
+      },
+      "ridge_minus_disagreement": {
+        "delta_ndcg@10": 0.000993196399421888,
+        "ci95": [
+          -0.003647492454706083,
+          0.005942253971975038
+        ],
+        "wins": 24,
+        "ties": 602,
+        "losses": 22
+      },
+      "ridge_minus_full": {
+        "delta_ndcg@10": -0.004947916230747407,
+        "ci95": [
+          -0.008639776153787597,
+          -0.0014729304863278945
+        ],
+        "wins": 19,
+        "ties": 593,
+        "losses": 36
+      }
+    },
+    {
+      "percent": 100,
+      "qwen_queries": 648,
+      "qwen_pairs": 12960,
+      "ndcg@10": {
+        "random_expected": 0.42085075623252916,
+        "ridge": 0.42085075623252916,
+        "disagreement": 0.42085075623252916,
+        "oracle": 0.42085075623252916
+      }
+    }
+  ]
+}

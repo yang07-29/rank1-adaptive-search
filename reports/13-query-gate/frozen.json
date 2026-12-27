@@ -1,0 +1,21 @@
+{
+  "gate_sha256": "18796fedb392443b659e278a91efec3c43fc9712492e79e3e5075c8d391e8da5",
+  "priority_sha256": "b97ab038c502c9c5ac263115991d775caf94fbd122f82e2e8337406ff8108720",
+  "positions_sha256": "f82d47002f74fd4d727a256fdcb210e0b76c665c0e59e04021bacc824107c600",
+  "manifest_sha256": "1f2dde5dcd11571e9af4ebe52923b809d8f9b511106d71a55bfc8d62d61563f3",
+  "source_labels_sha256": "a2aec19805d7e806437d0f3305db45b6645f0f62403bfd4cf20d1783a98de954",
+  "columns": [
+    "ridge",
+    "disagreement"
+  ],
+  "budget_percent": [
+    0,
+    25,
+    50,
+    75,
+    100
+  ],
+  "tie_break": "ascending query ID as text",
+  "queries": 648,
+  "depth": 20
+}
