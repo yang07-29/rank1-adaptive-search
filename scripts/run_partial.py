@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from evaluate import digest, load_scores, read_json
+from evaluate import digest, load_scores, read_json, unique_object
 from partial_rank import (admission, check, combine, decode, exact_features,
                           expected_features, inputs, observe, partial_order, posterior)
 from query_gate import choose
@@ -104,8 +104,8 @@ def run(root, student, out, plan_only, qid=None, k=10, supplied=None):
         if plan_only:
             return
         if supplied:
-            scores = read_json(supplied)
-            check(set(scores) == set(selected), "Supply only the admitted scores")
+            scores = json.loads(supplied.read_text("utf-8-sig"), object_pairs_hook=unique_object)
+            check(isinstance(scores, dict) and set(scores) == set(selected), "Supply only the admitted scores")
         else:
             path = root/"06-fiqa-rrf-bf16/scores.jsonl"
             check(digest(path) == read_json(root/"11-pairwise/manifest.json")["fiqa"]["scores"], "Score cache")

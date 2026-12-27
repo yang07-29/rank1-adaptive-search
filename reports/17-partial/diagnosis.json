@@ -1,0 +1,54 @@
+{
+  "comparison": "distill_k10:disagreement_half",
+  "magnitudes": {
+    "mean_gain": 0.10596953990526645,
+    "mean_loss": -0.15494200622553875,
+    "total_gain": 13.034253408347773,
+    "total_loss": -13.789838554072949
+  },
+  "by_comparator_calls": {
+    "0": {
+      "count": 324,
+      "mean_delta": 0.015034391981436945,
+      "wins": 74,
+      "losses": 41
+    },
+    "20": {
+      "count": 324,
+      "mean_delta": -0.017366444900341806,
+      "wins": 49,
+      "losses": 48
+    }
+  },
+  "unseen_docs_entering_top10": {
+    "0": 41,
+    "1": 166,
+    "2": 236,
+    "3": 159,
+    "4": 39,
+    "5": 6,
+    "6": 1
+  },
+  "exploratory_k5_minus_quarter": {
+    "ridge": {
+      "delta_ndcg@10": 0.004526023400043017,
+      "ci95": [
+        -0.0032973110097498028,
+        0.012766523992012682
+      ],
+      "wins": 126,
+      "ties": 438,
+      "losses": 84
+    },
+    "disagreement": {
+      "delta_ndcg@10": 0.00520517488404308,
+      "ci95": [
+        -0.00203237712948237,
+        0.013196309951524711
+      ],
+      "wins": 136,
+      "ties": 430,
+      "losses": 82
+    }
+  }
+}
