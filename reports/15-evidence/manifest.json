@@ -1,0 +1,33 @@
+{
+  "columns": [
+    "bm25_raw",
+    "bge_cosine"
+  ],
+  "source_depth": 100,
+  "candidates": 20,
+  "missing": "null when source rank is zero",
+  "scifact": {
+    "config_sha256": "10d6a9eb5e8263928803df7495575eb34c85da66e4079977d791a9fe1ae4d6fc",
+    "positions_sha256": "1ce85cd850ce1929771cb3932c0fdaf9ee027e8242cf13ca635f9f9ae5d6b257",
+    "bm25_sha256": "2640d4339e4f6ab7f71315b6e0de0d75c9c2731500951d725ed39c09031d8d42",
+    "dense_sha256": "704b00e177eceecb73dd7305aa5fff02f650279b57a49bd7d08f23dcffe1f890",
+    "rrf_sha256": "eccaa05696609b4ecd74f987d774034be87f9ef1e5219218eaa97d6521dcbee0",
+    "queries": 300,
+    "pairs": 6000,
+    "bm25_missing": 227,
+    "bge_missing": 207,
+    "scores_sha256": "5d0ae87750d794958b2f0c4ad3ff089591b23f3e487b2e2bcba089dfd6d112f1"
+  },
+  "fiqa": {
+    "config_sha256": "fa80bc44be2ea1d0ae0ee1c062f830bb76aff2e8955c4bcbe1567f51c42ebf71",
+    "positions_sha256": "f82d47002f74fd4d727a256fdcb210e0b76c665c0e59e04021bacc824107c600",
+    "bm25_sha256": "2577feddf4851bbdb5d13dac62f843e05321f3963c3987c02e2f2dde29d028d7",
+    "dense_sha256": "0777f4f78342117a818f8f1bd9772d79023ecc89e5aa23e6d7fe6eb508dcb0ce",
+    "rrf_sha256": "07d43bdd8e4da1ddcf803fdd31bd4284bc00972696235254d4ea042c0efff937",
+    "queries": 648,
+    "pairs": 12960,
+    "bm25_missing": 986,
+    "bge_missing": 1027,
+    "scores_sha256": "1fac1e7ebef213617b7f888eeedce7898789695cd29046dd1af4719481906552"
+  }
+}
