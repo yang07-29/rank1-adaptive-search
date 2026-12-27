@@ -1,0 +1,114 @@
+{
+  "scope": "Post-hoc FiQA2018 diagnostic, learned@20 minus initial on fixed candidates.",
+  "n_queries": 648,
+  "rows": "initial",
+  "columns": "learned@20",
+  "bands": [
+    "1",
+    "2-3",
+    "4-10",
+    "11-20",
+    "miss"
+  ],
+  "matrix": [
+    [
+      209,
+      9,
+      0,
+      0,
+      0
+    ],
+    [
+      44,
+      48,
+      19,
+      0,
+      0
+    ],
+    [
+      15,
+      24,
+      41,
+      8,
+      0
+    ],
+    [
+      3,
+      12,
+      27,
+      13,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      176
+    ]
+  ],
+  "bootstrap": {
+    "unit": "query",
+    "order": "lexical qid",
+    "seed": 42,
+    "resamples": 5000,
+    "statistic": "mean paired top-1 hit difference, percentile interval"
+  },
+  "top1": {
+    "before": 0.33641975308641975,
+    "after": 0.4182098765432099,
+    "delta": 0.08179012345679013,
+    "ci95": [
+      0.05709876543209876,
+      0.10648148148148148
+    ],
+    "gained": 62,
+    "lost": 9,
+    "retained": 209,
+    "retained_same_doc": 196,
+    "retained_changed_doc": 13,
+    "unchanged_count": 577,
+    "unchanged_contribution": 0.029495942401980706
+  },
+  "ndcg@10": {
+    "before": 0.36186736141727044,
+    "after": 0.42085075623252916,
+    "delta": 0.05898339481525869
+  },
+  "group_definition": "Top-1 hit status. Other = hits within 20 but neither first. Missed = no hit in 20.",
+  "contribution_definition": "Sum of paired nDCG@10 changes in a group divided by all 648 queries.",
+  "groups": {
+    "gained": {
+      "count": 62,
+      "mean_delta": 0.3470483612714935,
+      "contribution": 0.033205244442642896
+    },
+    "lost": {
+      "count": 9,
+      "mean_delta": -0.2676810261142739,
+      "contribution": -0.0037177920293649156
+    },
+    "retained": {
+      "count": 209,
+      "mean_delta": 0.0236889061569296,
+      "contribution": 0.007640403374688714
+    },
+    "other": {
+      "count": 192,
+      "mean_delta": 0.07376244421711046,
+      "contribution": 0.021855539027291992
+    },
+    "missed": {
+      "count": 176,
+      "mean_delta": 0.0,
+      "contribution": 0.0
+    }
+  },
+  "input_sha256": {
+    "06-fiqa-rrf-bf16/eval/per_query.csv": "06dd559a2edce50f557edc30ad33e8cb9cfd5c834dc1c757516aa1f1344852ec",
+    "06-fiqa-rrf-bf16/eval/summary.json": "487ab856f52065ebaee8b994a8e8d8ee2d8e7aaa43de2a5d9d974aa601c57081",
+    "10-fiqa-transfer/positive_ranks.json": "8275eaaae3a3cf6c24466863a5e9eee622c21424175f19e831d298967bf54079",
+    "11-pairwise/manifest.json": "1f2dde5dcd11571e9af4ebe52923b809d8f9b511106d71a55bfc8d62d61563f3"
+  },
+  "per_query_sha256": "baf151b54e1d205654d95a0efd3cddb6fea8778194f0b49cff62f0753af4869d"
+}
