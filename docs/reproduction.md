@@ -2,7 +2,17 @@
 
 本仓库从公开权重进行评测。上游的训练和评估配置见 [Rank1](https://github.com/orionw/rank1/tree/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b) 与[论文附录 A](https://arxiv.org/html/2502.18418v2#A1)。7B 论文表格、公开小模型的复测和自行微调的实验须分列。使用 SciFact 英文检索任务，FiQA2018 可用作跨领域检查。
 
-新增实验可按 [每题十篇与重训](partial-ranking.md)、[CPU 实测](partial-cpu.md)、[英文新问题检索](live-index.md) 分开复查。用 Matplotlib 和中文字体重绘首页及预算实验的四张图，运行 `python scripts/plot_results.py --proof artifacts/figures`。
+新增实验可按 [每题十篇与重训](partial-ranking.md)、[CPU 实测](partial-cpu.md)、[英文新问题检索](live-index.md) 分开复查。[五张图及其原始记录](figures.md)支持单独复查。下面前四条命令在仓库根目录执行，只需要 Python 3.10+ 标准库。最后一条额外需要 Matplotlib 和中文字体，输出到独立目录。
+
+~~~bash
+python -S scripts/inspect_case.py --qid 5616 --docid 391291
+python -S scripts/inspect_case.py --qid 3830 --docid 54952
+python -S scripts/audit_first_hits.py --check
+python -S scripts/audit_unread.py --check
+python scripts/plot_results.py --out artifacts/png --proof artifacts/figures
+~~~
+
+名次重建会验证同一查询下的 20 篇候选，未读审计会验证两种方案使用相同的十篇评分。两个检查均逐字节比对归档。需要更新报告时，先在独立目录用 --out 保存，再对照输入指纹和变动原因。
 
 ## 0. 克隆后在笔记本上复核
 

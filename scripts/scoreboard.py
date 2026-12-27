@@ -5,6 +5,54 @@ from check_reports import verify
 from evaluate import read_json
 
 
+def fiqa_diagnostics(root):
+    """Rebuild both post-hoc audits, if present, before publishing their counts."""
+    first = root / "19-first-hits"
+    missed = root / "20-unread"
+    if not first.exists() and not missed.exists():
+        return []
+    from audit_first_hits import audit as first_hits
+    from audit_unread import audit as unread, publish
+
+    for name, data in first_hits(root).items():
+        if (first / name).read_bytes() != data:
+            raise ValueError(f"First-hit audit is stale: {name}")
+    top = read_json(first / "summary.json")["top1"]
+    summary, rows = unread(root)
+    publish(missed, summary, rows, check=True)
+    t = summary["top10"]
+    metrics = read_json(root / "17-partial" / "metrics.json")
+    gate = read_json(root / "13-query-gate" / "evaluation.json")
+    out = [
+        "## FiQA2018 · 648 条查询的评分预算", "",
+        "对应同一批历史候选。分数为平均 nDCG@10，预算按可读取的 Qwen 评分对数计算。", "",
+        "| 预算占比 | 评分对数 | 每题固定篇数 | 固定篇数得分 | 按分歧选整题 | 随机选整题期望 |",
+        "|---:|---:|---:|---:|---:|---:|",
+    ]
+    for r in gate["budgets"]:
+        pairs = r["qwen_pairs"]
+        k = pairs // metrics["n_queries"]
+        f = metrics["systems"][f"distill_k{k}"]
+        scores = r["ndcg@10"]
+        if f["qwen_pairs"] != pairs or pairs != k*metrics["n_queries"]:
+            raise ValueError("Unequal budgets")
+        out.append(f'| {r["percent"]}% | {pairs:,} | {k} | {f["ndcg@10"]:.5f} | '
+                   f'{scores["disagreement"]:.5f} | {scores["random_expected"]:.5f} |')
+    diff = metrics["comparisons"]["distill_k10:disagreement_half"]
+    low, high = diff["ci95"]
+    out += [
+        "", f'固定十篇减按分歧选整题为 {diff["delta_ndcg@10"]:+.5f}，95% 配对区间 '
+        f'[{low:+.5f}, {high:+.5f}]。零预算时固定篇数方案用学生模型，整题方案只用检索特征。', "",
+        "## 两项事后诊断", "",
+        f'- [全量学习排序与初排](../reports/19-first-hits/summary.json)的首位命中率分别为 '
+        f'{top["after"]:.2%} 和 {top["before"]:.2%}，新增 {top["gained"]} 题，丢失 {top["lost"]} 题。',
+        f'- [每题十篇与拼接对照](../reports/20-unread/summary.json)使用相同的已读名单。前十命中从 '
+        f'{t["hit_before"]} 增至 {t["hit_after"]} 题，双侧精确 McNemar 检验 p = {summary["paired"]["p_value"]:.3f}。',
+        "",
+    ]
+    return out
+
+
 def page(root):
     verify(root)
     out = [
@@ -12,8 +60,9 @@ def page(root):
         "",
         "此页从已归档报告生成。运行中的作业和未校验的分片不计入。每个数字都能追溯到对应配置和逐查询结果。",
         "",
-        "[全量对照](rank-gains.png) · [逐题预算与蒸馏](partial-ranking.md) · [CPU 推理](partial-cpu.md) · [现场检索](live-index.md)",
+        "[结果图与数据来源](figures.md) · [图册 PDF](rank-results.pdf) · [逐题预算与蒸馏](partial-ranking.md) · [CPU 推理](partial-cpu.md) · [现场检索](live-index.md)",
         "",
+        *fiqa_diagnostics(root),
         "## 初排",
         "",
         "| 数据集 | 方法 | 查询数 | nDCG@10 | MRR@10 | Recall@100 | 前百命中查询 |",

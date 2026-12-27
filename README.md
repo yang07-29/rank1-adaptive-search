@@ -1,54 +1,64 @@
 # Rank1 Adaptive Search
 
-给定 20 篇候选文档，如果每次搜索只允许 Qwen 读 10 篇，剩下的 10 篇该排在哪里？
+**20 篇候选，Qwen 只读 10 篇。没读过的文档还有机会排进前十吗？**
 
-在复测 [Rank1-1.5B](https://github.com/orionw/rank1/tree/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b) 的基础上，用 LoRA 微调 Qwen2.5-1.5B 判断相关性，在 SciFact 学习融合检索与模型信号，冻结后迁移到金融问答。FiQA2018 上，**全量重排将 nDCG@10 从两路名次等权的 0.3983 提高到 0.4209。每题只读一半，得分为 0.4104。**
+在 FiQA2018 的 648 条查询中，有 607 条让未读文档进入了前十。真正改变前十是否命中的有 15 条，其中 10 条新增命中，5 条丢失命中。下面从每次搜索的评分预算说起。
 
-[64 秒搜索演示](docs/rank1-demo.mp4) · [用新问题现场检索](docs/live-index.md) · [重排方法与推导](docs/partial-ranking.md) · [实验记录](docs/experiments.md) · [结果索引](docs/results.md) · [复现指南](docs/reproduction.md)
+[64 秒搜索演示](docs/rank1-demo.mp4) · [实测图册 PDF](docs/rank-results.pdf) · [五张图的原始数据与复算](docs/figures.md) · [现场检索](docs/live-index.md) · [完整复现](docs/reproduction.md)
 
-![同一组候选分别采用混合初排、两路等权和学习排序，首位命中的查询为 218、244 和 271 条。](docs/rank-flow.png)
+## 每题十篇，还是一半题各读二十篇？
 
-三列是同一批候选的三种排序。每段色带都比较相邻两列，底部的 62 条改善与 9 条退步则直接比较首尾两列。这里统计首位是否命中，nDCG@10 还会考虑其余位置和多篇相关文档。[逐条核查 648 条查询](reports/06-fiqa-rrf-bf16/eval/per_query.csv)
+![在五档评分预算下比较三种分配方法。每题十篇和半数题读满各用 6480 对，前者 nDCG@10 为 0.41036，后者为 0.41153。](docs/rank-budget.png)
 
-## 用同一道题复查两种预算
+两种方法都能把允许读取的 Qwen 评分从 12,960 对减到 6,480 对。**若每个请求最多读十篇，就要逐题分配。** 如果可以统筹一批请求，按 BM25 与 BGE 的分歧选 324 题读满，平均分略高。两者之差的 95% 配对区间跨零，无法确认谁更优。
 
-在仓库根目录使用 Python 3.10+ 和 NumPy。前三条命令依次显示原排序、调用模型的文档名单，以及读到十个分数后排出的完整列表。离线回放无需模型权重。
+全量五项融合的 nDCG@10 为 **0.42085**。改成每题十篇后降至 **0.41036**，绝对差 −0.01049。以上比较使用同一批历史分数，评分对数减少一半不能直接换算成两倍加速。[预先写下的方案](docs/partial-protocol.md) · [冻结预测](https://github.com/yang07-29/rank1-adaptive-search/commit/3de6ef4) · [全部 16 组结果](reports/17-partial/metrics.json)
+
+## 没读的十篇怎么排序
+
+1. **先挑选。** 在混合初排的 20 篇内，只看 BM25、BGE 和融合名次，选出十篇交给微调后的 Qwen2.5-1.5B。
+2. **再估分。** 用 SciFact 的 6,000 个历史教师分数训练[集合网络](train_ext/distill_partial.py)。每个网络有 3,025 个参数，输出未读文档在 17 个分数档上的概率。
+3. **排回同一张榜。** 对已读文档也要考虑尚未打分的对手。在条件独立近似下，计算有多少篇可能排在它前面，取名次折扣的期望，再和检索信号一起排序。[泊松二项递推](scripts/partial_rank.py) · [推导和消融](docs/partial-ranking.md)
+
+![每题读十篇时，前三名全部实际打过分。进入前十的未读文档中有 25 个标注正例，分别落在第 7、8、9、10 名。](docs/rank-unread.png)
+
+**对照固定为同样的十篇评分。** 将未读文档直接接在末尾，430 题在前十命中。允许全部二十篇竞争后，435 题命中。新进入前十的 1,307 个问题与文档对里有 25 个标注正例，被挤出去的有 13 个。按题算净增 5 题，双侧精确 McNemar 检验 p = 0.302。这项事后分析尚不足以证明命中率稳定提升。[逐题换入换出记录](reports/20-unread/per_query.csv) · [核验代码](scripts/audit_unread.py)
+
+## 复查一次成功和一次失败
+
+在仓库根目录运行，Python 3.10+ 标准库即可。每行对应一种排序方法，可以同时看到目标文档、是否获得真实模型分数、首篇相关文档的名次和本题 nDCG@10。
 
 ~~~bash
-python scripts/replay_transfer.py --qid 6800
-python scripts/run_partial.py --qid 6800 --k 10 --plan-only
-python scripts/run_partial.py --qid 6800 --k 10
+python -S scripts/inspect_case.py --qid 5616 --docid 391291
+python -S scripts/inspect_case.py --qid 42 --docid 331981
 ~~~
 
-看文档 **35191**。它在初排中排第 14，截取前十就看不到它。改用只读检索特征的排序器挑十篇，它进入了 Qwen 的评分名单。[查看候选选择顺序](reports/17-partial/plan.json) · [看另一个退步的例子](docs/experiments.md#12-逐项复核分差)
+| 查询与文档 | Qwen 读过吗 | 只重排已读十篇 | 二十篇共同排序 | 结果 |
+|---|---|---:|---:|---|
+| 5616 · 391291 | 否 | 11 | **8** | 找回一条原本在前十之外的标注回答 |
+| 42 · 331981 | 是 | 9 | **19** | 即使已拿到模型评分，也可能被挤出前十 |
 
-- **看历史案例**　安装 PySide6，运行 `python scripts/search_demo.py` 或双击 `demo.cmd`。中文关键词可查六个案例，查询编号可查全部 648 条。点击两篇文档，逐项比较分差。[操作说明](docs/reproduction.md#金融问答演示) · [下载静音中文字幕视频](https://raw.githubusercontent.com/yang07-29/rank1-adaptive-search/main/docs/rank1-demo.mp4)
-- **输入新英文问题**　[命令行](scripts/live_search.py)在 57,638 篇文档中做 BM25 和 BGE 检索，按指定篇数运行 Qwen，再对全部候选排序。需要本地模型、语料与索引。[三次真实请求](reports/18-live/trace.jsonl)使用自建 BM25，未做相关性标注。下文的指标只对应历史基准。
+继续看 [3830 和 10039](docs/figures.md#四两次退步的原因相同吗)。两题的相关文档都从首位掉到第三。前者改用均值即可回到第一，后者给二十篇全部打分也只能排第三。
 
-## 先确认提升来自哪里
+## 全量重排的提升从哪里来
 
-用 SciFact 的 5,606 对文档偏好拟合成对逻辑损失，按查询等权。五项特征为 BM25、BGE、RRF 和 Qwen 的名次折扣，加上 Qwen 在两个标签之间归一化的 true 分数。FiQA2018 不参与参数拟合。两路等权与学习排序共用 12,960 个模型分数。
+从 [Rank1-1.5B 复测](docs/baselines.md)开始，用 LoRA 微调 Qwen2.5-1.5B。在 SciFact 构造 5,606 对文档偏好，按查询等权拟合成对逻辑损失，再冻结参数迁移到 FiQA2018。五项特征包括 BM25、BGE、RRF 和 Qwen 的名次折扣，以及 true 在两个标签间的条件概率。
 
-![在四种对照下分开计算学习排序带来的增益，固定相同五项特征后，单独拟合权重的提升为 0.00397。](docs/rank-gains.png)
+![前十命中数从初排 417 题升至学习排序 451 题。同样的五项特征直接等权已有 0.41688，拟合权重提高 0.00397。](docs/rank-gains.png)
 
-| nDCG@10 | Qwen 单独排序 | 初排和 Qwen 名次等权 | 只拟合检索特征 | 五项特征学习排序 |
+| nDCG@10 | 仅按 Qwen 排序 | 初排与 Qwen 名次等权 | 只拟合检索特征 | 五项学习排序 |
 |---|---:|---:|---:|---:|
-| [SciFact · 五折折外 300 题](reports/06-scifact-rrf-bf16/eval/summary.json) | 0.7038 | 0.7438 | 0.7241 | **0.7521** |
-| [FiQA2018 · 冻结迁移 648 题](reports/06-fiqa-rrf-bf16/eval/summary.json) | 0.3668 | 0.3983 | 0.3849 | **0.4209** |
+| [SciFact · 300 题，五折折外](reports/06-scifact-rrf-bf16/eval/summary.json) | 0.7038 | 0.7438 | 0.7241 | **0.7521** |
+| [FiQA2018 · 648 题，冻结迁移](reports/06-fiqa-rrf-bf16/eval/summary.json) | 0.3668 | 0.3983 | 0.3849 | **0.4209** |
 
-相对[两路等权](reports/10-fiqa-transfer/learned-vs-blend/comparison.json)的 +0.02254 同时包含特征和计分规则的改变。用[五项等权](reports/12-weight-control/fiqa.json)做事后对照，才能单独考察拟合权重的影响。SciFact 上学习排序相对两路等权的区间跨零。[查看实验设计与原版复测](docs/baselines.md) · [冻结协议](docs/transfer-protocol.md)
+从两路名次等权到学习排序的 +0.02254 同时包含特征和计分规则的变化。固定相同五项后，单独拟合权重的增益为 +0.00397，95% 配对区间为 [+0.00201, +0.00615]。[同特征对照](reports/12-weight-control/fiqa.json)
 
-## 每题限十篇，和全局减半有什么区别？
+相对原始混合初排，首位命中率从 33.64% 升至 41.82%。**约一半的 nDCG@10 净增益来自首位命中状态未变的查询。** 例如 6146 号查询的第一篇一直是 160125，后续排名变化却让得分从 0.61315 升到 1。[名次转移与贡献分解](docs/figures.md#一首位命中与前十质量)
 
-1. **先选再看。** 只用检索特征选十篇交给 Qwen。未选中的文档保留竞争前十的机会。
-2. **预测缺失分数。** 用 6,000 个源域教师分数训练集合网络。每篇输出 17 档分布，表示 Qwen 可能给出的分数。单个网络有 3,025 个参数。
-3. **计算名次折扣的期望。** 给定一篇的分数，递推有多少篇会排在它前面。在条件独立近似下，对名次折扣取期望，再和检索特征融合。[训练](train_ext/distill_partial.py) · [名次递推](scripts/partial_rank.py) · [穷举与边界测试](tests/test_partial_rank.py)
+## 运行演示
 
-**主对照共允许读取 6,480 个历史评分。** 每题固定读十篇为 0.41036。只给检索分歧最大的 324 题读满二十篇、其余跳过为 0.41153。平均差 −0.00117，95% 配对区间 [−0.00882, +0.00696]。每题十篇满足独立请求的硬上限，现有数据无法确认其平均质量更高或两者等效。
-
-![相同总预算下每题十篇有 123 胜、436 平、89 负。平均损失大于平均收益，净分差为负。](docs/rank-swings.png)
-
-用均值直接补分得到 0.41020，与递推法的差距很小。重训、均值对照、5 档预算曲线和失败样本见[完整实验](docs/partial-ranking.md)。[评测前写下的方案](docs/partial-protocol.md) · [冻结预测](https://github.com/yang07-29/rank1-adaptive-search/commit/3de6ef4) · [16 组结果](reports/17-partial/metrics.json) · [分配策略](docs/query-gate.md)
+- **看历史案例。** 安装 PySide6 后运行 `python scripts/search_demo.py` 或双击 `demo.cmd`。六个主题可用中文检索，也能按编号查看全部 648 题。搜索 IPO，定位 35191 号文档，对照初排第 14、两路等权第 6、学习排序第 1。[离线操作](docs/reproduction.md#金融问答演示) · [静音中文字幕视频](https://raw.githubusercontent.com/yang07-29/rank1-adaptive-search/main/docs/rank1-demo.mp4)
+- **输入新英文问题。** [命令行](scripts/live_search.py)在 57,638 篇文档中做 BM25 和 BGE 检索，按指定预算调用 Qwen。需另备本地模型、语料和索引。[三次实际请求](reports/18-live/trace.jsonl)使用自建 BM25，尚无标注。上文成绩只适用于历史基准。
 
 ## 真正运行模型时花了多久？
 
@@ -65,6 +75,8 @@ python scripts/run_partial.py --qid 6800 --k 10
 
 ## 方法和代码
 
+[实验记录](docs/experiments.md) · [结果索引](docs/results.md) · [评测协议](docs/evaluation.md) · [复测与早期对照](docs/baselines.md)
+
 | 环节 | 设计 | 关键实现 |
 |---|---|---|
 | 数据与基线 | 固定上游提交、模型和数据指纹，核验候选排序与同分规则 | [版本清单](assets.json) · [评测器](scripts/evaluate.py) |
@@ -74,23 +86,24 @@ python scripts/run_partial.py --qid 6800 --k 10
 | 监督微调 | Qwen2.5-1.5B，LoRA 秩 32，比较标签监督、推理监督与高重叠负例 | [数据清理和训练](train_ext/README.md) · [同候选比较](slurm/eval_merged.sbatch) |
 | 排序融合 | 对同一候选集保留初排名次，固定参数后比较两种排序 | [回放任务](slurm/blend.sbatch) · [离线演示](scripts/replay_demo.py) |
 | 学习排序 | 查询等权的成对逻辑损失，五折预测、冻结迁移与分类特征消融 | [拟合](scripts/pairwise_rank.py) · [离线重训](scripts/replay_transfer.py) |
-
-**一次融合失败。** 查询 1363 的已标注相关文档排在 BM25 首位，BGE 的前 100 篇中没有它。融合时两路共同命中的文档累积分数更高，导致该正例跌到第 16 位。可对照查询 239，两路分别排在第 13、11 位的正例融合后升至第 2 位。[逐查询变化](reports/02-scifact-hybrid/rrf-vs-bm25/changes.csv)
-
 | 补全与排序 | 掩码蒸馏、分布推断、泊松二项递推 | [逐题回放](scripts/run_partial.py) · [对照评测](scripts/eval_partial.py) |
 | 现场搜索 | 分片建库、倒排表、精确余弦检索和按预算打分 | [索引](scripts/live_index.py) · [现场调用](scripts/live_search.py) |
 
+**一次融合失败。** 查询 1363 的已标注相关文档排在 BM25 首位，BGE 的前 100 篇中没有它。融合时两路共同命中的文档累积分数更高，导致该正例跌到第 16 位。可对照查询 239，两路分别排在第 13、11 位的正例融合后升至第 2 位。[逐查询变化](reports/02-scifact-hybrid/rrf-vs-bm25/changes.csv)
+
 ## 如何复核
 
-前两条命令只需 Python 3.10+ 即可从归档 CSV 复算均值和候选预算，检查比较方向、配置指纹和打分完整性。
+在仓库根目录运行。前四条命令只需 Python 3.10+ 标准库。区间、样本口径及各图的数据文件见[读图说明](docs/figures.md)。
 
 ~~~bash
 python scripts/check_reports.py
+python scripts/audit_first_hits.py --check
+python scripts/audit_unread.py --check
 python scripts/scoreboard.py
 python scripts/verify_partial_cpu.py  # 需要 NumPy
 ~~~
 
-[重绘四张结果图](scripts/plot_results.py)需要 Matplotlib 与中文字体。运行 `python scripts/plot_results.py --proof artifacts/figures` 可同时导出 PDF、可编辑 SVG 和 TIFF。
+[重绘五张结果图](scripts/plot_results.py)需要 Matplotlib 与中文字体。运行 `python scripts/plot_results.py --proof artifacts/figures` 可同时导出 PDF、可编辑 SVG 和 TIFF。
 
 要从公开候选重新计算 SciFact，另需 curl 和可用的 Hugging Face 下载通道。
 
