@@ -1,0 +1,35 @@
+{
+  "documents": 57638,
+  "dimension": 384,
+  "dtype": "float32",
+  "vocabulary": 77956,
+  "postings": 4816502,
+  "rules": {
+    "pattern": "[a-z0-9]+(?:'[a-z0-9]+)?",
+    "lowercase": true,
+    "distinct_query_terms": true,
+    "k1": 1.2,
+    "b": 0.75,
+    "ties": "descending string document ID",
+    "dense_prefix": "Represent this sentence for searching relevant passages: ",
+    "max_length": 512,
+    "source_depth": 100,
+    "candidates": 20,
+    "rrf_k": 60
+  },
+  "config_sha256": "fa80bc44be2ea1d0ae0ee1c062f830bb76aff2e8955c4bcbe1567f51c42ebf71",
+  "corpus_sha256": "a5e31bffdcbab9dbe0ff849faa170a6e71b60587ff3a99a4272584183e64d729",
+  "model_sha256": {
+    "config.json": "094f8e891b932f2000c92cfc663bac4c62069f5d8af5b5278c4306aef3084750",
+    "model.safetensors": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad",
+    "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+    "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+    "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+  },
+  "files": {
+    "ids.json": "571e636a6120adc11771c84f8abc2e1cb7f26f91a74bf3bb6dd48216eb1d8cbf",
+    "dense.npy": "caffae29fa5f980e4ddf58c6eeed788c94bf9f3e355c64cb75f150762fc8068d",
+    "bm25.npz": "ec50fea68292a6db7918ca590337a2587097f1fd813c9cb9b938ce78e983c165"
+  }
+}

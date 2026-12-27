@@ -1,0 +1,33 @@
+{
+  "arms": {
+    "full": {
+      "scored_pairs": 240,
+      "useful_tokens": 74491,
+      "padded_slots": 82970,
+      "seconds": 101.00981987267733,
+      "active_queries": 12,
+      "pairs_s": 2.3760066130453406
+    },
+    "prefix": {
+      "scored_pairs": 120,
+      "useful_tokens": 36462,
+      "padded_slots": 42042,
+      "seconds": 50.61791332066059,
+      "active_queries": 12,
+      "pairs_s": 2.3707022302521485
+    },
+    "whole": {
+      "scored_pairs": 120,
+      "useful_tokens": 32298,
+      "padded_slots": 36428,
+      "seconds": 45.48289171606302,
+      "active_queries": 6,
+      "pairs_s": 2.6383546751848246
+    }
+  },
+  "process_peak_rss_kib": 8300336,
+  "timed_pairs": 480,
+  "scope": "1 pass per mode. Includes sorting, padding, forward, score extraction and restore. Excludes loading, tokenization, warmup, skipped queries and file I/O.",
+  "rows_sha256": "045b3a4fab8d3bf5a16cdc6dce47fc192ee1f6d83bee463d782dcb0c7331ce5d",
+  "config_sha256": "74d4ed8d85652acb81227629ea1a0bbc8a37071f34788169dd67016d71e6961d"
+}

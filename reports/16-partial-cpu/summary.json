@@ -1,0 +1,41 @@
+{
+  "arms": {
+    "full": {
+      "scored_pairs": 240,
+      "useful_tokens": 74491,
+      "padded_slots": 82970,
+      "seconds": 100.73746007494628,
+      "active_queries": 12,
+      "pairs_s": 2.382430526056997
+    },
+    "prefix": {
+      "scored_pairs": 120,
+      "useful_tokens": 36462,
+      "padded_slots": 42042,
+      "seconds": 50.28990222327411,
+      "active_queries": 12,
+      "pairs_s": 2.3861649097512885
+    },
+    "whole": {
+      "scored_pairs": 120,
+      "useful_tokens": 32298,
+      "padded_slots": 36428,
+      "seconds": 45.18676555715501,
+      "active_queries": 6,
+      "pairs_s": 2.6556448225579805
+    },
+    "head": {
+      "scored_pairs": 120,
+      "useful_tokens": 34097,
+      "padded_slots": 37564,
+      "seconds": 45.715769881382585,
+      "active_queries": 12,
+      "pairs_s": 2.6249147791092793
+    }
+  },
+  "process_peak_rss_kib": 8299952,
+  "timed_pairs": 600,
+  "scope": "1 pass per mode. Includes sorting, padding, forward, score extraction and restore. Excludes loading, tokenization, warmup, skipped queries and file I/O.",
+  "rows_sha256": "cab53e01dc9d2995a0a09213a965ccc21bd2769bf27becba68d80e620d9ecfa5",
+  "config_sha256": "fb31f384164d8db2e687c88c04555f6ab497f7d2a1814e2fca8994e3e7ea6d95"
+}
