@@ -1,0 +1,62 @@
+{
+  "queries": 48,
+  "pairs": 960,
+  "batch": 16,
+  "window": 160,
+  "repeats": 4,
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "dtype": "bfloat16",
+  "torch": "2.8.0+cu126",
+  "transformers": "4.57.6",
+  "useful_tokens": 277317,
+  "encoding_seconds": 0.5995613876730204,
+  "config_sha256": "98017b4fa6e4e8ab184dba7116c4630510dbe1eab317000570f6e28441c407c1",
+  "sample": "SHA256(batch-42:qid), then original order",
+  "calls": [
+    "original",
+    "bucketed",
+    "bucketed",
+    "original",
+    "original",
+    "bucketed",
+    "bucketed",
+    "original"
+  ],
+  "arms": {
+    "original": {
+      "padded_slots": 714064,
+      "seconds": [
+        13.932100404053926,
+        14.0896708201617,
+        14.142801370471716,
+        14.245581468567252
+      ],
+      "peak_allocated_bytes": [
+        4786890240,
+        4786890240,
+        4786890240,
+        4786890240
+      ],
+      "max_repeat_drift": 0.0,
+      "median_seconds": 14.116236095316708
+    },
+    "bucketed": {
+      "padded_slots": 344592,
+      "seconds": [
+        6.9842350166291,
+        6.99993646517396,
+        7.094687983393669,
+        7.104682762175798
+      ],
+      "peak_allocated_bytes": [
+        4786890240,
+        4786890240,
+        4786890240,
+        4786890240
+      ],
+      "max_repeat_drift": 0.0,
+      "median_seconds": 7.047312224283814
+    }
+  },
+  "pairs_sha256": "3c62d2656ffd37a440b9cb1a277cedc2596326cd91d3cde33e26b8cbdbd33bcc"
+}

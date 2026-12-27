@@ -1,0 +1,24 @@
+{
+  "scoring_speedup": 2.0030666509530555,
+  "padded_slot_reduction": 0.5174214076049206,
+  "original_pairs_s": 68.00679682018747,
+  "bucketed_pairs_s": 136.22214674865782,
+  "changed_probabilities": 385,
+  "mean_abs": 0.007723301641332606,
+  "p95_abs": 0.030490070581436157,
+  "max_abs": 0.05443012714385986,
+  "changed_first": 3,
+  "changed_ordered_top10": 31,
+  "original_ndcg": 0.40852969744334144,
+  "bucketed_ndcg": 0.4072462326174071,
+  "comparison": {
+    "delta_ndcg@10": -0.0012834648259343873,
+    "ci95": [
+      -0.008183109598216096,
+      0.004332715120412934
+    ],
+    "wins": 1,
+    "ties": 46,
+    "losses": 1
+  }
+}

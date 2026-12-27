@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=r1-batches
-#SBATCH --partition=A40
-#SBATCH --gres=gpu:A40:1
+#SBATCH --partition=A100
+#SBATCH --gres=gpu:A100_80GB:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=32G
 #SBATCH --time=00:20:00
