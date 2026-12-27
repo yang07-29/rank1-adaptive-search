@@ -1,0 +1,13 @@
+{
+  "queries": 648,
+  "pairs_per_policy": 6480,
+  "source": "archived_bf16",
+  "predictions_sha256": "ddac5b2d0c419dc3b4c482ab6124b2c1949dc61661ecc6ebff2e4db2afff9198",
+  "scores_sha256": "c33f6bd7ecbc2857ea971ee1fa16f56b4468887780b5f913d195e2b5d0049573",
+  "plan_sha256": "c711d4fb6051be1255af0372db1b5b2d5065e495226701a5ae141b70be6c15b0",
+  "model_sha256": "fce8baec416740b7b20bfa46996dc32e3333c97dea143fbd43b2e45872209e8b",
+  "protocol_sha256": "6eff7550e2dcf1332a7162f2e01d9e41c094e6f95ef1e270bd90b0ae7e4f315a",
+  "implementation_sha256": "8168a2ebf861b03265d605bb07c8357b213f753834ae3cd83e6b4f222df88448",
+  "python": "3.13.13",
+  "numpy": "2.3.5"
+}

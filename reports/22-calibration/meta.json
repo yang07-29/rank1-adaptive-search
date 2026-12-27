@@ -1,0 +1,38 @@
+{
+  "script_sha256": "056439ee72ceb77d064e67c786e361cd506c9265b15d42f891984feecb71fc45",
+  "test_count": 648,
+  "splits": {
+    "dev": {
+      "input": 500,
+      "removed_id": 0,
+      "removed_text": 0,
+      "available": 500,
+      "selected": 500,
+      "hit20": 356
+    },
+    "train": {
+      "input": 5500,
+      "removed_id": 0,
+      "removed_text": 0,
+      "available": 5500,
+      "selected": 2400,
+      "hit20": 1693
+    }
+  },
+  "train_cap": 2400,
+  "inputs": {
+    "train": "e46a99529aa61b12e086a5c057e4e0ecaeda9502e53d5fe855efce778f1ec59a",
+    "dev": "03b27e547cd29dc721c3b93ce8ddd70df6b2d0ce954d8ef3659d386e8cd72c11",
+    "queries": "95edd2939eda9de0b5bdae18352eb9b677a133d5965ec55dc911c863f9af7bb9",
+    "index": "a73b4c52d8875b2e4427f5809215358ed536dba57ba5d00faa4bd67c0fbb33b1",
+    "test_candidates": "f82d47002f74fd4d727a256fdcb210e0b76c665c0e59e04021bacc824107c600"
+  },
+  "outputs": {
+    "dev": "232b6d6e88a73665b9f58ce1a93f682225d21e1de06b2c76fb67c7c1add2a536",
+    "train": "41c16a2b8accd951a1203ab4d9b1ed69e592efc0daf16bbfde92a1467816a984"
+  },
+  "sampling": "ascending SHA256 of UTF-8 fiqa-calibration-v1:<qid>, train only",
+  "exclusion": "test > dev > train; exact ID first, else NFKC + casefold + whitespace collapse",
+  "retrieval": "LiveIndex BM25 and BGE, batch 32 queries, source top 100, RRF60 top 20",
+  "labels": "Positive documents include those outside the 20 candidates."
+}
