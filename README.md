@@ -2,7 +2,11 @@
 
 检索器和大模型对同一篇文档给出了不同的名次，该信哪一个？在 SciFact 上复测 [Rank1-1.5B](https://github.com/orionw/rank1/tree/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b) 后，我用 BM25 和 BGE 召回候选，微调 Qwen2.5-1.5B 判断相关性，再用同一问题下的文档偏好学习如何组合这些信号。最后固定参数，在 FiQA2018 金融问答上验证。
 
-[46 秒演示视频（MP4，中文字幕）](docs/rank1-demo.mp4) · [结果与逐项证据](docs/results.md) · [实验记录与失败案例](docs/experiments.md) · [完整复现指南](docs/reproduction.md) · [评测协议](docs/evaluation.md)
+[64 秒搜索实录（MP4，中文字幕）](docs/rank1-demo.mp4) · [结果与逐项证据](docs/results.md) · [实验记录与失败案例](docs/experiments.md) · [完整复现指南](docs/reproduction.md) · [评测协议](docs/evaluation.md)
+
+**试用搜索界面**　安装 PySide6 后运行 `python scripts/search_demo.py`，Windows 可双击 `demo.cmd`。搜“新股”和“低价股”各试一次，点候选标题能查看两篇文档的五项分差。[本地操作说明](docs/reproduction.md#金融问答演示) · [发布版视频下载](https://raw.githubusercontent.com/yang07-29/rank1-adaptive-search/main/docs/rank1-demo.mp4)
+
+界面回放已核验的离线评分，六个案例可用中文关键词检索，全部 648 条可按编号查看。实验的实际输入为英文。
 
 ## 从科学文献到金融问答
 
@@ -24,6 +28,15 @@
 移除分类器名次和条件概率后重新拟合，金融问答上的 nDCG@10 从 0.4209 回落到 0.3849。完整模型相对[这组消融](reports/10-fiqa-transfer/learned-vs-retrieval/comparison.json)提高 0.0360，95% 配对区间为 [+0.0254, +0.0470]。相对[等权融合](reports/10-fiqa-transfer/learned-vs-blend/comparison.json)提高 0.0225，区间为 [+0.0135, +0.0315]。SciFact 上相对等权的区间跨零。
 
 本轮两域均用 BF16、同一份模型和相同批量。旧版 SciFact 使用 CPU FP32，结果另列。FiQA2018 的初排指标在前一轮已知，未用其相关性标注拟合排序器或选取超参数。[实验前锁定的方案](https://github.com/yang07-29/rank1-adaptive-search/commit/2baad18) · [损失函数与防泄漏检查](docs/transfer-protocol.md) · [查询案例](docs/experiments.md#11--冻结成对排序器)
+
+## Qwen 的计算预算
+
+| 实验 | 观察 | 适用范围 |
+|---|---|---|
+| [哪些查询值得交给模型](docs/query-gate.md) | 只选 324 条时，预测重排收益得到 0.41097，随机期望 0.40285，简单检索分歧规则 0.41153 | 648 条查询的离线模拟。按计划打分 6,480 对，全量得分 0.42085 |
+| [同样多的输入能否更快打完分](docs/batches.md) | A100 上，按长度组批使中位耗时从 14.116 秒降至 7.047 秒，3 条查询换了首位 | 单独抽取 48 条、960 对。只计分类打分，nDCG@10 从 0.40853 变成 0.40725 |
+
+两项实验分别研究打分数量和单位时间的处理量，没有联合测量线上延迟。按检索分歧挑选略高于预测收益，两者差值的配对区间跨零。
 
 **本地复核**　前两条命令只需 Python 3.10+ 标准库，可核对 4,740 组排名并解释具体文档的分差。最后一条使用 NumPy 重新拟合两套排序器及各自的五折版本。全程无需下载权重。
 
