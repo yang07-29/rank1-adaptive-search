@@ -1,5 +1,7 @@
 # 用一句新英文问题检索 FiQA 全库
 
+**十篇预算的新版默认值。** CLI 使用 `--fusion anchor`，只改最终三项检索权重，显示的 original 列是原融合器的名次。用 `--fusion original` 可复查下文的旧版三条记录。另支持 `feedback`、`dense`、`static` 和 `context`，后两种需要金融训练参数。十篇以外仅支持 original。Python 函数 search 默认沿用 original 以兼容旧调用。[比较六种策略](fusion.md)
+
 给没有查询编号的问题找候选，例如「跟踪同一指数的两只基金，回报为什么会不同？」[现场检索脚本](../scripts/live_index.py)接受英文原文，在 57,638 篇 FiQA 文档里做两路检索，返回同一批 20 篇的名次和原始分数。检索阶段只需要语料、BGE 模型和本地索引，不读取相关性标注、历史查询得分或 Qwen 分数。
 
 建好索引后，用[交互搜索](../scripts/live_search.py)让 Qwen 实际读其中 10 篇，再给全部 20 篇重新排序。下文列出三条新问题的[逐篇记录](../reports/18-live/trace.jsonl)。没有语料和模型也能在本地[复核排序](#不建全库也能检查什么)。
@@ -90,7 +92,7 @@ env/native/bin/python repo/scripts/live_search.py --root . --budget 10
 下面的批处理命令在同一个进程里依次跑三题，复用加载好的索引和模型。
 
 ~~~bash
-env/native/bin/python repo/scripts/live_search.py --root . --budget 10 \
+env/native/bin/python repo/scripts/live_search.py --root . --budget 10 --fusion original \
     --query "Why can two index funds tracking the same benchmark deliver different returns?" \
     --query "How does a bond's duration affect its price when interest rates rise?" \
     --query "Does paying a credit card before the statement date change the reported utilization?" \

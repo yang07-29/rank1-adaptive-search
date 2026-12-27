@@ -2,7 +2,60 @@
 import argparse
 from pathlib import Path
 from check_reports import verify
-from evaluate import read_json
+from evaluate import digest, read_json
+
+
+def fusion_results(root):
+    """Check provenance and the paired aggregates before indexing a ten-call run."""
+    from collections import defaultdict
+    from csv import DictReader
+    from math import isclose
+    from statistics import fmean
+
+    base = root / "23-fusion"
+    out = []
+    for label, source in (("fresh", "fresh_fp32"), ("archive", "archived_bf16")):
+        folder = base / label
+        if not (folder / "metrics.json").is_file():
+            continue
+        record = read_json(folder / "metrics.json")
+        snap = read_json(folder / "frozen.json")
+        scores = root / ("21-ten-forward/scores.json" if label == "fresh" else "06-fiqa-rrf-bf16/scores.jsonl")
+        if not (record["source"] == snap["source"] == source and
+                record["queries"] == snap["queries"] == 648 and snap["pairs_per_policy"] == 6480 and
+                digest(folder / "predictions.jsonl") == record["predictions_sha256"] == snap["predictions_sha256"] and
+                digest(scores) == snap["scores_sha256"] and digest(base / "model.json") == snap["model_sha256"] and
+                digest(root / "17-partial/plan.json") == snap["plan_sha256"] and
+                digest(root / "10-fiqa-transfer/positive_ranks.json") == record["judgments_sha256"] and
+                digest(folder / "per_query.csv") == record["per_query_sha256"]):
+            raise ValueError(f"Stale fusion files: {folder}")
+        detail = defaultdict(dict)
+        with (folder / "per_query.csv").open(encoding="utf8", newline="") as handle:
+            for row in DictReader(handle):
+                data = detail[row["system"]]
+                if row["qid"] in data:
+                    raise ValueError("Duplicated query")
+                data[row["qid"]] = float(row["ndcg@10"])
+        qs = set(read_json(root / "17-partial/plan.json"))
+        if set(detail) != set(record["systems"]) or any(
+                set(group) != qs or not isclose(fmean(group.values()), record["systems"][key]["ndcg@10"],
+                                                abs_tol=1e-12, rel_tol=0) for key, group in detail.items()):
+            raise ValueError(f"Stale fusion aggregate: {folder}")
+        means = [f"{fmean(detail[key].values()):.5f}" for key in ("original", "anchor", "static", "context")]
+        c = record["comparisons"]["anchor:original"]
+        delta = [detail["anchor"][q] - detail["original"][q] for q in sorted(qs)]
+        if not isclose(fmean(delta), c["delta_ndcg@10"], abs_tol=1e-12, rel_tol=0):
+            raise ValueError("Wrong primary comparison")
+        low, high = c["ci95"]
+        out.append(f"| [{source}](../reports/23-fusion/{label}/metrics.json) | " + " | ".join(means)
+                   + f" | {fmean(delta):+.5f} [{low:+.5f}, {high:+.5f}] |")
+    if not out:
+        return []
+    return ["## FiQA2018 · 固定每题十篇之后再分配检索权重", "",
+            "每行均为 648 题、6,480 对评分。按行比较 nDCG@10。静态与动态权重额外使用金融训练集和开发集。",
+            "[训练、复测与失败案例](fusion.md) · [主比较与消融](fusion-protocol.md)", "",
+            "| 评分来源 | 旧融合 | 固定规则 | 领域静态 | 领域动态 | 固定减旧版及 95% 区间 |",
+            "|---|---:|---:|---:|---:|---:|", *out, ""]
 
 
 def fiqa_diagnostics(root):
@@ -62,6 +115,7 @@ def page(root):
         "",
         "[结果图与数据来源](figures.md) · [图册 PDF](rank-results.pdf) · [逐题预算与蒸馏](partial-ranking.md) · [CPU 推理](partial-cpu.md) · [现场检索](live-index.md)",
         "",
+        *fusion_results(root),
         *fiqa_diagnostics(root),
         "## 初排",
         "",

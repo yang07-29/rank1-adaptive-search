@@ -1,0 +1,197 @@
+{
+  "scope": "Post-hoc matched retrieval ablations. Left minus right. No multiplicity correction.",
+  "queries": 648,
+  "bootstrap": {
+    "resamples": 5000,
+    "seed": 42,
+    "unit": "query"
+  },
+  "archive": {
+    "source": "archived_bf16",
+    "predictions_sha256": "ddac5b2d0c419dc3b4c482ab6124b2c1949dc61661ecc6ebff2e4db2afff9198",
+    "scores_sha256": "c33f6bd7ecbc2857ea971ee1fa16f56b4468887780b5f913d195e2b5d0049573",
+    "systems": {
+      "anchor": {
+        "ndcg@10": 0.42148845374923943,
+        "qwen_pairs": 6480
+      },
+      "static": {
+        "ndcg@10": 0.42301788627589654,
+        "qwen_pairs": 6480
+      },
+      "context": {
+        "ndcg@10": 0.42591054281678314,
+        "qwen_pairs": 6480
+      },
+      "anchor_zero": {
+        "ndcg@10": 0.4087245812189537,
+        "qwen_pairs": 0
+      },
+      "static_zero": {
+        "ndcg@10": 0.40707114441063186,
+        "qwen_pairs": 0
+      },
+      "context_zero": {
+        "ndcg@10": 0.40826027526851605,
+        "qwen_pairs": 0
+      }
+    },
+    "comparisons": {
+      "anchor:anchor_zero": {
+        "delta_ndcg@10": 0.012763872530285653,
+        "ci95": [
+          0.005116441812410681,
+          0.020445139790029026
+        ],
+        "wins": 134,
+        "ties": 418,
+        "losses": 96
+      },
+      "static:static_zero": {
+        "delta_ndcg@10": 0.015946741865264676,
+        "ci95": [
+          0.009704514791990424,
+          0.022489951229167426
+        ],
+        "wins": 139,
+        "ties": 424,
+        "losses": 85
+      },
+      "context:context_zero": {
+        "delta_ndcg@10": 0.01765026754826709,
+        "ci95": [
+          0.010988356818901566,
+          0.024661990557502126
+        ],
+        "wins": 141,
+        "ties": 424,
+        "losses": 83
+      },
+      "context:anchor": {
+        "delta_ndcg@10": 0.004422089067543722,
+        "ci95": [
+          0.00041245489404040413,
+          0.00852400078470554
+        ],
+        "wins": 61,
+        "ties": 540,
+        "losses": 47
+      }
+    }
+  },
+  "earlier_bf16": {
+    "anchor:disagreement_half": {
+      "baseline_pairs": 6480,
+      "baseline_ndcg": 0.4115274977207503,
+      "delta_ndcg@10": 0.009960956028489098,
+      "ci95": [
+        0.00036668794012001437,
+        0.020188889317146193
+      ],
+      "wins": 164,
+      "ties": 371,
+      "losses": 113
+    },
+    "anchor:full": {
+      "baseline_pairs": 12960,
+      "baseline_ndcg": 0.42085075623252916,
+      "delta_ndcg@10": 0.0006376975167102554,
+      "ci95": [
+        -0.00828502571141187,
+        0.009596076423688375
+      ],
+      "wins": 133,
+      "ties": 400,
+      "losses": 115
+    }
+  },
+  "fresh": {
+    "source": "fresh_fp32",
+    "predictions_sha256": "eb0e6aff749019c1a420f7798c780a71b41628f2a816132b4f81f7fffc1d7dde",
+    "scores_sha256": "2ded0413ea44aa2f2bf9bfe6f20799543fa3cae277a4af6ede0fa61152259535",
+    "systems": {
+      "anchor": {
+        "ndcg@10": 0.42235433137005657,
+        "qwen_pairs": 6480
+      },
+      "static": {
+        "ndcg@10": 0.42273260547539543,
+        "qwen_pairs": 6480
+      },
+      "context": {
+        "ndcg@10": 0.4263469915721791,
+        "qwen_pairs": 6480
+      },
+      "anchor_zero": {
+        "ndcg@10": 0.4087245812189537,
+        "qwen_pairs": 0
+      },
+      "static_zero": {
+        "ndcg@10": 0.40707114441063186,
+        "qwen_pairs": 0
+      },
+      "context_zero": {
+        "ndcg@10": 0.40826027526851605,
+        "qwen_pairs": 0
+      }
+    },
+    "comparisons": {
+      "anchor:anchor_zero": {
+        "delta_ndcg@10": 0.013629750151102777,
+        "ci95": [
+          0.005914755620134605,
+          0.021387869682921154
+        ],
+        "wins": 136,
+        "ties": 415,
+        "losses": 97
+      },
+      "static:static_zero": {
+        "delta_ndcg@10": 0.015661461064763477,
+        "ci95": [
+          0.009349992653597358,
+          0.022098334766459757
+        ],
+        "wins": 141,
+        "ties": 424,
+        "losses": 83
+      },
+      "context:context_zero": {
+        "delta_ndcg@10": 0.018086716303663073,
+        "ci95": [
+          0.011388486316036131,
+          0.025043014887358484
+        ],
+        "wins": 140,
+        "ties": 423,
+        "losses": 85
+      },
+      "context:anchor": {
+        "delta_ndcg@10": 0.003992660202122581,
+        "ci95": [
+          0.0001380709412227252,
+          0.008026188318417048
+        ],
+        "wins": 61,
+        "ties": 534,
+        "losses": 53
+      }
+    }
+  },
+  "drift": {
+    "pairs": 6480,
+    "changed_scores": 6480,
+    "mean_abs_diff": 0.009135156677299996,
+    "max_abs_diff": 0.08136633038520813,
+    "changed_first_doc": {
+      "original": 17,
+      "anchor": 11,
+      "feedback": 14,
+      "dense": 1,
+      "static": 6,
+      "context": 10,
+      "retrieval_only": 0,
+      "dense_only": 0
+    }
+  }
+}

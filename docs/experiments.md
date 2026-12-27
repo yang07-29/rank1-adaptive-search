@@ -1,5 +1,7 @@
 # 实验记录
 
+[实验 21–23 · 重新运行 6,480 对 Qwen 评分、训练金融域检索权重、对照原始融合](fusion.md) · [评测前的方案](fusion-protocol.md)
+
 [最新五张图与原始记录](figures.md) · [图册 PDF](rank-results.pdf) · [所有指标](results.md) · [逐题复查工具](../scripts/inspect_case.py)
 
 ## 00 · SciFact 公开初排复核

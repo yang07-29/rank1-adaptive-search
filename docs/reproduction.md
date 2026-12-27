@@ -1,5 +1,7 @@
 # Rank1 复现指南
 
+[复现第 21–23 组同预算实验](fusion.md)可从已公布的 6,480 对分数开始，也可以从原始文本重跑 Qwen 前向和两种金融域融合模型。运行 `python scripts/search_demo.py` 后点“同预算”可按题核验。
+
 本仓库从公开权重进行评测。上游的训练和评估配置见 [Rank1](https://github.com/orionw/rank1/tree/30585c2f3166b3df03e3b8f2d496d6dc5db68a9b) 与[论文附录 A](https://arxiv.org/html/2502.18418v2#A1)。7B 论文表格、公开小模型的复测和自行微调的实验须分列。使用 SciFact 英文检索任务，FiQA2018 可用作跨领域检查。
 
 新增实验可按 [每题十篇与重训](partial-ranking.md)、[CPU 实测](partial-cpu.md)、[英文新问题检索](live-index.md) 分开复查。[五张图及其原始记录](figures.md)支持单独复查。下面前四条命令在仓库根目录执行，只需要 Python 3.10+ 标准库。最后一条额外需要 Matplotlib 和中文字体，输出到独立目录。

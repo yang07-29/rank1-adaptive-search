@@ -1,10 +1,12 @@
 """A local searchable viewer for verified FiQA rankings. Run with PySide6 installed."""
+import csv
 import json
 from pathlib import Path
 import sys
 from PySide6.QtCore import Qt, QRectF, QPointF
 from PySide6.QtGui import QFont, QFontDatabase, QColor, QFontMetricsF, QPainter, QPen
 from PySide6.QtWidgets import QApplication, QLineEdit, QWidget
+from evaluate import digest, read_json
 from explain_ranking import ledger, contrast
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,6 +15,47 @@ INK, GRAY, BLUE, RED = "#202932", "#52616c", "#164d91", "#a43d20"
 BG, LIGHT, LINE = "#ffffff", "#f4f6f7", "#d7dee4"
 MODES = ["initial", "blend@20", "learned@20"]
 TITLES = ["混合初排", "等权融合", "学习排序"]
+FUSION = {
+    "original": ("原始权重", "沿用原排序器的三项检索权重。"),
+    "anchor": ("语义混合", "保留一半原检索权重，另一半分给 BGE。"),
+    "static": ("静态校准", "用金融域标注学一组权重，所有查询共用。"),
+    "context": ("逐题校准", "根据两路召回的重合度、分差等调整权重。"),
+}
+
+
+def fusion_runs(root, recs):
+    """Load completed, matched runs without importing the training stack."""
+    runs = {}
+    for key, source in (("fresh", "fresh_fp32"), ("archive", "archived_bf16")):
+        folder = root / key
+        if not (folder/"metrics.json").is_file():
+            continue
+        report = read_json(folder/"metrics.json")
+        pred, table = folder/"predictions.jsonl", folder/"per_query.csv"
+        if (report["source"] != source or digest(pred) != report["predictions_sha256"]
+                or digest(table) != report["per_query_sha256"]):
+            raise ValueError(f"Mismatched fusion report: {key}")
+        with pred.open(encoding="utf8") as f:
+            rows = {row["qid"]: row for row in map(json.loads, f)}
+        with table.open(encoding="utf8") as f:
+            scores = {(r["qid"], r["system"]): r for r in csv.DictReader(f)}
+        if rows.keys() != recs.keys() or report["queries"] != len(recs):
+            raise ValueError(f"Missing fusion queries: {key}")
+        if any(report["systems"][k]["qwen_pairs"] != 10*len(rows) for k in FUSION):
+            raise ValueError(f"Unequal fusion budget: {key}")
+        for q, row in rows.items():
+            ids = recs[q][0]["initial"]
+            called = set(row["called"])
+            if len(row["called"]) != 10 or len(called) != 10 or not called <= set(ids):
+                raise ValueError(f"Invalid Qwen budget: {key}/{q}")
+            if "fresh" in runs and called != set(runs["fresh"][0][q]["called"]):
+                raise ValueError(f"Different Qwen inputs: {q}")
+            for method in FUSION:
+                order = row["order"][method]
+                if sorted(order) != sorted(ids) or scores[q, method]["first_doc"] != order[0]:
+                    raise ValueError(f"Inconsistent fusion ranking: {key}/{q}/{method}")
+        runs[key] = rows, scores, report["systems"]
+    return runs
 
 
 def setup_fonts():
@@ -47,6 +90,9 @@ class Search(QWidget):
         self.gate = json.loads((ROOT/"reports/13-query-gate/evaluation.json").read_text())["budgets"]
         self.timer = json.loads((ROOT/"reports/14-batches/timing.json").read_text())
         self.stats = json.loads((ROOT/"reports/14-batches/summary.json").read_text())
+        self.fusion = fusion_runs(ROOT/"reports/23-fusion", self.recs)
+        self.run = next(iter(self.fusion), None)
+        self.method = "anchor"
         self.input = QLineEdit(self)
         self.input.setPlaceholderText("输入案例关键词或查询编号")
         self.input.setFrame(False)
@@ -88,6 +134,9 @@ class Search(QWidget):
         self.update()
 
     def view(self, tab):
+        if tab == 3:
+            self.input.setText(self.topics.get(self.q, {}).get("title", self.q))
+            self.input.clearFocus()
         self.suggest, self.tab = False, tab
         self.update()
 
@@ -194,8 +243,10 @@ class Search(QWidget):
                 self.results()
             elif self.tab==1:
                 self.measures()
-            else:
+            elif self.tab==2:
                 self.timings()
+            else:
+                self.same_budget()
         finally:
             p.end()
 
@@ -208,15 +259,105 @@ class Search(QWidget):
         self.box(877,15,102,54,BLUE)
         t(928,49,"检索",20,BG,True,"center")
         self.click("search",877,15,102,54,self.search)
-        for j,(x,s) in enumerate([(1070,"查案例"),(1198,"调用预算"),(1340,"性能实测")]):
-            t(x,50,s,19,BLUE if j==self.tab else GRAY,j==self.tab,"center")
+        for j,s in enumerate(("查案例", "调用预算", "性能实测", "同预算")):
+            x = 1045 + j*105
+            t(x,50,s,18,BLUE if j==self.tab else GRAY,j==self.tab,"center")
             if self.tab == j:
                 self.box(x-42,81,84,3,BLUE)
-            self.click(f"tab{j}",x-60,10,120,72,lambda j=j:self.view(j))
+            self.click(f"tab{j}",x-52,10,104,72,lambda j=j:self.view(j))
         self.line(0,85,W,85)
         self.line(44,694,1396,694)
         t(45,720,"FiQA2018    /    离线评分回放     ·     648 条查询可按编号检索，6 条支持中文主题检索",15,GRAY)
         t(1394,720,"实验记录     /     Qwen2.5-1.5B  LoRA",15,GRAY,False,"right")
+
+    def show_fusion(self, *, q=None, run=None, method=None):
+        if q:
+            self.choose(q)
+        self.run = run or self.run
+        self.method = method or self.method
+        self.view(3)
+
+    def same_budget(self):
+        t = self.text
+        if not self.fusion:
+            t(44,144,"未找到同预算实验记录",28,INK,True)
+            return
+        rows, scores, systems = self.fusion[self.run]
+        q = self.q
+        row = rows[q]
+        initial, rel, _ = self.recs[q]
+        base = row["order"]["original"]
+        d = self.selected or base[0]
+        old_rank = base.index(d)+1
+        t(44,144,"Qwen 读同样的 10 篇，换权重后排名怎么变？",29,INK,True)
+        for x,key,label in [(1130,"fresh","FP32 重跑"), (1318,"archive","BF16 存档")]:
+            active = key==self.run
+            color = BLUE if active else GRAY if key in self.fusion else "#a2acb6"
+            t(x,140,label,19,color,active,"center")
+            if active:
+                self.box(x-55,152,110,3,BLUE)
+            if key in self.fusion:
+                self.click("fusion-"+key,x-78,103,156,56,lambda k=key:self.show_fusion(run=k))
+        label = "标注相关" if d in rel else "未标注为相关"
+        read = "Qwen 已评分" if d in row["called"] else "Qwen 未读，使用学生模型估计"
+        t(44,195,f"查询  {q}      /      文档  {d}      ·      {label}      ·      {read}",19,GRAY)
+        t(1054,195,"快捷案例",17,GRAY)
+        for x,qid in [(1213,"10039"),(1340,"1948")]:
+            t(x,195,qid,20,BLUE,qid==q,"center")
+            self.click("case"+qid,x-55,161,110,48,lambda k=qid:self.show_fusion(q=k))
+
+        t(61,256,"选择融合方法",17,GRAY)
+        for x,label in [(444,f"{len(rows)} 题均分"),(597,"本题得分"),(755,"文档名次"),(886,"升降")]:
+            t(x,256,label,17,GRAY,False,"right")
+        self.line(44,271,906,271)
+        for i,(key,(label,_)) in enumerate(FUSION.items()):
+            y = 272+i*57
+            name = "policy-"+key
+            active = self.method==key
+            rank = row["order"][key].index(d)+1
+            delta = old_rank-rank
+            if active or self.hover==name:
+                self.box(44,y,862,56,"#eef4fb" if active else LIGHT)
+            if active:
+                self.box(44,y,3,56,BLUE)
+            t(61,y+36,label,19,BLUE,active)
+            t(163,y+36,key,17,GRAY,family="Consolas")
+            t(444,y+36,f"{systems[key]['ndcg@10']:.5f}",20,INK,active,"right","Consolas")
+            t(597,y+36,f"{float(scores[q,key]['ndcg@10']):.5f}",20,INK,active,"right","Consolas")
+            t(755,y+36,rank,21,INK,active,"right","Consolas")
+            change = f"升 {delta}" if delta>0 else f"降 {-delta}" if delta<0 else "—"
+            t(886,y+36,change,18,"#176849" if delta>0 else RED if delta<0 else GRAY,True,"right")
+            self.line(44,y+56,906,y+56)
+            self.click(name,44,y,862,56,lambda k=key:self.show_fusion(method=k))
+
+        label, note = FUSION[self.method]
+        weights = row["weights"][self.method]
+        ranks = [*self.pos[q][d],initial["initial"].index(d)+1]
+        t(956,256,label+"    /    检索权重占比",19,INK,True)
+        t(1395,256,"原始名次",17,GRAY,False,"right")
+        self.line(955,271,1396,271)
+        for i,signal in enumerate(("BM25","BGE","RRF")):
+            y = 308+i*52
+            share = weights[i]/sum(weights)
+            t(956,y,signal,18,INK,True)
+            self.box(1033,y-13,161,10,LIGHT)
+            self.box(1033,y-13,161*share,10,BLUE)
+            t(1277,y,f"{share:.1%}",18,INK,False,"right","Consolas")
+            t(1395,y,ranks[i] or "未进前百",17,GRAY,False,"right")
+        t(956,457,note,17,INK)
+        t(956,490,"三项权重之和不变，Qwen 两项系数也不变。",17,GRAY)
+
+        t(44,554,"点击原始名次，跟踪对应文档",19,INK,True)
+        t(1395,554,"绿色下划线表示标注相关",16,"#176849",False,"right")
+        for i,doc in enumerate(base):
+            x = 44+i*68
+            name = "track"+str(i+1)
+            self.box(x,573,60,46,BLUE if doc==d else "#e4edf8" if self.hover==name else LIGHT)
+            t(x+30,603,i+1,20,BG if doc==d else INK,doc==d,"center","Consolas")
+            if doc in rel:
+                self.box(x,623,60,4,"#176849")
+            self.click(name,x,573,60,54,lambda doc=doc:self.select_doc(doc))
+        t(44,667,"得分为整榜 nDCG@10，升降相对原始权重。静态校准和逐题校准额外使用了 FiQA 训练集与开发集标注。",17,GRAY)
 
     def list_choices(self):
         qs = self.matches()
