@@ -1,0 +1,302 @@
+{
+  "android": {
+    "repo": "datasets/mteb/cqadupstack-android",
+    "revision": "e03f271e3f4a75f49787c838a62f671b35bc9004",
+    "target": "data/cqadupstack/android",
+    "files": [
+      {
+        "name": "corpus.jsonl",
+        "bytes": 14649473,
+        "git_blob": "6b57f34dd7804c1cef1994e290e648b7bb9b3f53",
+        "lfs_sha256": "2300f8885d3b0b8b614b3b166f1b69ed381faaefd28b69caa7127d05cd198006"
+      },
+      {
+        "name": "qrels/test.tsv",
+        "bytes": 24781,
+        "git_blob": "421f18e19f4b3bab05d1fd07378bfedc7ba8376f",
+        "lfs_sha256": null
+      },
+      {
+        "name": "queries.jsonl",
+        "bytes": 56433,
+        "git_blob": "87252acaf091dd1bd9703c50caaf7baca288a274",
+        "lfs_sha256": "7ec52ae637ddc4400b0557e5786b5c68e3a693e076fe21315c239de4f3c2c3d9"
+      }
+    ]
+  },
+  "english": {
+    "repo": "datasets/mteb/cqadupstack-english",
+    "revision": "fa6afc4ce926dafd42b7b7c0a19ae40c4632d895",
+    "target": "data/cqadupstack/english",
+    "files": [
+      {
+        "name": "corpus.jsonl",
+        "bytes": 21516154,
+        "git_blob": "e3963c9785b256daaf036bb3fc54592718baac2e",
+        "lfs_sha256": "a828d718c40dd436a3dfd5ab6f5991a59cbb2c43ec90e183f6a593c12835a686"
+      },
+      {
+        "name": "qrels/test.tsv",
+        "bytes": 58782,
+        "git_blob": "3fe441fa6fcb4fdb852d60ff3c0fa0d4c12c92de",
+        "lfs_sha256": null
+      },
+      {
+        "name": "queries.jsonl",
+        "bytes": 125755,
+        "git_blob": "2d2adf7214682bbd189b57a1e0adf0c5c35dd473",
+        "lfs_sha256": "f72b8201ab20147ace217555ebcc55af4a709406586d375abb4d4102633e76be"
+      }
+    ]
+  },
+  "gaming": {
+    "repo": "datasets/mteb/cqadupstack-gaming",
+    "revision": "1c9769860b1d666aae049c6ba60d76ecb244253e",
+    "target": "data/cqadupstack/gaming",
+    "files": [
+      {
+        "name": "corpus.jsonl",
+        "bytes": 24115962,
+        "git_blob": "01a5abed3f5b3557f9d835b679b1ecf765cd3291",
+        "lfs_sha256": "8d4b279e1c825c66385ffa02f80d1b40620eed162c9b8bd144e320924e041b6d"
+      },
+      {
+        "name": "qrels/test.tsv",
+        "bytes": 35653,
+        "git_blob": "dbbea2813ab5c6531a90d74e1a6568d6196ca5f4",
+        "lfs_sha256": null
+      },
+      {
+        "name": "queries.jsonl",
+        "bytes": 124801,
+        "git_blob": "4bedf105da428c7b3f69e57603d8107397667273",
+        "lfs_sha256": "c12f054cbb883f51859ed2ea1426390a743569355a5b71e0cf69edceec2e606c"
+      }
+    ]
+  },
+  "gis": {
+    "repo": "datasets/mteb/cqadupstack-gis",
+    "revision": "080d0534a7c9fa7b856e77b752c042a6ddbd9714",
+    "target": "data/cqadupstack/gis",
+    "files": [
+      {
+        "name": "corpus.jsonl",
+        "bytes": 39955855,
+        "git_blob": "59563b77b7eee770815bcbb26ec57fb16c7e44c4",
+        "lfs_sha256": "dad17e0c065599b52ec97f3bd1640c20c1d15d4a0668c880c4894bffe82f0e7b"
+      },
+      {
+        "name": "qrels/test.tsv",
+        "bytes": 16724,
+        "git_blob": "206fcb6d921be8c59eed946b0a5dddc13830430a",
+        "lfs_sha256": null
+      },
+      {
+        "name": "queries.jsonl",
+        "bytes": 71898,
+        "git_blob": "304d86a4f73de23bb14ea9a4b8e3800ea55936e7",
+        "lfs_sha256": "1849471231dd6b92161e6c1f4b8c363263155cbed3474158487e857d1dc513c5"
+      }
+    ]
+  },
+  "mathematica": {
+    "repo": "datasets/mteb/cqadupstack-mathematica",
+    "revision": "fc1af0b6c82dfd3a2aabfb4d9606ba7226268f05",
+    "target": "data/cqadupstack/mathematica",
+    "files": [
+      {
+        "name": "corpus.jsonl",
+        "bytes": 20179408,
+        "git_blob": "6e60ff71886f40c03c8ae494941dbf5fb6e01975",
+        "lfs_sha256": "df548167e3440135e2e8edfaac8f52f4c55d43759bd4fe2f3c131b2511a6cfef"
+      },
+      {
+        "name": "qrels/test.tsv",
+        "bytes": 19779,
+        "git_blob": "cd734d74f85dd6cfc7bf7778c7f13e524cd0a208",
+        "lfs_sha256": null
+      },
+      {
+        "name": "queries.jsonl",
+        "bytes": 62531,
+        "git_blob": "227e492ad57d27c1a26cc469ce58f56716ab4f2c",
+        "lfs_sha256": "4d748c5b4febd4e08d7db8225eef61aea5811623a64689ffbee762fa39677917"
+      }
+    ]
+  },
+  "physics": {
+    "repo": "datasets/mteb/cqadupstack-physics",
+    "revision": "9c2faaa08d173bccf24e1cc3fc1e39bf3caea961",
+    "target": "data/cqadupstack/physics",
+    "files": [
+      {
+        "name": "corpus.jsonl",
+        "bytes": 33339323,
+        "git_blob": "30eb3e03500536501e90cf6690f432f1cb898d6a",
+        "lfs_sha256": "82e45070b77af4f98d2c47c8afc44501f8b4543bd182a5ccab9cba26b3eb51ef"
+      },
+      {
+        "name": "qrels/test.tsv",
+        "bytes": 29572,
+        "git_blob": "4dc3ba74eb02df77bd34e6d9e612b6f30a952e31",
+        "lfs_sha256": null
+      },
+      {
+        "name": "queries.jsonl",
+        "bytes": 85847,
+        "git_blob": "cabff5dd649a0b9f5e87e6d5281b0304cb5dcd00",
+        "lfs_sha256": "5d346ab87d6c1ba0611cdc26263db5f2ff6ca19718d7141e642b4f63fe37def3"
+      }
+    ]
+  },
+  "programmers": {
+    "repo": "datasets/mteb/cqadupstack-programmers",
+    "revision": "339629ee116f204b54b1cfd50b9084199a6d415c",
+    "target": "data/cqadupstack/programmers",
+    "files": [
+      {
+        "name": "corpus.jsonl",
+        "bytes": 35424817,
+        "git_blob": "515f88b5e46bf27b9bfe35787cff690f4252f215",
+        "lfs_sha256": "8ccab1a30048df7a873dcd1d41ee441f44cbbad430d427fc148051fe3836abd7"
+      },
+      {
+        "name": "qrels/test.tsv",
+        "bytes": 27053,
+        "git_blob": "061a4e7c7cf6da4fa9e2d3e88b80f8d117c52653",
+        "lfs_sha256": null
+      },
+      {
+        "name": "queries.jsonl",
+        "bytes": 74379,
+        "git_blob": "86b74aef4b7ecbf5505bff3261bae44c6fa88152",
+        "lfs_sha256": "ffe238c984b80ac12be76af230835fe6412280b14ab9baa89e630d358bbc8426"
+      }
+    ]
+  },
+  "stats": {
+    "repo": "datasets/mteb/cqadupstack-stats",
+    "revision": "6b474f6f6dca1fe17f197f04500b537417692250",
+    "target": "data/cqadupstack/stats",
+    "files": [
+      {
+        "name": "corpus.jsonl",
+        "bytes": 46674553,
+        "git_blob": "f6dd414a9fba5f1b22ff20b3783d6e2c1a7d84a3",
+        "lfs_sha256": "aed80c72173ea443c8c5ee1f7c9a82d1470b7cd20e940435f71643047232feae"
+      },
+      {
+        "name": "qrels/test.tsv",
+        "bytes": 13648,
+        "git_blob": "425b56e403c9abe564f7e68dd7ebeecd3c287803",
+        "lfs_sha256": null
+      },
+      {
+        "name": "queries.jsonl",
+        "bytes": 55708,
+        "git_blob": "d27b7c2b3926aaf14a72c5a9a1b3d8bcd9e246a0",
+        "lfs_sha256": "64234d6a4fe3539d0b85c554cbd1241574e5fdbe292d916c3be54ddd94358494"
+      }
+    ]
+  },
+  "tex": {
+    "repo": "datasets/mteb/cqadupstack-tex",
+    "revision": "2b6f1e278efc77f54ab343b200f5fc7fcd2fc934",
+    "target": "data/cqadupstack/tex",
+    "files": [
+      {
+        "name": "corpus.jsonl",
+        "bytes": 93803215,
+        "git_blob": "fa111a989edb8bd7676dffad960196bc5987284f",
+        "lfs_sha256": "bd4de687fde897ccf6d69a75d6e48cb776f790b362d2791ed7ae4be316a03dc8"
+      },
+      {
+        "name": "qrels/test.tsv",
+        "bytes": 80904,
+        "git_blob": "18cbfce2d28ce57a0f709c16452af3cb9d76f5d6",
+        "lfs_sha256": null
+      },
+      {
+        "name": "queries.jsonl",
+        "bytes": 222524,
+        "git_blob": "9de4a50157b090bb4caec80e7aefa8a77e65ea05",
+        "lfs_sha256": "a5cda9e7e0479c2fe356f97edcc3056a778a120df47110154eb8145ef8d1ed74"
+      }
+    ]
+  },
+  "unix": {
+    "repo": "datasets/mteb/cqadupstack-unix",
+    "revision": "3197b09145642430d9db451fcdc1e1987e54d74c",
+    "target": "data/cqadupstack/unix",
+    "files": [
+      {
+        "name": "corpus.jsonl",
+        "bytes": 49881412,
+        "git_blob": "8c51640d0dd05b341c27535fefb324f1580cab99",
+        "lfs_sha256": "fd1c0922dc036962440cfc9d440574ca0e22bfcbc5f6059072e7339fdb8d569e"
+      },
+      {
+        "name": "qrels/test.tsv",
+        "bytes": 26039,
+        "git_blob": "0a9c2cd2a961c681df46854dea8470fdfdffe8d2",
+        "lfs_sha256": null
+      },
+      {
+        "name": "queries.jsonl",
+        "bytes": 85363,
+        "git_blob": "63f9051958c72c314277526e6fa033a9b3215997",
+        "lfs_sha256": "2ed3a6d73a03c06213e5f05f74126d7187528e9d26917d8562d312226947aea9"
+      }
+    ]
+  },
+  "webmasters": {
+    "repo": "datasets/mteb/cqadupstack-webmasters",
+    "revision": "c691d4af16c19a79df7ee93bfbd12cc186a5bc92",
+    "target": "data/cqadupstack/webmasters",
+    "files": [
+      {
+        "name": "corpus.jsonl",
+        "bytes": 13091333,
+        "git_blob": "af074673c541039e861d093d4a90e8d2a99331fc",
+        "lfs_sha256": "a9a6805b080fbee8d0b42d4a351db22dedd8e4dec33dc2ad70a293fa5d62155d"
+      },
+      {
+        "name": "qrels/test.tsv",
+        "bytes": 20452,
+        "git_blob": "9a3650472f4de6b78484aa47c99e5fd160eff082",
+        "lfs_sha256": null
+      },
+      {
+        "name": "queries.jsonl",
+        "bytes": 40914,
+        "git_blob": "2a2cc9c727e52845497c9443117e08a32c6d2e69",
+        "lfs_sha256": "adcb482ace5bbae01d9199cb93cf411f99321274ef0408906128d35351bc26d4"
+      }
+    ]
+  },
+  "wordpress": {
+    "repo": "datasets/mteb/cqadupstack-wordpress",
+    "revision": "6117bc4829afb46d0af6ad6106d1f942e1048281",
+    "target": "data/cqadupstack/wordpress",
+    "files": [
+      {
+        "name": "corpus.jsonl",
+        "bytes": 57032437,
+        "git_blob": "83e0a7b0da0ac92b5bf2a999bf360750bf744929",
+        "lfs_sha256": "089b11077372513eca8cc16653485aff1f232f8be18d8c6263be4b3b2bda0078"
+      },
+      {
+        "name": "qrels/test.tsv",
+        "bytes": 11727,
+        "git_blob": "5fd1bb9e0a057b17826ac8ea003d2f3eb9f033e3",
+        "lfs_sha256": null
+      },
+      {
+        "name": "queries.jsonl",
+        "bytes": 42280,
+        "git_blob": "ae1a6cf23e52562383e717274796dc89f17a127d",
+        "lfs_sha256": "aaa1339b6b322a94cc26f60d93fb833433629f9f587efc1a54439dc06eb0cb3c"
+      }
+    ]
+  }
+}
