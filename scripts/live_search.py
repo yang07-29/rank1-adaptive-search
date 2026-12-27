@@ -14,6 +14,7 @@ import numpy as np
 BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE/"train_ext"))
 from evaluate import digest, read_json
+from fusion import BASIC, FITTED, reweight
 from partial_rank import admission, check, combine, decode, expected_features, inputs, observe, posterior
 from run_rank1 import load_source
 from score_labels import prompt, scores
@@ -55,9 +56,19 @@ class Classifier:
         return result
 
 
-def search(query, budget, index, corpus, classifier, models):
+def gate(reports):
+    folder = reports/"23-fusion"
+    path = folder/"model.json"
+    check(digest(path) == read_json(folder/"archive/frozen.json")["model_sha256"], "Gate changed")
+    return read_json(path)
+
+
+def search(query, budget, index, corpus, classifier, models, *, fusion="original", fitted=None):
     query = " ".join(query.split())
     check(0 < len(query) <= 1000 and type(budget) is int and 0 <= budget <= 20, "Invalid query or budget")
+    check(fusion in BASIC+FITTED and (fusion == "original" or budget == 10),
+          "Experimental fusion requires budget 10")
+    check(fusion not in FITTED or fitted is not None, "Provide a trained FiQA gate")
     weights, retrieval, nets = models
     start = perf_counter()
     positions, evidence = index.retrieve(query)
@@ -71,14 +82,16 @@ def search(query, budget, index, corpus, classifier, models):
     cut = perf_counter()
     dist = posterior(x, visible, nets).mean(0)
     disc, p = expected_features(ids, visible, dist)
-    order = combine(ids, x, weights, (disc, p))
+    original = combine(ids, x, weights, (disc, p))
+    final = reweight(fusion, weights, x, visible, fitted)
+    order = original if fusion == "original" else combine(ids, x, final, (disc, p))
     result = []
     for d in order:
         i = ids.index(d)
-        result.append(dict(docid=d, rrf=i+1, positions=positions[d], evidence=evidence[d],
+        result.append(dict(docid=d, rrf=i+1, original=original.index(d)+1, positions=positions[d], evidence=evidence[d],
                            observed=raw.get(d), expected_score=float(p[i]), expected_discount=float(disc[i])))
     end = perf_counter()
-    return dict(query=query, requested=budget, called=selected, results=result,
+    return dict(query=query, requested=budget, called=selected, results=result, fusion=fusion, weights=final,
                 seconds=dict(retrieve_and_plan=split-start, classify=cut-split,
                              fuse=end-cut, request=end-start))
 
@@ -103,9 +116,15 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", default=BASE.parent, type=Path)
     p.add_argument("--budget", type=int, default=10, choices=range(21))
+    p.add_argument("--fusion", choices=BASIC+FITTED,
+                   help="Default: anchor for ten calls, original otherwise. Trained gates: static/context.")
     p.add_argument("--query", action="append", help="Repeat to reuse loaded models; omit for interactive mode.")
     p.add_argument("--out", type=Path, help="Optional local JSONL with query text, IDs and numeric traces")
     args = p.parse_args()
+    policy = args.fusion or ("anchor" if args.budget == 10 else "original")
+    if policy != "original" and args.budget != 10:
+        p.error("The fusion study covers exactly ten scores. Use --fusion original at other budgets.")
+    fitted = gate(BASE/"reports") if policy in FITTED else None
     if args.out and not args.query:
         p.error("Saving query text is only available for explicit --query requests.")
     start = perf_counter()
@@ -121,7 +140,7 @@ def main():
         if not q.strip():
             break
         try:
-            row = search(q, args.budget, *ctx)
+            row = search(q, args.budget, *ctx, fusion=policy, fitted=fitted)
         except ValueError as exc:
             if args.query:
                 raise
@@ -129,12 +148,12 @@ def main():
             continue
         if args.out:
             records.append(row)
-        print(f"\n{q} | Qwen {len(row['called'])}/20 | {row['seconds']['request']:.3f} s")
+        print(f"\n{q} | {policy} | Qwen {len(row['called'])}/20 | {row['seconds']['request']:.3f} s")
         for i, item in enumerate(row["results"][:5], 1):
             d = item["docid"]
             label = "Qwen" if item["observed"] is not None else "estimated"
             text = " ".join(ctx[1][d].split())[:165]
-            print(f"{i}. [{d}] RRF {item['rrf']} | {label} {item['expected_score']:.3f} | {text}")
+            print(f"{i}. [{d}] RRF {item['rrf']} | original {item['original']} | {label} {item['expected_score']:.3f} | {text}")
         print(flush=True)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
