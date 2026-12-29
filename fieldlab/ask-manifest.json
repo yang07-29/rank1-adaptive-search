@@ -1,0 +1,25 @@
+{
+  "revision": "4d0a9169ef0bfa4c93ff1aa9f25bc426a7fa559e",
+  "files": [
+    {
+      "name": "text_tokenized.txt.gz",
+      "bytes": 46435676,
+      "sha256": "f4af6d14f91727d822cfd0ef847591fa8be72efb2c467e6ff1e828e93fa11920"
+    },
+    {
+      "name": "dev.txt",
+      "bytes": 74744,
+      "sha256": "5c478af0db8998fd9517788c18f84bca96d0f79141cf80504544635f2c3437e0"
+    },
+    {
+      "name": "test.txt",
+      "bytes": 74251,
+      "sha256": "5d659c24836bd8ad0a486d353386f1ca3780191e2df6abd58accbfcbb726c4ad"
+    },
+    {
+      "name": "train_random.txt",
+      "bytes": 8922784,
+      "sha256": "000f5267b8edb6e8bf99f26de6a9259606a68d7a1173b6ef4796e56692b20d51"
+    }
+  ]
+}

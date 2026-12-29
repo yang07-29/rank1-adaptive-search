@@ -24,14 +24,14 @@ def dataset(root):
     return rows, audit
 
 
-def prepare(tok, rows):
+def prepare(tok, rows, *, source=True):
     size, pos, pairs = [], [], []
     for group in rows:
         docs = group["positive"] + group["negative"]
         pairs += [(group["query"], d) for d in docs]
         size.append(len(docs))
         pos.append(len(group["positive"]))
-    encoded, clipped = tokenize(tok, pairs, CAP, source=True)
+    encoded, clipped = tokenize(tok, pairs, CAP, source=source)
     groups = []
     cursor = 0
     for k, n in zip(pos, size, strict=True):
@@ -46,13 +46,14 @@ def prepare(tok, rows):
     )
 
 
-def plan(groups, seed):
+def plan(groups, seed, bucket=True):
     """Length bucketing controls padding. Shuffle within buckets and across optimizer steps."""
     rng = random.Random(seed)
     step = MICRO * ACCUMULATE
     order = list(range(len(groups)))
     rng.shuffle(order)
-    order.sort(key=lambda i: max(map(len, groups[i][0])))
+    if bucket:
+        order.sort(key=lambda i: max(map(len, groups[i][0])))
     steps = [order[i : i + step] for i in range(0, len(order), step)]
     for batch in steps:
         rng.shuffle(batch)
@@ -80,19 +81,27 @@ def build_lora(base, rank=8):
     return wrapped, [v for _, v in params]
 
 
-def train(root, kind, seed, limit=None):
+def train(root, kind, seed, limit=None, source="qqp"):
     import transformers
     import peft
     from transformers import get_cosine_schedule_with_warmup
 
     transformers.set_seed(seed)
-    out = root / OUT / ("smoke" if limit else "models") / f"{kind}-{seed}"
+    name = kind if source == "qqp" else source
+    out = root / OUT / ("smoke" if limit else "models") / f"{name}-{seed}"
     require(not (out / "run.json").exists(), f"Already trained: {out.name}")
     out.mkdir(exist_ok=True, parents=True)
-    rows, audit = dataset(root)
+    if source == "qqp":
+        rows, audit = dataset(root)
+    else:
+        from .mine import training
+
+        require(kind == "masked", "Mining arms use a fixed ranking loss")
+        rows, audit = training(root, source)
     tok, base = load(checkpoint(root))
-    groups, usage = prepare(tok, rows[:limit])
-    schedule = plan(groups, seed)
+    groups, usage = prepare(tok, rows[:limit], source=source == "qqp")
+    # Mining controls have different passage lengths. Keep their anchor order paired.
+    schedule = plan(groups, seed, bucket=source == "qqp")
     head = answer_rows(base)
     pad = tok.pad_token_id
     probe = [x[0][0] for x in groups[:8]]
@@ -104,6 +113,7 @@ def train(root, kind, seed, limit=None):
     )
     config = dict(
         kind=kind,
+        source=source,
         seed=seed,
         rank=8,
         alpha=16,
@@ -189,5 +199,6 @@ if __name__ == "__main__":
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--root", type=Path, default=Path("."))
     p.add_argument("--smoke", action="store_true")
+    p.add_argument("--source", choices=["qqp", "random", "mined", "screened"], default="qqp")
     a = p.parse_args()
-    train(a.root, a.kind, a.seed, 96 if a.smoke else None)
+    train(a.root, a.kind, a.seed, 96 if a.smoke else None, source=a.source)

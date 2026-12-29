@@ -1,0 +1,77 @@
+{
+  "quora": {
+    "model": "cross-encoder/quora-distilroberta-base",
+    "files": [
+      {
+        "name": "config.json",
+        "bytes": 607,
+        "sha256": "4d3d424eb9a2e40b2bc7ae274147f274b031e508de73cdf28e75f759a4360a08"
+      },
+      {
+        "name": "merges.txt",
+        "bytes": 456318,
+        "sha256": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5"
+      },
+      {
+        "name": "model.safetensors",
+        "bytes": 328493408,
+        "sha256": "73fd14ad7d08f3ef30eb25841c8f4ba89e91230f48159279233b37015ccb33fb"
+      },
+      {
+        "name": "special_tokens_map.json",
+        "bytes": 957,
+        "sha256": "8293ae960b0a0852d4d3813118030a1149a3ed9fe37bc2e1e7b3c2e62eb2d4b7"
+      },
+      {
+        "name": "tokenizer.json",
+        "bytes": 3558642,
+        "sha256": "2bb1a22cfbe25b8e5a232b7fc4d7fc5073923b45724a5f813b00811bb6620f66"
+      },
+      {
+        "name": "tokenizer_config.json",
+        "bytes": 1276,
+        "sha256": "9f46ff96445ed1d1d9bac4fc57350b5f29a9064d87703244dfc9cc7cfe2f980c"
+      },
+      {
+        "name": "vocab.json",
+        "bytes": 798293,
+        "sha256": "ed19656ea1707df69134c4af35c8ceda2cc9860bf2c3495026153a133670ab5e"
+      }
+    ]
+  },
+  "bge": {
+    "model": "BAAI/bge-reranker-base",
+    "files": [
+      {
+        "name": "config.json",
+        "bytes": 799,
+        "sha256": "289adf7ada1eb6b4afa7589a48a032d45a076cf2e46dcdb3b4cabc33be14f708"
+      },
+      {
+        "name": "model.safetensors",
+        "bytes": 1112206140,
+        "sha256": "ced967c45fd1902eb92716c9ceeca7c95a936770ea9db611f5a841b926e33fbd"
+      },
+      {
+        "name": "sentencepiece.bpe.model",
+        "bytes": 5069051,
+        "sha256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+      },
+      {
+        "name": "special_tokens_map.json",
+        "bytes": 279,
+        "sha256": "d5469a60db23249c7f8945013d78df30b44b6bf686c6bb4740f4223f77b1b535"
+      },
+      {
+        "name": "tokenizer.json",
+        "bytes": 17098107,
+        "sha256": "9eb652ac4e40cc093272bbbe0f55d521cf67570060227109b5cdc20945a4489e"
+      },
+      {
+        "name": "tokenizer_config.json",
+        "bytes": 443,
+        "sha256": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"
+      }
+    ]
+  }
+}
