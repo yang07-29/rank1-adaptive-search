@@ -15,7 +15,7 @@ DEPTHS = (2, 4, 6, 8, 10)
 MAX_ROWS = 6
 
 
-def small_dp(values, average=6):
+def small_dp(values, average=6, *, at_most=False):
     """Independent, inspectable reference implementation. Same tie rules as decision.exact."""
     n = len(values)
     require(2 <= n <= MAX_ROWS and average in (4, 6, 8), "需要 2 至 6 道题，均额为 4、6 或 8 篇")
@@ -37,6 +37,9 @@ def small_dp(values, average=6):
                     updates[new] = (total + reward, path + (action,))
         states = updates
     require(target in states, "总预算无法满足")
+    if at_most:
+        # Viewer-only counterfactual. Production and all benchmark arms require equality.
+        target = max(states, key=lambda used: (states[used][0], -used))
     return dict(zip(keys, states[target][1], strict=True))
 
 
@@ -119,7 +122,8 @@ class PhysicalBatch:
         start = perf_counter()
         items, self.front_bill = engine.front(texts, engine.retrieve(texts))
         self.clipped = engine.tokenize(texts, items)
-        self.session = ReadSession(items, engine.reader, engine.cfg, model)
+        scoring_fn = getattr(engine, "batch_reader", engine.reader)
+        self.session = ReadSession(items, scoring_fn, engine.cfg, model)
         self.first_ms = 1000 * (perf_counter() - start)
         self.keys = [p.key for p in self.session.probes]
         self.text = dict(zip(self.keys, texts, strict=True))

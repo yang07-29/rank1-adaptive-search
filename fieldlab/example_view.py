@@ -24,6 +24,9 @@ class Examples(tk.Frame):
             b = button(line, name, lambda k=val: self.switch(k), 15, BODY, PAPER, True, padx=13)
             b.pack(side="left", padx=(0, 6))
             self.questions[val] = b
+        self.desk = None
+        self.budget_button = button(line, "手动分配 36 篇  ›", self.budget, 15, BLUE, PAPER, True)
+        self.budget_button.pack(side="left", padx=(15, 0))
         label(line, "自由提问   /   无人工标注", 14, MUTED).pack(side="right")
         self.prompt = label(top, "", 19, INK, True)
         self.prompt.pack(fill="x", padx=27, pady=4)
@@ -57,6 +60,14 @@ class Examples(tk.Frame):
         self.results = Results(self)
         self.results.pack(fill="both", expand=True)
         self.switch("port")
+
+    def budget(self):
+        if self.desk is None:
+            from .example_budget import BudgetDesk
+
+            self.desk = BudgetDesk(self)
+        self.desk.place(x=0, y=0, relwidth=1, relheight=1)
+        self.desk.lift()
 
     @staticmethod
     def light(group, selected):

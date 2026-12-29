@@ -1,5 +1,13 @@
 # Rank1 Adaptive Search
 
+[试两道自由搜索和六题预算实验](docs/laptop.md) · [训练与评测方案](docs/fields-protocol.md) · [复现指南](docs/fields-reproduce.md)
+
+```bash
+python -S -m fieldlab.desktop --examples
+```
+
+同一批十篇，打开和关闭 LoRA 会把哪篇推到第一？桌面工具可以从原始分差重算排名，再手动分配一批问题的 36 次阅读。自写的中文题意只在评分后展示。自由提问不估计准确率。下面保留此前公开的跨社区结果。
+
 **每题 20 篇候选，Qwen 只读 10 篇。把十份分数固定下来，检验末端排序到底改好了多少。**
 
 ## 金融域学到的动态权重，换一批题还占优吗？

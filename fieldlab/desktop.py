@@ -145,7 +145,10 @@ def entry(parent, text, size):
 
 
 def create_search(options):
-    from .runtime import Search
+    if options.portable:
+        from .laptop import LaptopSearch as Search
+    else:
+        from .runtime import Search
 
     initial = options.retrieval_only or options.portable
     engine = Search(options.root, options.device, initial, options.folder, options.backend).open(

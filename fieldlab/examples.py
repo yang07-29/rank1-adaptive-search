@@ -11,13 +11,14 @@ FILE = REPO / "reports/examples/reader-pairs.json"
 
 def merge(ids, scores, weight):
     """Dependency-free reference for the public demo. Kept in sync with policy.mix by tests."""
-    require(0 <= weight <= 1 and len(scores) == 10, "Invalid blend")
-    reference = {d: 1 / log2(i + 2) for i, d in enumerate(ids[:10])}
+    n = len(scores)
+    require(0 <= weight <= 1 and 2 <= n <= min(10, len(ids)), "Invalid blend")
+    reference = {d: 1 / log2(i + 2) for i, d in enumerate(ids[:n])}
     require(reference.keys() == scores.keys(), "Misaligned documents")
     order = sorted(reference, key=lambda d: -scores[d])
     for i, d in enumerate(order):
         reference[d] = (1 - weight) * reference[d] + weight * (1 / log2(i + 2))
-    return sorted(reference, key=lambda d: -reference[d]) + ids[10:]
+    return sorted(reference, key=lambda d: -reference[d]) + ids[n:]
 
 
 def card(row, config):
@@ -27,6 +28,7 @@ def card(row, config):
         config["reader"] == TUNED and row["front_pairs"] == row["per_reader"] == 10, "Cost drift"
     )
     require(set(ids) == row["topics"].keys(), "Missing editorial summary")
+    require(details.keys() == set(ids[:10]), "Missing document details")
     cheap = {d: v["cheap"] for d, v in details.items()}
     tuned = {d: v["margin"] for d, v in details.items()}
     front = merge(ids, cheap, config["front_weight"])
