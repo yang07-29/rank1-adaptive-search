@@ -332,3 +332,28 @@ python -m fieldlab.replica27 report --lock "$REPLICA_SHA256" --seal "$CONTRAST_S
 - 流式路径按冻结顺序取每个社区首个完整窗口。逐条检查两臂顺序、只读一次的前缀、累计付费、可结清余额和两臂前级令牌数。另统计实机与离线档案的读深差异。比较输入文档、排名和令牌时，取**与实机读深相同**的离线参照，避免把决策不同和评分不同混到一起。
 
 计时从已装入内存的模型、索引开始，不含网络往返和服务排队。每条计时是一次观测，`passes` 记录提交给读取器的工作量，底层仍可能分为多个 CUDA 批次。程序可检查已有日志的一致性，无法凭一份日志验证计时器外的操作或推断线上服务指标。
+
+## 13 · 强制改动一道题，找出谁把预算让给它
+
+[预算交换的推导](budget-exchange.md)列出了分数的取整、同分时的顺序和不改变原决策的判断方法。下面的第一条只核对公开证据与汇总。第二条会把一笔具体调动逐题展开。第三条再用 NumPy 从打分和约束重求 62,485 个带条件的最优解。
+
+```bash
+python -S -m fieldlab.exchange
+python -S -m fieldlab.exchange unix/101392 --depth 6
+python -m fieldlab.exchange_build --expected "$DECISION_SHA256"
+```
+
+其中 `DECISION_SHA256` 为独立保存的 `decision-frozen.json` 的摘要。重建只用到锁定的预测、成本和动作，不读新题的相关性。把第三条换成带 `--record` 的命令会生成一份交换表，只适用于未生成过该文件的新实验目录。交互界面另有「核对实际得分」，需先取得对应的标注。用答案检查一笔交易的得失，不能回过头改变那一笔交易。
+
+## 14 · 复测子批分段
+
+对同一个模型只改变一件事，即每次送进 GPU 的输入怎样分组。四组路径由固定六篇、五档分配各自配两种组批方式构成。两份原始计时各跑过一次的批次不能当作这轮的基线。应在同一次申请到的卡上运行全部四组，对每社区的四轮先取中位数，再做配对比较。输入、预算、补齐、批次数和顺序的检查见[实验方案](packing-protocol.md)。
+
+```bash
+python -m fieldlab.packing_trial
+python -m fieldlab.packing_report --folder results/25-fields/release --record
+# 使用公开计时，只复算统计
+python -m fieldlab.packing_report
+```
+
+检查输入摘要或动作清单一旦失败，应先调查运行环境，不能拿两份不同阅读量的耗时来说明分批有用。更换设备要重新校准。命令行计时不覆盖 HTTP 服务和排队。
