@@ -79,6 +79,14 @@ class Components(tk.Frame):
         labels = {i: f"{i + 1:02}    {title}" for i, title in enumerate(NAMES)}
         self.menu = dropdown(row, labels, 0, self.select)
         self.menu.pack(side="left", ipady=1)
+        self.stress = self.shape_button = None
+        if all(
+            (FILE.parent / name).is_file()
+            for name in ("shapes.json.gz", "shape-report.json")
+        ):
+            self.shape_button = button(
+                row, "比较批大小  ›", self.sensitivity, 14, BLUE, PAPER, True
+            )
         self.controls = {}
         for value, name in [
             (255, "全开"),
@@ -170,6 +178,15 @@ class Components(tk.Frame):
             self.chosen.append((name, value))
         self.draw()
 
+    def sensitivity(self):
+        if self.index != 8:
+            return
+        if self.stress is None:
+            from .adapter_shape_view import ShapeCheck
+
+            self.stress = ShapeCheck(self)
+        self.stress.open(self.mask)
+
     def select(self, i):
         self.index = i
         self.draw()
@@ -194,6 +211,11 @@ class Components(tk.Frame):
         self.hint.configure(text=tip)
 
     def draw(self):
+        if self.shape_button is not None:
+            if self.index == 8:
+                self.shape_button.pack(side="left", padx=12)
+            else:
+                self.shape_button.pack_forget()
         s = self.s = state(self.index, self.mask)
         self.prompt.configure(text=s["query"])
         self.badge.configure(
