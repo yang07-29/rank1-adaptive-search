@@ -230,3 +230,42 @@ python -m fieldlab.rank_report --folder results/25-fields/release --record --exp
 ```
 
 公开复核只需 `python -m fieldlab.rank_report --expected "$RANK_SHA256"`，会从每个投影的方向能量重建 196 个秩，检查各类投影、参数数目、校准与检查残差、同批打分开销、逐题排序和社区区间。要复核实际 PEFT 加载与物理压缩，需要在原始环境重跑训练阶段。
+## 9 · 逐题用预算与批内分配
+
+[流式规则](stream-protocol.md)规定第 1 题到来前知道窗口长度，看不到第 2 题及以后请求的分数。下面四条命令分别固定八种顺序的动作、对真实查询逐条计时、复算动作和在取到主报告标注后评估。第一条要先有 decision-frozen.json。请在评估前存档 stream-frozen.json。逐题请求的实测用时和整批调度的缓存回放分开记录。
+
+```bash
+python -m fieldlab.stream_run
+sbatch --wait repo/slurm/fields.sbatch stream_live --benchmark
+python -m fieldlab.stream_run --folder results/25-fields/release --verify
+# 仅在存档并得到主报告标注之后
+python -m fieldlab.stream_report --folder results/25-fields/release --record --expected "$STREAM_SHA256"
+```
+
+按[推理分批方案](packing-protocol.md)复测时要准备真实模型、开发数据、前级索引和 decision-model.json。运行会在 12 个社区上各做 4 轮，每轮包含 4 个方案。不要用测试标签挑选分批参数。
+
+```bash
+sbatch --wait repo/slurm/fields.sbatch packing_trial
+python -m fieldlab.packing_report --record --folder results/25-fields/release
+```
+
+公开读者可直接在仓库根目录运行 `python -m fieldlab.packing_report`，核对每批计费、分段回溯、交叉顺序、计时、数值偏移和区间。复核测量记录不需要 GPU，重新测时需要。
+
+## 10 · 论文引用检索
+
+[SCIDOCS 方案](scholar-protocol.md)沿用早期 FiQA 权重。准备步骤会检查 25 的训练材料与全文检索模型，先准备正文和查询，标签单独下载。以下命令从第三节的私有工作目录运行。若使用提交前已经存在的独立预测记录，请使用那次发布的摘要。
+
+```bash
+python -m fieldlab.scholar_data
+python -m fieldlab.scholar prepare
+sbatch --wait repo/slurm/fields.sbatch scholar score
+FOLDER=results/26-scholar/release
+sha256sum "$FOLDER/frozen.json"
+# 对外记录预测摘要，填入 SCHOLAR_SHA256
+python -m fieldlab.scholar_report --folder "$FOLDER" --expected "$SCHOLAR_SHA256" --blind
+# 等所有计划中的预测都已存档，再取标签
+python -m fieldlab.scholar_data --labels --folder "$FOLDER" --expected "$SCHOLAR_SHA256"
+python -m fieldlab.scholar_report --folder "$FOLDER" --record-from data/scidocs/qrels/test.tsv --expected "$SCHOLAR_SHA256"
+```
+
+同一篇查询在同一批十篇中试用完全相同的实际模型得分。矩阵的每一列只改变借用的权重，计算整张表不会增加模型的前向次数。公开复算用 `python -m fieldlab.scholar_report --expected "$SCHOLAR_SHA256"`。

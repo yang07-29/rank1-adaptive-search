@@ -29,20 +29,80 @@ PARENTS = {
 }
 
 
-def git_check(root, path, commit, sha):
-    """Git objects are optional. A source ZIP has no history."""
-    require(re.fullmatch(r"[0-9a-f]{40}", commit), "Invalid commit")
-    data = subprocess.check_output(["git", "show", commit + ":" + path.as_posix()], cwd=root)
-    require(hashlib.sha256(data).hexdigest() == sha, "Different historical pin: " + str(path))
-    artifacts = [str((folder / "judgments.json.gz").as_posix()) for folder in (FIELDS, SCHOLAR)]
-    present = subprocess.check_output(
-        ["git", "ls-tree", "--name-only", commit, "--", *artifacts], cwd=root
+def member(root, name):
+    """Register paths are repository-relative POSIX names, even on Windows."""
+    path = Path(name)
+    require(
+        isinstance(name, str)
+        and re.fullmatch(r"[A-Za-z0-9_./-]+", name)
+        and path.as_posix() == name
+        and not path.is_absolute()
+        and ".." not in path.parts
+        and not name.startswith("-")
+        and (root / path).resolve().is_relative_to(root.resolve()),
+        "Invalid evidence path",
     )
-    require(not present, "Test judgments already in the published snapshot")
-    subprocess.run(["git", "merge-base", "--is-ancestor", commit, "HEAD"], cwd=root, check=True)
+    return path
+
+
+def sources(root, snap):
+    mapping = snap.get("sources", snap.get("source"))
+    require(isinstance(mapping, dict) and mapping, "No source inventory")
+    tracked = []
+    for key, sha in mapping.items():
+        filename = key if "/" in key else "fieldlab/" + key + ".py"
+        path = member(root, filename)
+        require(path.parts[0] in ("fieldlab", "scripts", "reports"), "Unknown code root")
+        require(digest(root / path) == sha, f"Source drift: {path}")
+        tracked.append(path)
+    return tracked
+
+
+def git_check(root, path, commit, sha, tracked, archive):
+    """Check the original pin and the complete public archive before any test outcomes."""
+    require(all(re.fullmatch(r"[0-9a-f]{40}", k) for k in (commit, archive)), "Invalid commit")
+    snapshot = subprocess.run(
+        ["git", "show", commit + ":" + path.as_posix()], cwd=root, capture_output=True
+    )
+    require(snapshot.returncode == 0, "Missing historical inventory: " + path.as_posix())
+    data = snapshot.stdout
+    require(hashlib.sha256(data).hexdigest() == sha, "Different historical pin: " + str(path))
+    artifacts = [
+        (folder / name).as_posix()
+        for folder in (FIELDS, SCHOLAR, Path("reports/27-contrast"))
+        for name in ("judgments.json.gz", "metrics.json")
+    ]
+    earlier = subprocess.check_output(
+        ["git", "rev-list", "-1", archive, "--", *artifacts], cwd=root
+    )
+    require(not earlier, "Test outcomes already in the published history")
+    subprocess.run(["git", "merge-base", "--is-ancestor", commit, archive], cwd=root, check=True)
+    subprocess.run(["git", "merge-base", "--is-ancestor", archive, "HEAD"], cwd=root, check=True)
+    keys = [p.as_posix() for p in sorted({*tracked, path})]
+    blobs = subprocess.check_output(
+        ["git", "ls-tree", "-r", "-z", archive, "--", "fieldlab", "scripts", "reports"], cwd=root
+    )
+    expected = {}
+    for line in blobs.split(b"\0"):
+        if not line:
+            continue
+        attrs, file = line.split(b"\t", 1)
+        mode, kind, obj = attrs.split()
+        if kind == b"blob" and mode in (b"100644", b"100755"):
+            expected[file.decode("utf-8")] = obj
+    actual = subprocess.check_output(
+        ["git", "hash-object", "--no-filters", "--stdin-paths"],
+        cwd=root,
+        input=("\n".join(keys) + "\n").encode("ascii"),
+    ).splitlines()
+    for file, blob in zip(keys, actual, strict=True):
+        require(expected.get(file) == blob, "Evidence absent or changed at commit: " + file)
 
 
 def verify(root, history=False):
+    if history:
+        shallow = subprocess.check_output(["git", "rev-parse", "--is-shallow-repository"], cwd=root)
+        require(shallow.strip() == b"false", "--git needs full history; fetch --unshallow first")
     pins = read(root / REGISTER)
     require(pins.keys() == PINS.keys(), "Unexpected or missing prediction study")
     counts = {}
@@ -51,9 +111,8 @@ def verify(root, history=False):
         sha = item["sha256"]
         require(re.fullmatch(r"[0-9a-f]{40}", item["commit"]), "Invalid commit")
         require(sha == digest(root / path), "Wrong prediction pin: " + name)
-        if history:
-            git_check(root, path, item["commit"], sha)
         snap = read(root / path)
+        tracked = sources(root, snap)
         if name in PARENTS:
             key, parent = PARENTS[name]
             require(snap[key] == pins[parent]["sha256"], "Wrong parent: " + name)
@@ -65,9 +124,15 @@ def verify(root, history=False):
         base = (root / path.parent).resolve()
         require(snap["files"], "Empty evidence inventory")
         for file, expected in snap["files"].items():
-            target = (base / file).resolve()
+            name_in_folder = member(base, file)
+            tracked.append(path.parent / name_in_folder)
+            target = (base / name_in_folder).resolve()
             require(target.is_relative_to(base), "Path leaves experiment folder")
             require(digest(target) == expected, f"Evidence drift: {name}/{file}")
+        if name == "scholar":
+            tracked.append(FIELDS / "joint-dev.json")
+        if history:
+            git_check(root, path, item["commit"], sha, tracked, pins["scholar"]["commit"])
         counts[name] = len(snap["files"])
     return pins, counts
 
@@ -86,10 +151,14 @@ def tasks(pins, deep=False):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--git", action="store_true", help="Also verify the exact historical Git objects")
+    p.add_argument(
+        "--git", action="store_true", help="Also verify the exact historical Git objects"
+    )
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--pins-only", action="store_true", help="No test judgments needed")
-    mode.add_argument("--deep", action="store_true", help="Refit, bootstrap and check every extension")
+    mode.add_argument(
+        "--deep", action="store_true", help="Refit, bootstrap and check every extension"
+    )
     a = p.parse_args()
     pins, counts = verify(REPO, a.git)
     print("Verified pre-evaluation inventories:", counts, flush=True)

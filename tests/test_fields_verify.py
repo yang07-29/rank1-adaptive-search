@@ -2,7 +2,9 @@
 
 from pathlib import Path
 import tempfile
-from unittest import TestCase
+import shutil
+import subprocess
+from unittest import TestCase, skipUnless
 
 from fieldlab.io import digest, read, write
 from fieldlab.scholar_report import retrieval_path
@@ -15,12 +17,15 @@ class VerificationTest(TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         write(self.root / FIELDS / "joint-dev.json", {"locked": True})
+        module = self.root / "fieldlab/demo.py"
+        module.parent.mkdir()
+        module.write_bytes(b"# measurement\n")
         pins = {}
         for name, path in PINS.items():
             path = self.root / path
             evidence = path.parent / (name + ".json.gz")
             write(evidence, [name])
-            pin = {"files": {evidence.name: digest(evidence)}}
+            pin = {"files": {evidence.name: digest(evidence)}, "sources": {"demo": digest(module)}}
             if name in PARENTS:
                 key, parent = PARENTS[name]
                 pin[key] = pins[parent]["sha256"]
@@ -50,6 +55,11 @@ class VerificationTest(TestCase):
             if name.endswith("_run"):
                 self.assertIn("--verify", args)
 
+    def test_source_mismatch_without_changing_predictions(self):
+        (self.root / "fieldlab/demo.py").write_bytes(b"unexpected")
+        with self.assertRaisesRegex(ValueError, "Source drift"):
+            verify(self.root)
+
     def test_wrong_evidence_or_snapshot(self):
         target = self.root / PINS["index"]
         write(target.parent / "index.json.gz", ["reordered"])
@@ -58,6 +68,60 @@ class VerificationTest(TestCase):
         write(target, {})
         with self.assertRaisesRegex(ValueError, "Wrong prediction pin"):
             verify(self.root)
+
+    @skipUnless(shutil.which("git"), "Local Git is optional")
+    def test_publish_digest_first_then_archive_before_outcomes(self):
+        def git(*args):
+            return (
+                subprocess.check_output(
+                    [
+                        "git",
+                        "-c",
+                        "user.name=Audit",
+                        "-c",
+                        "user.email=test@example.org",
+                        "-c",
+                        "commit.gpgSign=false",
+                        "-c",
+                        "core.autocrlf=false",
+                        *args,
+                    ],
+                    cwd=self.root,
+                )
+                .decode()
+                .strip()
+            )
+
+        def save():
+            git("commit", "-q", "-m", "Local test")
+            return git("rev-parse", "HEAD")
+
+        git("init", "-q")
+        git("add", "--", *(path.as_posix() for path in PINS.values()))
+        first = save()
+        git("add", "--", "reports", "fieldlab")
+        complete = save()
+        for item in self.pins.values():
+            item["commit"] = complete
+        self.pins["index"]["commit"] = first
+        write(self.root / REGISTER, self.pins)
+        verify(self.root, history=True)
+
+        # Referring to an earlier digest is fine, but the last commitment must
+        # have all of the files. A later change in the working copy cannot fill a gap.
+        for item in self.pins.values():
+            item["commit"] = first
+        write(self.root / REGISTER, self.pins)
+        with self.assertRaisesRegex(ValueError, "Evidence absent or changed"):
+            verify(self.root, history=True)
+        write(self.root / FIELDS / "judgments.json.gz", {})
+        git("add", "--", (FIELDS / "judgments.json.gz").as_posix())
+        judged = save()
+        for item in self.pins.values():
+            item["commit"] = judged
+        write(self.root / REGISTER, self.pins)
+        with self.assertRaisesRegex(ValueError, "Test outcomes"):
+            verify(self.root, history=True)
 
     def test_wrong_decision_parent_even_if_rehashed(self):
         path = self.root / PINS["stream"]
