@@ -45,3 +45,47 @@ max_{b ≥ k} min_{a < k}  (value[b] − value[a]) / (b − a)
 取这些行的并集，按原顺序做一次小动态规划。保留完整批次的整数收益系数和剩余预算，不能拿子集长度去重算惩罚权重。其余行使用参考动作。求解所需空间随 N 线性增长。即使同价部分使用全排序，时间也只有 O(N log N) 加上固定大小的动态规划。这个界只对等间距五档成立，不能套到按词元计价或多个资源约束。
 
 相关背景可读 [Pisinger 的多选背包求解](https://researchprofiles.ku.dk/en/publications/a-minimal-algorithm-for-the-multiple-choice-knapsack-problem/)和 [Eisenbrand 与 Weismantel 对整数规划邻近性的研究](https://arxiv.org/abs/1707.00481)。上述七行界和同分处理直接按本任务的动作与支出推导，不主张通用背包算法的原创性。
+
+
+## 先验收计算，再讨论检索
+
+海陆通 CPU 运行了[精确求解器](../fieldlab/bounded.py)和[重新抽题程序](../fieldlab/batch_redraw.py)。[原始记录](../reports/25-fields/redraw-plan.json)只来自固定的预测矩阵。工作站随后独立生成所有题单和动作，按社区核对 12 份完整摘要，与集群一致。已核对原始 12,497 道题以及各社区第一次抽样，和原完整动态规划在每个位置都选择同一个档位。[小例子](../tests/test_fields_bounded.py)另用穷举和显式大整数验证平局。
+
+![左图比较每个社区求解时间，右图统计重抽样后从临界价格计划到整数解需要修改几题。](figures/budget-solver.png)
+
+[矢量 PDF](figures/budget-solver.pdf) · [可编辑 SVG](figures/budget-solver.svg) · [120 组配对时间](figures/solver-clocks.csv) · [修正分布](figures/solver-repairs.csv) · [制图代码](../fieldlab/plot_solver.py)
+
+| 检查项 | 观察值 |
+|---|---:|
+| 题单数 | 12 个社区 × 10,000 轮 |
+| 复制旧档位会超额的题单 | 59,323 |
+| 复制旧档位会剩余额度的题单 | 59,403 |
+| 复制旧档位刚好收支平衡的题单 | 1,274 |
+| 重新优化后收支平衡的题单 | 120,000 |
+| 与复制旧档位相比，改变篇数的题次 | 1,857,664 / 124,970,000（1.49%） |
+
+随机抽到的题单中，有 58,244 批用临界价格就能得到精确解，其他批次会进入修正程序。进入小动态规划的候选行实际最多 56 行，**与本批临界价格计划相比**最终最多改了五行。上表中的 1.49% 则以原始社区中这道题分得的额度为参照。这两个改动数的起点不同。
+
+计时另用原始十二批，最小 452 题，最大 2,852 题。NumPy 2.3.5，Python 3.13.13。在同一进程预热两种算法，每社区各跑十轮，交替执行次序。每次从五列预测开始，重新构建所需的表，直到转回阅读篇数列表为止。按轮累加十二个社区的 CPU 墙钟时间，十轮中位数由 **395.32 ms 降到 8.80 ms**，逐轮求比值再取中位数为 45.39。120 组配对中新求解器都更快。这里测量两份 Python / NumPy 实现。换语言、换批量或更换集群节点都可能改变结果。用户查询编码、检索、神经网络推理和排队时间均未计入。
+
+### 自行核对
+
+```bash
+python -m unittest discover -s tests -p "test_fields_bounded.py" -v
+python -m unittest discover -s tests -p "test_fields_redraw.py" -v
+python -m fieldlab.batch_redraw --summary
+python -m fieldlab.batch_redraw
+```
+
+最后一条命令重新产生 120,000 批并比较摘要。它不会覆盖原有计时，也不会接触标注。要测自己的 CPU，可在仓库中调用下面的函数。
+
+```python
+from fieldlab.batch_redraw import BASE, benchmark, load
+from fieldlab.bounded import exact
+
+values = [[0, .03, .04, .01, .07], [0, .01, .01, .01, .16]]
+print(exact(values))  # 两个问题合计读十二篇
+print(benchmark(load(BASE))["paired_ns"]["tex"])
+```
+
+多次抽到同一题使用同一份缓存，所以表格中的题次有重复。额度账本覆盖 749,820,000 个逻辑问文对，没有为这轮复算新增 Qwen 前向。
