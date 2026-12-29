@@ -177,6 +177,8 @@ class Studio:
         self.matches = []
         self.casepos = 0
         self.mode = "live" if options.root and not options.replay else "replay"
+        self.papers = None
+        self.paper_folder = options.folder.parent / "26-scholar"
         self.examples = None
         if getattr(options, "examples", False) or (
             not options.root
@@ -184,6 +186,8 @@ class Studio:
             and not (options.folder / "cases.json.gz").is_file()
         ):
             self.mode = "examples"
+        if getattr(options, "papers", False):
+            self.mode = "papers"
         self.query = tk.StringVar(value=SAMPLES[0][1] if options.forum == "unix" else "")
         self.pattern = tk.StringVar()
         self.kind = "curated"
@@ -316,7 +320,10 @@ class Studio:
         label(bar, "重复问题检索", 15, "#C6D5DF").pack(side="left", padx=(0, 33))
         self.tabs = {}
         search = ("live", "实时搜索") if self.options.root else ("examples", "读者对照")
-        for k, txt in [search, ("replay", "实验复盘"), ("batch", "批次实验")]:
+        menus = [search, ("replay", "实验复盘"), ("batch", "批次实验")]
+        if not self.options.root and (self.paper_folder / "weight-features.json.gz").is_file():
+            menus.append(("papers", "论文检索"))
+        for k, txt in menus:
             b = button(bar, txt, lambda k=k: self.mode_to(k), 16, PAPER, NAV, True, padx=18, pady=8)
             b.pack(side="left", padx=2)
             self.tabs[k] = b
@@ -420,6 +427,10 @@ class Studio:
 
     def focus(self):
         self.exit_exchange()
+        if self.mode == "papers":
+            self.papers.box.focus_set()
+            self.papers.box.select_range(0, "end")
+            return "break"
         if self.mode == "examples":
             self.examples.results.canvas.focus_set()
             return "break"
@@ -438,6 +449,20 @@ class Studio:
         self.mode = k
         for key, b in self.tabs.items():
             b.configure(bg="#304961" if k == key else NAV, fg=PAPER if k == key else "#C5D2DD")
+        if self.papers is not None:
+            self.papers.pack_forget()
+        if k == "papers":
+            from .paper_view import Papers
+
+            self.page.pack_forget()
+            self.board.pack_forget()
+            if self.examples is not None:
+                self.examples.pack_forget()
+            if self.papers is None:
+                self.papers = Papers(self.w, self.paper_folder)
+            self.papers.pack(fill="both", expand=True)
+            self.status.configure(text="SCIDOCS    /    离线重排")
+            return
         if k == "examples":
             self.page.pack_forget()
             self.board.pack_forget()
@@ -557,6 +582,9 @@ class Studio:
 
     def cycle(self, direction):
         self.exit_exchange()
+        if self.mode == "papers":
+            self.papers.cycle(direction)
+            return "break"
         if self.mode == "replay" and self.matches:
             self.casepos = (self.casepos + direction) % len(self.matches)
             self.refresh_case()
@@ -664,7 +692,7 @@ class Studio:
             )
 
     def show(self):
-        if self.mode == "examples":
+        if self.mode in ("examples", "papers"):
             return
         self.exchange_button.pack_forget()
         self.pair_btn.pack_forget()
@@ -829,6 +857,9 @@ def options(args=None):
         action="store_true",
         help="Use the original full-text Qwen with portable weights.",
     )
+    p.add_argument(
+        "--papers", action="store_true", help="Explore the static-to-dynamic SCIDOCS score paths"
+    )
     p.add_argument("--examples", action="store_true", help="Open the two free-query replays first")
     p.add_argument(
         "--brief",
@@ -836,6 +867,15 @@ def options(args=None):
         help="Show editorial topic notes instead of post text in live Unix search",
     )
     a = p.parse_args(args)
+    if a.papers and (
+        a.root
+        or a.replay
+        or a.examples
+        or not (a.folder.parent / "26-scholar" / "weight-features.json.gz").is_file()
+    ):
+        p.error(
+            "--papers needs the offline SCIDOCS features and cannot be combined with another starting view"
+        )
     if a.examples and (a.root or a.replay):
         p.error("--examples is a standalone replay without --root or --replay")
     if a.brief and (not a.root or a.forum != "unix"):
