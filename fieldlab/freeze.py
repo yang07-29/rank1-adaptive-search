@@ -176,6 +176,7 @@ def source_hashes():
         "manual",
         "decoder",
         "mine",
+        "matched",
         "train",
         "ask",
         "qqp",
@@ -183,6 +184,7 @@ def source_hashes():
         "split",
         "objectives",
         "diagnose",
+        "provenance",
     ]
     return {n: digest(folder / (n + ".py")) for n in files}
 
@@ -194,6 +196,9 @@ def proof(folder, mode):
         "joint-dev.json",
         "old-audit.json",
         "factorial.json.gz",
+        "initialization.json",
+        "development-lists.json.gz",
+        "mining-evidence.json.gz",
         "training.json",
         "curves.json.gz",
         "cost.json",

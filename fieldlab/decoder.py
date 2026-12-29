@@ -29,7 +29,9 @@ def prompt(query, passage, *, source=False):
 def checkpoint(root):
     config = read(REPO / "reports/06-fiqa-rrf-bf16/config.json")
     path = root / "results" / config["model"]
-    for name, checksum in config["model_files"].items():
+    from .provenance import model_record
+
+    for name, checksum in model_record(root)["files"].items():
         require(digest(path / name) == checksum, f"Changed model file: {name}")
     return path
 

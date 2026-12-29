@@ -31,6 +31,8 @@ PAIRS = {
     "mining": ("joint-full-mined-42", "joint-full-random-42"),
     "screening": ("joint-full-screened-42", "joint-full-mined-42"),
     "mining_net": ("joint-full-screened-42", "joint-full-random-42"),
+    "switch_only": ("joint-full-screened-42", "joint-full-matched-42"),
+    "fallback_only": ("joint-full-matched-42", "joint-full-mined-42"),
     "adapt_body": ("joint-full-screened-42", "joint-full-base"),
     "front_end": ("fixed0", "joint"),
     "reader_gain": ("fixed10", "fixed0"),
@@ -51,6 +53,8 @@ PANEL_PAIRS = {
     "mining": ("full-mined-42", "full-random-42"),
     "screening": ("full-screened-42", "full-mined-42"),
     "mining_net": ("full-screened-42", "full-random-42"),
+    "switch_only": ("full-screened-42", "full-matched-42"),
+    "fallback_only": ("full-matched-42", "full-mined-42"),
     "vs_bge": ("full-screened-42", "full-bge"),
     "vs_lucene": ("full-screened-42", "lucene"),
 }

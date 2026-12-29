@@ -199,6 +199,6 @@ if __name__ == "__main__":
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--root", type=Path, default=Path("."))
     p.add_argument("--smoke", action="store_true")
-    p.add_argument("--source", choices=["qqp", "random", "mined", "screened"], default="qqp")
+    p.add_argument("--source", choices=["qqp", "random", "mined", "screened", "matched"], default="qqp")
     a = p.parse_args()
     train(a.root, a.kind, a.seed, 96 if a.smoke else None, source=a.source)

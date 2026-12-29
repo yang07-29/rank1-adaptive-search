@@ -114,7 +114,25 @@ def workfiles(root, g):
 
 def compact(folder, release):
     """Copy only the numeric metadata. No dataset text, token IDs, checkpoints or user paths."""
-    write(release / "split.json", read(folder / "split.json"))
+    from .provenance import model_record
+
+    split = read(folder / "split.json")
+    write(release / "initialization.json", model_record(folder.parents[1]))
+    write(release / "split.json", split)
+    from .pools import OLD, load_runs
+
+    dev_runs = {}
+    for g in GROUPS:
+        source = load_runs(folder, g, OLD, split["groups"][g]["dev"] + split["groups"][g]["test"])
+        dev_runs[g] = {q: [source[c][q] for c in OLD] for q in split["groups"][g]["dev"]}
+    write(release / "development-lists.json.gz", dev_runs)
+    write(
+        release / "mining-evidence.json.gz",
+        {
+            name: read(folder / "ask" / (name + ".json.gz"))
+            for name in ("neighbors", "random", "mined", "screened", "matched")
+        },
+    )
     write(release / "factorial.json.gz", read(folder / "factorial.json"))
     for p in ("pool/dev", "joint/dev", "ask/mining", "ask/audit", "old/audit"):
         write(release / (p.replace("/", "-") + ".json"), read(folder / (p + ".json")))
@@ -144,7 +162,7 @@ def compact(folder, release):
         require(all(first[k] == other[k] for k in keys), "Unmatched Qwen experiment")
     for k in ("order_sha256", "pairs", "groups", "steps"):
         require(
-            len({models[f"{arm}-42"][k] for arm in ("random", "mined", "screened")}) == 1,
+            len({models[f"{arm}-42"][k] for arm in ("random", "mined", "screened", "matched")}) == 1,
             "Unmatched mining experiment",
         )
     require(

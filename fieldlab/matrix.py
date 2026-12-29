@@ -22,6 +22,7 @@ MATRIX = [
     ("random-42", "full", ["joint"]),
     ("mined-42", "full", ["joint"]),
     ("screened-42", "full", ["joint"]),
+    ("matched-42", "full", ["joint"]),
 ]
 EVIDENCE = {f"{p}-{v}-{k}": (k, v, p) for k, v, pools in MATRIX for p in pools}
 
