@@ -347,8 +347,10 @@ class Results(tk.Frame):
         rule(c, x, y, r)
         y += 24
         if live:
-            caption = "帖子摘录"
-            explanation = info["snippets"][d] or "这篇帖子只有标题。"
+            brief = info.get("brief", False)
+            caption = "中文题意   ·   仅供阅读" if brief else "帖子摘录"
+            empty = "可打开原帖核对问题描述。" if brief else "这篇帖子只有标题。"
+            explanation = info["snippets"].get(d) or empty
         else:
             caption = "标注正例" if m["positive"] else "未标为正例"
             first = next((i for i, k in enumerate(self.order, 1) if k in info["positives"]), None)

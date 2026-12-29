@@ -173,6 +173,13 @@ class Studio:
         self.matches = []
         self.casepos = 0
         self.mode = "live" if options.root and not options.replay else "replay"
+        self.examples = None
+        if getattr(options, "examples", False) or (
+            not options.root
+            and not options.replay
+            and not (options.folder / "cases.json.gz").is_file()
+        ):
+            self.mode = "examples"
         self.query = tk.StringVar(value=SAMPLES[0][1] if options.forum == "unix" else "")
         self.pattern = tk.StringVar()
         self.kind = "curated"
@@ -210,7 +217,11 @@ class Studio:
         self.poll()
 
     def close(self):
+        if self.dead:
+            return
         self.dead = True
+        self.w.after_cancel(self.poll_handle)
+        face.cache_clear()
         self.w.destroy()
 
     def start(self, kind, fn, tag=None):
@@ -278,13 +289,17 @@ class Studio:
                     self.submit(q, n)
             elif k == "result":
                 self.busy = False
+                if getattr(self.options, "brief", False):
+                    from .examples import describe
+
+                    result = describe(result)
                 self.live_result = result
                 self.state = "本机模型已就绪"
             if self.mode == "batch":
                 self.board.ready()
             elif (self.mode == "live") == (k in ("engine", "result")):
                 self.show()
-        self.w.after(60, self.poll)
+        self.poll_handle = self.w.after(60, self.poll)
 
     def make_header(self):
         bar = block(self.w, NAV, height=64)
@@ -295,7 +310,8 @@ class Studio:
         )
         label(bar, "重复问题检索", 15, "#C6D5DF").pack(side="left", padx=(0, 33))
         self.tabs = {}
-        for k, txt in [("live", "实时搜索"), ("replay", "实验复盘"), ("batch", "批次实验")]:
+        search = ("live", "实时搜索") if self.options.root else ("examples", "读者对照")
+        for k, txt in [search, ("replay", "实验复盘"), ("batch", "批次实验")]:
             b = button(bar, txt, lambda k=k: self.mode_to(k), 16, PAPER, NAV, True, padx=18, pady=8)
             b.pack(side="left", padx=2)
             self.tabs[k] = b
@@ -395,6 +411,9 @@ class Studio:
         self.results = Results(self.page)
 
     def focus(self):
+        if self.mode == "examples":
+            self.examples.results.canvas.focus_set()
+            return "break"
         if self.mode == "batch":
             self.board.box.focus_set()
             return "break"
@@ -409,6 +428,18 @@ class Studio:
         self.mode = k
         for key, b in self.tabs.items():
             b.configure(bg="#304961" if k == key else NAV, fg=PAPER if k == key else "#C5D2DD")
+        if k == "examples":
+            self.page.pack_forget()
+            self.board.pack_forget()
+            if self.examples is None:
+                from .example_view import Examples
+
+                self.examples = Examples(self.w)
+            self.examples.pack(fill="both", expand=True)
+            self.status.configure(text="本地记录    /    不调用模型")
+            return
+        if self.examples is not None:
+            self.examples.pack_forget()
         if k == "batch":
             self.page.pack_forget()
             self.board.pack(fill="both", expand=True)
@@ -604,6 +635,8 @@ class Studio:
             )
 
     def show(self):
+        if self.mode == "examples":
+            return
         self.pair_btn.pack_forget()
         if self.mode == "batch":
             self.board.ready()
@@ -764,7 +797,17 @@ def options(args=None):
         action="store_true",
         help="Use the original full-text Qwen with portable weights.",
     )
+    p.add_argument("--examples", action="store_true", help="Open the two free-query replays first")
+    p.add_argument(
+        "--brief",
+        action="store_true",
+        help="Show editorial topic notes instead of post text in live Unix search",
+    )
     a = p.parse_args(args)
+    if a.examples and (a.root or a.replay):
+        p.error("--examples is a standalone replay without --root or --replay")
+    if a.brief and (not a.root or a.forum != "unix"):
+        p.error("--brief requires --root and --forum unix")
     if a.baseline and not a.portable:
         p.error("--baseline requires --portable")
     if a.portable and a.device != "cuda":

@@ -34,6 +34,7 @@ def paired_card(info, old, *, elapsed_ms=None):
     return {
         **{k: info[k] for k in ("question", "key", "forum", "titles", "positives", "details")},
         "snippets": info.get("snippets", {}),
+        "brief": info.get("brief", False),
         "orders": dict(joint=original, fixed0=original, **rankings),
         "cfg": dict(front=None, reader=TUNED),
         "allocation": dict(
