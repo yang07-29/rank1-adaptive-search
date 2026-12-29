@@ -276,7 +276,7 @@ python -m fieldlab.scholar_report --folder "$FOLDER" --record-from data/scidocs/
 **复核已发布结果。** 在仓库根目录运行下列命令，摘要取自登记表。第一条不读测试标签。第二条读取评分与公布的对应关系，重算旧任务和新任务的主比较、逐臂指标与重采样区间。
 
 ```bash
-python -S -m fieldlab.contrast_proof --expected "$CONTRAST_SHA256"
+python -S -m fieldlab.contrast_proof --expected "$CONTRAST_SHA256" --receipt reports/examples/step-receipt.json
 python -m fieldlab.contrast_report --expected "$CONTRAST_SHA256"
 ```
 
@@ -309,7 +309,7 @@ sha256sum results/27-contrast/release/frozen.json
 python -m fieldlab.replica27 proof --lock "$REPLICA_SHA256" --seal "$CONTRAST_SHA256"
 ```
 
-所有预测存档后，先按第三节生成自己的主评测文件。再让评估程序读取带对应关系的测试文件。不要把复制后的原始文件加入公开仓库。
+如果也要重建写回检查，这里先转到第 16 节完成两次独立的训练复验与保存预测，再回来读标注。所有预测存档后，先按第三节生成自己的主评测文件。再让评估程序读取带对应关系的测试文件。不要把复制后的原始文件加入公开仓库。
 
 ```bash
 cp -n "$INPUT_ROOT/data/nevir/test.jsonl" data/nevir/
@@ -380,3 +380,36 @@ python -m fieldlab.across_report --folder results/25-fields/release --expected "
 ```
 
 若只复查仓库里的已公开结果，取公开的 ACROSS_SHA256，运行 `python -m fieldlab.across_report --expected "$ACROSS_SHA256"`。除各社区的 nDCG@10 以外，附报哪些首位保持不变可以由分差直接验证。旧首位与第二名的分差严格大于十个扰动的最大值减最小值时，旧首位必然保留。这个判断用到了新旧两组打分，仅供事后诊断。
+## 16 · 独立复验 FP32 写回与后续训练
+
+第 11 节的 `proof` 完成后，先留在没有读取新测试标注的工作目录。保留 15 份适配器、每份的曲线与配置、去除列名对应关系后的输入和发布清单。沿用自己登记的一套源码、同一父版本和 `REPLICA_SHA256`。摘要变量各指向自己这轮运行的结果，不能填入公开历史值。
+
+~~~bash
+# 复跑三次原更新。旁路只观察，写成实际日志。
+sbatch --wait repo/slurm/fields.sbatch replica27 shadow --lock "$REPLICA_SHA256" --seal "$CONTRAST_SHA256"
+python -m fieldlab.replica27 shadow-check --lock "$REPLICA_SHA256" --seal "$CONTRAST_SHA256"
+
+# 另训三次。额外修正后的值真正参与下一步计算。
+sbatch --wait repo/slurm/fields.sbatch replica27 guard-train --lock "$REPLICA_SHA256" --seal "$CONTRAST_SHA256"
+sbatch --wait repo/slurm/fields.sbatch replica27 guard-score --lock "$REPLICA_SHA256" --seal "$CONTRAST_SHA256"
+sha256sum results/27-contrast/release/guard-frozen.json
+# 单独对外保存新增预测清单的摘要，记为 GUARD_SHA256
+python -m fieldlab.replica27 guard-proof --lock "$REPLICA_SHA256" --seal "$GUARD_SHA256"
+
+# 完成第 11 节的 report，两个任务共用同一份对应关系
+python -m fieldlab.replica27 guard-report --lock "$REPLICA_SHA256" --seal "$GUARD_SHA256"
+~~~
+
+`shadow` 从父模型重放原有的三个 step 种子。若日志或末尾矩阵出现差异，只能将旁路称为一次不同的复跑。`guard-train` 在独立子目录保留三条新轨迹。每一步中，顶层 `stored` 表示新轨迹上执行常规投影后的中间值，`guard.dot` 是存回并复查后真正进入下一步的位移点积。两条轨迹分开以后，不能把它们当作同一梯度条件下的配对更新。
+
+只复核这里公布的历史实验时，不需要权重和重训。先完成公开清单核验，再读取 [登记表](../reports/prediction-pins.json)里的两个摘要。
+
+~~~bash
+CONTRAST_SHA256=$(python -S -c 'import json; print(json.load(open("reports/prediction-pins.json"))["contrast"]["sha256"])')
+GUARD_SHA256=$(python -S -c 'import json; print(json.load(open("reports/prediction-pins.json"))["guard"]["sha256"])')
+python -S -m fieldlab.update_report --expected "$CONTRAST_SHA256"
+python -S -m fieldlab.guard_proof --expected "$GUARD_SHA256"
+python -m fieldlab.guard_report --expected "$GUARD_SHA256"
+~~~
+
+为避免读者把归档成功误读成数值通过，可以给原实验的 `contrast_proof` 命令加 `--strict-updates`。公开的旧记录在这条命令下**应当返回失败**。具体步号与判断式见[原始失败记录](update-rounding.md)。这条额外命令故意触发错误，未放入成功路径。

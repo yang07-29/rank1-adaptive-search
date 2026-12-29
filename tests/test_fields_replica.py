@@ -74,6 +74,41 @@ class IndependentRun(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Different parent"):
             r.check(self.root, lock)
 
+    def test_guard_stages_stay_bound_to_two_distinct_manifests(self):
+        lock = self.create()
+        dest = self.root / r.data.RUN / "release"
+        main = dest / "frozen.json"
+        extra = dest / "guard-frozen.json"
+        write(main, dict(arms=["step"]))
+        write(extra, dict(contrast=digest(main)))
+        with patch.object(r.subprocess, "run") as start:
+            for stage, module in (
+                ("shadow", "update_replay"),
+                ("shadow-check", "update_report"),
+                ("guard-train", "guard_train"),
+                ("guard-score", "guard_score"),
+                ("guard-proof", "guard_proof"),
+            ):
+                pin = digest(extra if stage == "guard-proof" else main)
+                r.follow(self.root, lock, stage, pin)
+                self.assertIn("fieldlab." + module, start.call_args.args[0])
+                self.assertEqual(
+                    start.call_args.kwargs["env"]["PYTHONPATH"], str(self.root / r.PRIVATE)
+                )
+                self.assertEqual(start.call_args.kwargs["cwd"], self.root)
+            with self.assertRaisesRegex(ValueError, "commitment"):
+                r.follow(self.root, lock, "guard-proof", digest(main))
+            with self.assertRaisesRegex(ValueError, "original contrast first"):
+                r.follow(self.root, lock, "guard-report", digest(extra))
+            write(dest / "metrics.json", {})
+            write(dest / "judgments.json.gz", {})
+            for stage in ("shadow", "guard-train", "guard-score"):
+                with self.assertRaisesRegex(ValueError, "before evaluation"):
+                    r.follow(self.root, lock, stage, digest(main))
+            r.follow(self.root, lock, "guard-report", digest(extra))
+            self.assertIn("fieldlab.guard_report", start.call_args.args[0])
+            self.assertEqual(start.call_count, 6)
+
     def test_already_judged_and_invalid_binding(self):
         write(self.file.with_name("judgments.json.gz"), {})
         with self.assertRaisesRegex(ValueError, "new private run"):

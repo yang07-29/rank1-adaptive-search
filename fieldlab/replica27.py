@@ -148,11 +148,48 @@ def check(root, lock):
 def follow(root, lock, stage, seal):
     directory = check(root, lock)
     target = str(root / data.RUN / "release")
-    if stage in ("proof", "report"):
+    archive = Path(target)
+    additions = (
+        "shadow",
+        "shadow-check",
+        "guard-train",
+        "guard-score",
+        "guard-proof",
+        "guard-report",
+    )
+    if stage in ("proof", "report", *additions):
         require(seal is not None, "Pass your own continuation SHA-256 with --seal")
     if stage == "report":
         require((root / OUT / "release/judgments.json.gz").exists(), "Evaluate the parent first")
+    if stage in additions:
+        path = archive / (
+            "guard-frozen.json" if stage in ("guard-proof", "guard-report") else "frozen.json"
+        )
+        require(path.is_file() and digest(path) == seal, "Wrong independent prediction commitment")
+        if stage in ("shadow", "guard-train", "guard-score"):
+            require(
+                not any(
+                    p.exists()
+                    for p in (
+                        root / OUT / "release/judgments.json.gz",
+                        archive / "judgments.json.gz",
+                        archive / "metrics.json",
+                    )
+                ),
+                "Complete additional training before evaluation",
+            )
+        if stage == "guard-report":
+            require(
+                (archive / "judgments.json.gz").is_file() and (archive / "metrics.json").is_file(),
+                "Evaluate the original contrast first",
+            )
     tasks = {
+        "shadow": ["update_replay", "--output", str(archive / "precision-replay.json.gz")],
+        "shadow-check": ["update_report", "--folder", target, "--expected", seal, "--record"],
+        "guard-train": ["guard_train"],
+        "guard-score": ["guard_score"],
+        "guard-proof": ["guard_proof", "--folder", target, "--expected", seal],
+        "guard-report": ["guard_report", "--folder", target, "--expected", seal, "--record"],
         "smoke": ["contrast_train", "--smoke"],
         "train": ["contrast_train"],
         "score": ["contrast_score"],
@@ -182,12 +219,30 @@ def follow(root, lock, stage, seal):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
-        "stage", choices=("audit", "prepare", "smoke", "train", "score", "proof", "report")
+        "stage",
+        choices=(
+            "audit",
+            "prepare",
+            "smoke",
+            "train",
+            "score",
+            "proof",
+            "report",
+            "shadow",
+            "shadow-check",
+            "guard-train",
+            "guard-score",
+            "guard-proof",
+            "guard-report",
+        ),
     )
     p.add_argument("--root", type=Path, default=Path("."))
     p.add_argument("--expected", help="Precommitted SHA-256 of your experiment 25")
     p.add_argument("--lock", help="Precommitted SHA-256 of the new lineage record")
-    p.add_argument("--seal", help="Your experiment 27 frozen.json SHA-256")
+    p.add_argument(
+        "--seal",
+        help="SHA-256 of your independent frozen.json, or guard-frozen.json for guard-proof and guard-report",
+    )
     a = p.parse_args()
     root = a.root.resolve()
     if a.stage == "audit":
