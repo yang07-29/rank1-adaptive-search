@@ -170,6 +170,7 @@ class Studio:
         self.archive_id = 0
         self.live_result = None
         self.comparing = None
+        self.exchange = None
         self.case_result = None
         self.pending = None
         self.budget = 0 if options.retrieval_only else 10
@@ -206,6 +207,7 @@ class Studio:
         w.bind("<Control-l>", lambda e: self.focus())
         w.bind("<Control-Left>", lambda e: self.cycle(-1))
         w.bind("<Control-Right>", lambda e: self.cycle(1))
+        w.bind("<Escape>", lambda e: self.exit_exchange())
         w.protocol("WM_DELETE_WINDOW", self.close)
         self.dead = False
         if (options.folder / "cases.json.gz").is_file():
@@ -385,6 +387,9 @@ class Studio:
         self.find_box.bind("<Escape>", lambda e: self.reset())
         line = block(cases, PALE)
         line.pack(fill="x", padx=28)
+        self.exchange_button = button(
+            line, "交换阅读预算", self.enter_exchange, 14, BLUE, PAPER, True, 10, 3
+        )
         self.key_label = label(line, "", 14, TEAL, True)
         self.key_label.pack(side="right", padx=(12, 0))
         self.question = label(line, "", 18, INK, True)
@@ -414,6 +419,7 @@ class Studio:
         self.results = Results(self.page)
 
     def focus(self):
+        self.exit_exchange()
         if self.mode == "examples":
             self.examples.results.canvas.focus_set()
             return "break"
@@ -426,6 +432,7 @@ class Studio:
         return "break"
 
     def mode_to(self, k):
+        self.exit_exchange()
         self.pair_btn.pack_forget()
         self.comparing = None
         self.mode = k
@@ -549,12 +556,14 @@ class Studio:
         self.refresh_case()
 
     def cycle(self, direction):
+        self.exit_exchange()
         if self.mode == "replay" and self.matches:
             self.casepos = (self.casepos + direction) % len(self.matches)
             self.refresh_case()
         return "break"
 
     def refresh_case(self):
+        self.exit_exchange()
         if self.comparing is self.case_result:
             self.comparing = None
         self.archive_id += 1
@@ -592,8 +601,25 @@ class Studio:
             b.configure(fg=PAPER if k == name else BODY, bg=TEAL if k == name else PAPER)
         self.bill(k)
 
+    def enter_exchange(self):
+        if self.mode != "replay" or not self.case_result or self.exchange is not None:
+            return
+        if getattr(self.archive, "exchanges", None) is None:
+            return
+        from .exchange_view import Experiment
+
+        self.exchange = Experiment(self)
+
+    def exit_exchange(self):
+        if self.exchange is not None:
+            self.exchange.frame.destroy()
+            self.exchange = None
+            self.exchange_button.focus_set()
+            return "break"
+
     def compare(self):
         """Only a live ten-pair result may request one additional base-model pass."""
+        self.exit_exchange()
         if self.mode == "batch":
             return
         info = self.live_result if self.mode == "live" else self.case_result
@@ -640,6 +666,7 @@ class Studio:
     def show(self):
         if self.mode == "examples":
             return
+        self.exchange_button.pack_forget()
         self.pair_btn.pack_forget()
         if self.mode == "batch":
             self.board.ready()
@@ -725,6 +752,8 @@ class Studio:
                 )
                 return
             info = self.case_result
+            if getattr(self.archive, "exchanges", None) is not None and self.comparing is None:
+                self.exchange_button.pack(side="right", before=self.key_label, padx=(12, 0))
             names = NAMES
             stages = list(STAGES)
             stages.insert(stages.index("token_cap"), "decision_dp")

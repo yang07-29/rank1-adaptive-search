@@ -121,10 +121,15 @@ def plain(text):
 
 class Archive:
     def __init__(self, folder=DEFAULT, root=None):
+        from .exchange import Exchanges, FILE
+
         self.folder, self.root = folder, root
         self.labels = read(folder / "judgments.json.gz")["cqa"]["labels"]
         self.flags = read(folder / "cases.json.gz")
-        self.extra = read(folder / "decision-allocation.json.gz")
+        self.exchanges = Exchanges(folder) if (folder / FILE).is_file() else None
+        self.extra = (
+            self.exchanges.plans if self.exchanges else read(folder / "decision-allocation.json.gz")
+        )
         self.cfg = read(folder / "fitted.json")["config"]
         self.guides = read(folder / "examples.json") if (folder / "examples.json").exists() else {}
         self.private = bool(
