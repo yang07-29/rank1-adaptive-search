@@ -1,0 +1,34 @@
+{
+  "index": {
+    "commit": "670dd93c9cd99b537189218bd46ca1902a41a7e9",
+    "sha256": "121cd7664070b34991fd65d8cd38adaa07cbadb5644ef125917b9eac7b20706d"
+  },
+  "body": {
+    "commit": "a70445077fd56c5ead55aab0502b485ee68365a7",
+    "sha256": "b8a4c8f215f30c323a2c26a98867058c5cc1335751f5ace2550e28c63e46443b"
+  },
+  "main": {
+    "commit": "6573fd2f7d1908fbfa1a98d0457fd719674b23d4",
+    "sha256": "86125f2b2a96bc0af2f02efa50dc41cac5bceafc42de53bc08431e306f49a7cd"
+  },
+  "decision": {
+    "commit": "6573fd2f7d1908fbfa1a98d0457fd719674b23d4",
+    "sha256": "4e38cfdc82a4f48378146e7cdeb969471478d1828bd331fa3d9f4c08d3dfb20d"
+  },
+  "stream": {
+    "commit": "36c8954b74d9d259154d80780918bd6b024afbdd",
+    "sha256": "b6ad44b85744f61912cf4a1ef115e9612da3ada935b731ca5167e39973d5d5a7"
+  },
+  "clip": {
+    "commit": "ab4a1484fe409ed870b1a684683d1b73bd0b45e4",
+    "sha256": "1478c9df740dcaf2dcec5c88c65b48de917f30269ed6da79b821eb4097a6335f"
+  },
+  "rank": {
+    "commit": "bb41c20c0135e3755287ab81c263c700d8492502",
+    "sha256": "ed62e01fafa14c2e9d0a26db2005fcb1ec4bd2cbb7c038c12a9b6dbc2f1e505b"
+  },
+  "scholar": {
+    "commit": "16a3148a08ca0fe2e0edddb0f44e55710cd6401f",
+    "sha256": "07ec5593562d295197dfc94275775b203b95062ec9bf50b133a032189052d890"
+  }
+}
