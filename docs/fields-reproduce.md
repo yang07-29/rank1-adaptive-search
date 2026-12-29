@@ -199,3 +199,17 @@ python -m fieldlab.clip_report --folder results/25-fields/release --record --exp
 ```
 
 公开仓库省去训练步骤，在仓库根目录执行 `python -m fieldlab.clip_report --expected "$CLIP_SHA256"`。它同时检查裁剪开关两侧的分词、训练次序、评分批次与梯度记录，再从未混入检索分的前十篇名次复算交互差。
+
+## 8 · 半参数适配器
+
+[秩分配方案](rank-protocol.md)还需要三份 masked 适配器、QQP 训练组、冻结的标题输入以及人工候选顺序。GPU 命令先生成四份可实际加载的压缩文件，再训练直接学习秩 4 的对照并打分。输出都在私有目录内。按种子和方案记录已完成的步骤，中断后从完整记录处恢复。
+
+```bash
+sbatch --wait repo/slurm/fields.sbatch rank_trial run
+python -m fieldlab.rank_trial freeze
+sha256sum results/25-fields/release/rank-frozen.json
+# 存档所有预定摘要，主实验生成 judgments.json.gz 后再执行
+python -m fieldlab.rank_report --folder results/25-fields/release --record --expected "$RANK_SHA256"
+```
+
+公开复核只需 `python -m fieldlab.rank_report --expected "$RANK_SHA256"`，会从每个投影的方向能量重建 196 个秩，检查各类投影、参数数目、校准与检查残差、同批打分开销、逐题排序和社区区间。要复核实际 PEFT 加载与物理压缩，需要在原始环境重跑训练阶段。

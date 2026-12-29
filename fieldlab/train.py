@@ -81,7 +81,7 @@ def build_lora(base, rank=8):
     return wrapped, [v for _, v in params]
 
 
-def train(root, kind, seed, limit=None, source="qqp", *, unclipped=False):
+def train(root, kind, seed, limit=None, source="qqp", *, unclipped=False, rank=8):
     import transformers
     import peft
     from transformers import get_cosine_schedule_with_warmup
@@ -89,7 +89,15 @@ def train(root, kind, seed, limit=None, source="qqp", *, unclipped=False):
     transformers.set_seed(seed)
     name = kind if source == "qqp" else source
     require(not unclipped or (source == "qqp" and kind in ("point", "masked")), "Invalid ablation")
+    require(
+        rank == 8 or (rank == 4 and source == "qqp" and kind == "masked" and not unclipped),
+        "Invalid rank control",
+    )
+    if rank == 4:
+        name = "fit"
     destination = "smoke" if limit else "models"
+    if rank == 4:
+        destination = "rank-control/" + destination
     if unclipped:
         destination = "clip-control/" + destination
     out = root / OUT / destination / f"{name}-{seed}"
@@ -110,7 +118,7 @@ def train(root, kind, seed, limit=None, source="qqp", *, unclipped=False):
     pad = tok.pad_token_id
     probe = [x[0][0] for x in groups[:8]]
     check = parity(base, head, *collate(probe, pad, base.device))
-    wrapped, trainable = build_lora(base)
+    wrapped, trainable = build_lora(base, rank=rank)
     optimizer = torch.optim.AdamW(trainable, lr=LR, weight_decay=0.01, fused=True)
     scheduler = get_cosine_schedule_with_warmup(
         optimizer, max(1, round(0.06 * len(schedule))), len(schedule)
@@ -119,8 +127,8 @@ def train(root, kind, seed, limit=None, source="qqp", *, unclipped=False):
         kind=kind,
         source=source,
         seed=seed,
-        rank=8,
-        alpha=16,
+        rank=rank,
+        alpha=2 * rank,
         dropout=0.05,
         layers=LAYERS,
         learning_rate=LR,

@@ -125,21 +125,29 @@ def load_adapter(root, artifact):
     return tok, base, answer_rows(base)
 
 
-def predict(root, key):
+def predict(root, key, *, rank_study=False):
     import torch
     from .decoder import score
     from .predict import plan
     from .shared import align, aligned_tokens
 
     folder = root / OUT
-    target = folder / "clip-control"
+    target = folder / ("rank-control" if rank_study else "clip-control")
     out = target / "scores" / key
     if (out / "run.json").exists():
         return
     started = perf_counter()
     tok, base, head = load_adapter(root, target / "models" / key)
     pools = ["pool", "joint"] if key.endswith("-42") else ["pool"]
-    old = read(folder / "cost" / ("+".join(pools) + "-title-" + key + ".json"))
+    reference = key
+    if rank_study:
+        from .rank_trial import check_loaded
+        from .manual import manual_scores
+
+        check_loaded(base, target / "models" / key)
+        manual_scores(root, "budget-" + key, "title", tok, base, head)
+        reference = "masked-" + key.split("-")[-1]
+    old = read(folder / "cost" / ("+".join(pools) + "-title-" + reference + ".json"))
     torch.cuda.reset_peak_memory_stats()
     runs = {}
     for g in GROUPS:
