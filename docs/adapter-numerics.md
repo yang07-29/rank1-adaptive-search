@@ -51,3 +51,4 @@ python -S -m fieldlab.adapter_precision_report --folder "$CHECK"
 ```
 
 原设备是 RTX 5060 Laptop GPU。FP32 模式加载和转换后，框架活跃分配已约 6.23 GB，另需工作缓冲和系统空间。这里没有用这次诊断测速度。
+机制背景可对照本机版本的 [PyTorch 数值精度说明](https://docs.pytorch.org/docs/2.11/notes/numerical_accuracy.html)和[缩放点积注意力接口](https://docs.pytorch.org/docs/2.11/generated/torch.nn.functional.scaled_dot_product_attention.html)。前者解释分批计算与切片计算的舍入差异，后者列出可用后端和调度条件。两份文档都无法代替本次前向的逐算子跟踪。

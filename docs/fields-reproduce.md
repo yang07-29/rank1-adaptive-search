@@ -269,3 +269,57 @@ python -m fieldlab.scholar_report --folder "$FOLDER" --record-from data/scidocs/
 ```
 
 同一篇查询在同一批十篇中试用完全相同的实际模型得分。矩阵的每一列只改变借用的权重，计算整张表不会增加模型的前向次数。公开复算用 `python -m fieldlab.scholar_report --expected "$SCHOLAR_SHA256"`。
+## 11 · 从自己训练出的适配器继续做两问两文实验
+
+[继续微调的方案](contrast-protocol.md)固定初始读者、旧任务窗口和新任务的两个方向。先分清两种复现。
+
+**复核已发布结果。** 在仓库根目录运行下列命令，摘要取自登记表。第一条不读测试标签。第二条读取评分与公布的对应关系，重算旧任务和新任务的主比较、逐臂指标与重采样区间。
+
+```bash
+python -S -m fieldlab.contrast_proof --expected "$CONTRAST_SHA256"
+python -m fieldlab.contrast_report --expected "$CONTRAST_SHA256"
+```
+
+**用自己的新训练重新做一次。** 即便设备相同，主实验里的实际计时也会改变发布摘要。直接套用原始实验 27 的摘要，会把新实验当作历史实验而报错。下面的命令在第三节的私有目录运行。先完成实验 25，保存自己的结果摘要，暂不评估。要求开发集仍然选中同一组前级、读者与权重。如果选择变了，已不满足此次条件，应单独定义并报告新的对照。
+
+```bash
+python -m fieldlab.contrast_data fetch-train
+python -m fieldlab.contrast_data audit-train
+python -m fieldlab.replica27 prepare --expected "$FROZEN_SHA256"
+# 把 run/replica27/lineage.json 的摘要保存在单独的版本记录中，保留当次代码版本
+sha256sum run/replica27/lineage.json
+# REPLICA_SHA256 为上一步保存的独立记录
+sbatch --wait repo/slurm/fields.sbatch replica27 smoke --lock "$REPLICA_SHA256"
+sbatch --wait repo/slurm/fields.sbatch replica27 train --lock "$REPLICA_SHA256"
+```
+
+[复现实验登记程序](../fieldlab/replica27.py)从已冻结的前级榜单和词元缓存独立重建 1,536 个问题的前六篇，逐条检查长度。它在私有目录生成单独的实验副本，明确列出新主实验、旧任务输入词元和候选清单三个标识。只替换这三个常量，原仓库不写入任何修改。新任务的快照、训练顺序、目标、超参数和判定条件原样保留。之后每一步都校验副本和原代码的逐文件差异。请保留同一 Git 版本完成一次独立实验。
+
+原始 NevIR 数据在列名中隐含配对关系。等论坛与论文实验的预测都保存以后，在独立目录生成供评分使用的无键输入。以下为 Bash 示例。不要将原始测试文件传入打分目录。评分程序对每个问题文档对独立打分，不允许根据同一组里另一问的得分强制选另一篇。
+
+```bash
+INPUT_ROOT=$(mktemp -d)
+python -m fieldlab.contrast_data fetch-test --root "$INPUT_ROOT"
+python -m fieldlab.contrast_data prepare-test --root "$INPUT_ROOT"
+mkdir -p results/27-contrast
+cp -n "$INPUT_ROOT/results/27-contrast/unkeyed.json.gz" results/27-contrast/
+sbatch --wait repo/slurm/fields.sbatch replica27 score --lock "$REPLICA_SHA256"
+sha256sum results/27-contrast/release/frozen.json
+# 发布新的实验 27 预测摘要，记作 CONTRAST_SHA256
+python -m fieldlab.replica27 proof --lock "$REPLICA_SHA256" --seal "$CONTRAST_SHA256"
+```
+
+所有预测存档后，先按第三节生成自己的主评测文件。再让评估程序读取带对应关系的测试文件。不要把复制后的原始文件加入公开仓库。
+
+```bash
+cp -n "$INPUT_ROOT/data/nevir/test.jsonl" data/nevir/
+python -m fieldlab.replica27 report --lock "$REPLICA_SHA256" --seal "$CONTRAST_SHA256"
+```
+
+若持有本次实验的原始工作目录，可用 `python -m fieldlab.replica27 audit` 重建初始父实验的三个标识。上面的独立登记针对从头训练后的新目录。原实验直接依次使用 `contrast_train --smoke`、`contrast_train`、`contrast_score`、`contrast_proof` 和 `contrast_report`，没有改写任一预定标识。
+
+## 12 · 分开验证硬件、模型和离线记录
+
+- [桌面实机与环境](laptop.md)说明自由搜索所需的本地数据，及已公开记录中能复核的部分。
+- [八组适配器](adapter-probe.md)提供完整干预、两种归因计算和独立前向核验。
+- [跨批次检查](adapter-shape.md)和[精度对照](adapter-numerics.md)说明如何在同一组词元上改变执行形状。这两项只排查一条具体搜索，不能代替独立测试。
