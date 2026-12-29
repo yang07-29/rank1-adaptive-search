@@ -10,6 +10,7 @@ import tkinter as tk
 from .audit import DEFAULT
 from .cases import Archive, FILTERS, NAMES, STAGES, live, quota, score
 from .io import GROUPS
+from . import reader_pair
 from .view import (
     BODY,
     BLUE,
@@ -165,6 +166,7 @@ class Studio:
         self.busy = False
         self.archive_id = 0
         self.live_result = None
+        self.comparing = None
         self.case_result = None
         self.pending = None
         self.budget = 0 if options.retrieval_only else 10
@@ -179,7 +181,9 @@ class Studio:
         self.live_error = self.archive_error = ""
         w.title("Rank1  ·  重复问题检索")
         w.configure(bg=PAPER)
-        w.geometry(f"{min(1360, w.winfo_screenwidth() - 40)}x{min(820, w.winfo_screenheight() - 85)}")
+        w.geometry(
+            f"{min(1360, w.winfo_screenwidth() - 40)}x{min(820, w.winfo_screenheight() - 85)}"
+        )
         w.minsize(1030, 650)
         self.make_header()
         self.make_controls()
@@ -229,6 +233,20 @@ class Studio:
                 break
             if k == "batch":
                 self.board.finished(result, err)
+                continue
+            if k == "pair":
+                self.busy = False
+                self.state = "本机模型已就绪"
+                if tag is self.live_result:
+                    if err:
+                        self.live_error = f"原始读者对照未完成。{type(err).__name__}"
+                        print(f"pair: {type(err).__name__}: {err}", file=sys.stderr, flush=True)
+                    else:
+                        tag["paired"] = result
+                        if self.mode == "live":
+                            self.comparing = tag
+                if self.mode in ("batch", "live"):
+                    self.show()
                 continue
             if k == "case" and tag != self.archive_id:
                 continue
@@ -281,6 +299,9 @@ class Studio:
             b = button(bar, txt, lambda k=k: self.mode_to(k), 16, PAPER, NAV, True, padx=18, pady=8)
             b.pack(side="left", padx=2)
             self.tabs[k] = b
+        self.pair_btn = button(
+            bar, "对照 LoRA", self.compare, 15, PAPER, TEAL, True, padx=14, pady=7
+        )
         self.status = label(bar, "", 14, "#D9E4EA")
         self.status.pack(side="right", padx=27)
         self.page = block(self.w)
@@ -383,6 +404,8 @@ class Studio:
         return "break"
 
     def mode_to(self, k):
+        self.pair_btn.pack_forget()
+        self.comparing = None
         self.mode = k
         for key, b in self.tabs.items():
             b.configure(bg="#304961" if k == key else NAV, fg=PAPER if k == key else "#C5D2DD")
@@ -415,6 +438,7 @@ class Studio:
         if self.live_result is not None or self.live_error:
             self.live_error = ""
             self.live_result = None
+            self.comparing = None
             if self.mode == "live":
                 self.show()
 
@@ -459,7 +483,9 @@ class Studio:
             return
         self.busy = True
         self.state = "正在检索与重排"
-        self.start("result", lambda: live(self.engine, q, n))
+        self.comparing = None
+        cache = hasattr(self.engine, "disable_reader_adapter") and n == 10
+        self.start("result", lambda: live(self.engine, q, n, retain_inputs=cache))
         self.show()
 
     def change_kind(self, k):
@@ -495,6 +521,8 @@ class Studio:
         return "break"
 
     def refresh_case(self):
+        if self.comparing is self.case_result:
+            self.comparing = None
         self.archive_id += 1
         self.case_result = None
         n = len(self.matches)
@@ -530,11 +558,41 @@ class Studio:
             b.configure(fg=PAPER if k == name else BODY, bg=TEAL if k == name else PAPER)
         self.bill(k)
 
+    def compare(self):
+        """Only a live ten-pair result may request one additional base-model pass."""
+        if self.mode == "batch":
+            return
+        info = self.live_result if self.mode == "live" else self.case_result
+        if not info or info["cfg"]["reader"] != reader_pair.TUNED:
+            return
+        if self.comparing is info:
+            self.comparing = None
+        elif "paired" in info:
+            self.comparing = info
+        elif info["key"]:
+            info["paired"] = reader_pair.archived(self.archive, info)
+            self.comparing = info
+        elif "reader_inputs" in info and not self.busy and not self.board.working:
+            self.busy = True
+            self.state = "正在计算同一批文档的基座分数"
+            self.start("pair", lambda: reader_pair.physical(self.engine, info), info)
+        elif self.board.working:
+            self.foot_left.configure(text="批次实验正在运行，结束后再对照基座。")
+            return
+        self.show()
+
     def bill(self, k):
         info = self.results.info
         n = quota(k, info["allocation"])
         tokens = sum(info["allocation"]["tokens"][:n])
-        if info["key"]:
+        if k in reader_pair.HEADINGS:
+            extra = (
+                f"nDCG@10  {score(info['orders'][k], info['positives']):.4f}"
+                if info["key"]
+                else f"基座另用 {info['extra_ms']:.0f} ms"
+            )
+            self.cost.configure(text=f"每路 10 篇   ·   每路 {tokens:,} tokens   ·   {extra}")
+        elif info["key"]:
             m = score(info["orders"][k], info["positives"])
             self.cost.configure(
                 text=f"Qwen 读 {n} 篇     ·     {tokens:,} tokens     ·     nDCG@10  {m:.4f}"
@@ -546,6 +604,7 @@ class Studio:
             )
 
     def show(self):
+        self.pair_btn.pack_forget()
         if self.mode == "batch":
             self.board.ready()
             return
@@ -588,7 +647,7 @@ class Studio:
                 self.empty("正在加载本地模型", msg, True)
                 return
             if self.busy:
-                self.empty("正在检索与重排", "检索、分词和模型推理都在本机执行。")
+                self.empty(self.state, "检索、分词和模型推理都在本机执行。")
                 return
             if self.live_result is None:
                 self.empty("找一篇问过同一件事的旧帖", "按 Enter 搜索，或选择上方的示例问题。")
@@ -607,7 +666,9 @@ class Studio:
             names = LIVE_NAMES
         else:
             self.status.configure(
-                text=f"离线回放    /    {len(self.archive.flags):,} 题" if self.archive else "实验记录"
+                text=f"离线回放    /    {len(self.archive.flags):,} 题"
+                if self.archive
+                else "实验记录"
             )
             self.foot_left.configure(
                 text="支持社区 / 题号或关键词。Ctrl + ← / → 切换问题，Esc 清空查找。"
@@ -648,6 +709,24 @@ class Studio:
             self.foot_left.configure(
                 text=f"已标 {n} 篇正例    /    前级 {front}    /    读者 {info['cfg']['reader']}"
             )
+        if info["cfg"]["reader"] == reader_pair.TUNED and (info["key"] or "reader_inputs" in info):
+            caption = "同文档对照" if info["key"] or "paired" in info else "对照基座  +10 篇"
+            if self.comparing is info:
+                caption = "返回检索"
+                info = info["paired"]
+                names = reader_pair.HEADINGS
+                stages = list(names)
+                selected = "base"
+                self.foot_left.configure(
+                    text="只按 Qwen 分差排序    /    同一组十篇，不混入前级分数"
+                )
+                self.foot_right.configure(
+                    text="冻结记录   ·   无新调用"
+                    if info["key"]
+                    else "本次前级 10 对   ·   读者共 20 对   ·   无人工标注"
+                )
+            self.pair_btn.configure(text=caption)
+            self.pair_btn.pack(side="left", padx=13)
         self.blank.pack_forget()
         self.results.pack(fill="both", expand=True)
         self.results.open(info, selected)
@@ -655,7 +734,9 @@ class Studio:
         self.cost = label(self.toolbar, "", 14, INK, True)
         self.cost.pack(side="right", padx=24)
         for i, k in enumerate(stages):
-            b = button(self.toolbar, names[k], lambda k=k: self.choose(k), 14, BODY, bold=True, padx=8)
+            b = button(
+                self.toolbar, names[k], lambda k=k: self.choose(k), 14, BODY, bold=True, padx=8
+            )
             b.pack(side="left", padx=(24 if i == 0 else 1, 1))
             self.stage_buttons[k] = b
         self.choose(selected)
@@ -671,13 +752,17 @@ def options(args=None):
     p.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     p.add_argument("--backend", choices=["exact", "flat", "hnsw"], default="exact")
     p.add_argument(
-        "--replay", action="store_true", help="Open the replay first. No models load until requested."
+        "--replay",
+        action="store_true",
+        help="Open the replay first. No models load until requested.",
     )
     choice = p.add_mutually_exclusive_group()
     choice.add_argument("--retrieval-only", action="store_true")
     choice.add_argument("--portable", action="store_true")
     p.add_argument(
-        "--baseline", action="store_true", help="Use the original full-text Qwen with portable weights."
+        "--baseline",
+        action="store_true",
+        help="Use the original full-text Qwen with portable weights.",
     )
     a = p.parse_args(args)
     if a.baseline and not a.portable:

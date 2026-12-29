@@ -104,7 +104,11 @@ def metadata(info, stage, d):
         lexical=detail.get("lexical"),
         dense=detail.get("dense"),
         cheap=detail.get("cheap") if front_enabled else None,
-        margin=detail.get("margin") if d in seen else None,
+        margin=(
+            info.get("reader_scores", {}).get(stage, {}).get(d, detail.get("margin"))
+            if d in seen
+            else None
+        ),
         tokens=detail.get("tokens") if d in seen else None,
         read=d in seen,
         positive=d in info["positives"],
@@ -123,7 +127,9 @@ class Archive:
         self.extra = read(folder / "decision-allocation.json.gz")
         self.cfg = read(folder / "fitted.json")["config"]
         self.guides = read(folder / "examples.json") if (folder / "examples.json").exists() else {}
-        self.private = bool(root and all((root / STORE / (g + ".json.gz")).is_file() for g in GROUPS))
+        self.private = bool(
+            root and all((root / STORE / (g + ".json.gz")).is_file() for g in GROUPS)
+        )
         self.questions = {}
         if self.private:
             for g in GROUPS:
@@ -218,13 +224,14 @@ class Archive:
         )
 
 
-def live(engine, text, count):
+def live(engine, text, count, *, retain_inputs=False):
     """Perform exactly one query. Budget controls the actual reader call, no replay score lookups."""
     from .runtime import budgeted_read
 
     text = plain(text)
     require(
-        1 <= len(text) <= 300 and count in (0, 6, 10), "Enter one question and select a valid budget"
+        1 <= len(text) <= 300 and count in (0, 6, 10),
+        "Enter one question and select a valid budget",
     )
     require(engine.cfg is not None or count == 0, "Reader not loaded")
     start = perf_counter()
@@ -247,7 +254,7 @@ def live(engine, text, count):
     finished = perf_counter()
     require(len(seen) == sum(passes) == count, "Incorrect on-demand bill")
     cfg = engine.cfg or dict(front=None, reader=None, weight=0, front_weight=0)
-    return live_card(
+    card = live_card(
         engine,
         text,
         item,
@@ -266,6 +273,9 @@ def live(engine, text, count):
         ),
         cfg,
     )
+    if retain_inputs and count == 10:
+        card["reader_inputs"] = {d: item["ids"][d] for d in front[:10]}
+    return card
 
 
 def live_card(engine, text, item, orders, seen, costs, cfg):
@@ -315,5 +325,7 @@ if __name__ == "__main__":
     else:
         require(read(file) == records, "Wrong case filters")
     print(
-        len(records), "queries", {k: sum(k in v for v in records.values()) for k in list(FILTERS)[2:]}
+        len(records),
+        "queries",
+        {k: sum(k in v for v in records.values()) for k in list(FILTERS)[2:]},
     )

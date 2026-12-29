@@ -179,13 +179,16 @@ class Results(tk.Frame):
         current = self.stage
         title(c, x0, 21, "排名", 13, MUTED, True)
         title(c, 84, 21, "候选帖子" if live else "候选帖子与标注", 13, MUTED, True)
-        title(c, split - 134, 21, "较初排", 13, MUTED, True, anchor="center")
+        paired = "reader_scores" in info
+        reference = "base" if paired and current == "lora" else "joint"
+        by = "较基座" if reference == "base" else "较初排"
+        title(c, split - 134, 21, by, 13, MUTED, True, anchor="center")
         title(c, split - 55, 21, "Qwen", 13, MUTED, True, anchor="center")
         rule(c, 0, top, split)
         self.page = max(3, min(10, (height - top - 39) // 67))
         row_h = (height - top - 39) / self.page
         self.top = min(self.top, len(self.order) - self.page)
-        base = info["orders"]["joint"]
+        base = info["orders"][reference]
         used = set(observed(info, current))
         for j, d in enumerate(self.order[self.top : self.top + self.page]):
             idx = j + self.top
@@ -234,9 +237,12 @@ class Results(tk.Frame):
                 title(c, x, y + row_h / 2 + 14, "标注正例", 13, TEAL, True)
                 x += 70
             sub = "#" + d
-            if live and info["snippets"].get(d):
+            if paired and d in used:
+                pair = info["reader_scores"]
+                sub += f"     基座 {pair['base'][d]:+.3f}    /    LoRA {pair['lora'][d]:+.3f}"
+            elif live and info["snippets"].get(d):
                 sub += "     " + info["snippets"][d]
-            elif not live:
+            elif not live and not paired:
                 old = position(info["orders"]["full_rrf"], d)
                 sub += f"     旧召回 {old if old else '未入围'}    ·    初排 {position(base, d) or '未入围'}"
             title(c, x, y + row_h / 2 + 14, sub, 13, MUTED, width=split - x - 179)
@@ -286,7 +292,15 @@ class Results(tk.Frame):
         steps = [("初排", m["initial"])]
         if info["cfg"]["front"] and stage not in ("joint", "full_rrf"):
             steps.append(("前级", m["front"]))
-        steps.append(("当前", m["rank"]))
+        if "reader_scores" in info:
+            steps.extend(
+                [
+                    ("基座", position(info["orders"]["base"], d)),
+                    ("LoRA", position(info["orders"]["lora"], d)),
+                ]
+            )
+        else:
+            steps.append(("当前", m["rank"]))
         part = span / len(steps)
         for i, (name, n) in enumerate(steps):
             xpos = x + i * part
@@ -297,7 +311,7 @@ class Results(tk.Frame):
                 y + 29,
                 (f"第 {n} 名" if n else "未入围"),
                 20,
-                TEAL if i == len(steps) - 1 else INK,
+                TEAL if i == (1 if stage == "base" else len(steps) - 1) else INK,
                 True,
             )
             if i:
@@ -307,7 +321,11 @@ class Results(tk.Frame):
         fields = [("BM25 分数", value(m["lexical"])), ("BGE 余弦相似度", value(m["dense"]))]
         if info["cfg"]["front"] and stage not in ("joint", "full_rrf"):
             fields.append(("前级模型分数", value(m["cheap"])))
-        fields.append(("Qwen 分差", value(m["margin"]) if m["read"] else "未读"))
+        if "reader_scores" in info:
+            for name, arm in [("基座分差", "base"), ("LoRA 分差", "lora")]:
+                fields.append((name, value(info["reader_scores"][arm][d]) if m["read"] else "未读"))
+        else:
+            fields.append(("Qwen 分差", value(m["margin"]) if m["read"] else "未读"))
         if m["read"]:
             fields.append(("本篇输入", f"{m['tokens']:,} tokens"))
         gap = 26 if compact else 31

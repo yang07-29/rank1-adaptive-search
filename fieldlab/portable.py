@@ -40,7 +40,8 @@ def convert(path, dest, keys):
         for name in sorted(keys):
             tensor = dst.get_tensor(name)
             require(
-                tensor.dtype == torch.bfloat16 and torch.equal(src.get_tensor(name).bfloat16(), tensor),
+                tensor.dtype == torch.bfloat16
+                and torch.equal(src.get_tensor(name).bfloat16(), tensor),
                 "Export and deployment cast differ",
             )
         del tensor
@@ -85,7 +86,9 @@ def verify(root, release):
     """The caller supplies a pinned manifest from the experiment, outside the weight directory."""
     path = root / DEST
     info = read(release / MANIFEST)
-    require(info["kind"] == "bf16-cast" and info["source"] == model_record(root), "Wrong export source")
+    require(
+        info["kind"] == "bf16-cast" and info["source"] == model_record(root), "Wrong export source"
+    )
     require(info["files"].keys() == info["source"]["files"].keys(), "Missing model file")
     for name, sha in info["files"].items():
         require(Path(name).name == name and digest(path / name) == sha, "Wrong exported file")
@@ -116,12 +119,14 @@ def attach(engine, *, baseline=False):
         record = read(release / "training.json")[kind]
         adapter = root / OUT / "models" / kind
         require(
-            digest(adapter / "adapter_model.safetensors") == record["adapter_sha256"], "Wrong adapter"
+            digest(adapter / "adapter_model.safetensors") == record["adapter_sha256"],
+            "Wrong adapter",
         )
         wrapped = PeftModel.from_pretrained(
             base, adapter, is_trainable=False, local_files_only=True
         ).eval()
         base = wrapped.get_base_model()
+        engine.disable_reader_adapter = wrapped.disable_adapter
     if cfg["front"]:
         _, engine.front_view, model = cfg["front"].split("-", 2)
         engine.ce = load_ce(root, model, engine.device)
