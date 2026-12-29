@@ -1,0 +1,23 @@
+study,difference,metric,delta,low95,high95,unit,source,key
+main,title system - earlier anchor,nDCG@10,-0.10288839717653821,-0.10991544593688844,-0.09590415258889345,query,25-fields/metrics.json,contrasts.primary
+main,dynamic - static,nDCG@10,0.0022835340678182344,0.001229939857745579,0.00334864085737655,query,25-fields/metrics.json,contrasts.context_static
+main,masked - point,nDCG@10,0.00357654420728711,0.0024032462960154838,0.0048078665338936455,query,25-fields/metrics.json,contrasts.objective
+main,learned pool - full RRF,nDCG@10,0.038658707735939546,0.03534107173862473,0.04212153097851379,query,25-fields/metrics.json,contrasts.retrieval_only
+main,screened - mined,nDCG@10,0.12139869760658634,0.11658991045787921,0.1263358232089033,query,25-fields/metrics.json,contrasts.screening
+main,screened - base reader,nDCG@10,0.01533567268980404,0.012853209419850872,0.017968034151256702,query,25-fields/metrics.json,contrasts.adapt_body
+main,cross encoder - pool,nDCG@10,0.003691754600532072,0.0017668418726901887,0.005665101131263978,query,25-fields/metrics.json,contrasts.front_end
+main,full reader - cross encoder,nDCG@10,0.012974317951645076,0.01100263608844191,0.014967359766577044,query,25-fields/metrics.json,contrasts.reader_gain
+main,full system - earlier anchor,nDCG@10,0.0140620725689748,0.010698759308898634,0.01741914561893402,query,25-fields/metrics.json,contrasts.full_vs_prior
+body,body refit - RRF,nDCG@10,0.07021242446211982,0.06555837620623244,0.07503507594125916,query,25-fields/body-metrics.json,contrasts.primary
+decision,batch DP - fixed6,nDCG@10,0.0006814892308690579,-0.00040741912352067704,0.0017501325465216263,query,25-fields/decision-metrics.json,contrasts.primary
+stream,Bellman - fixed6 (first order),nDCG@10,0.0010611517484729793,5.2112633549476104e-05,0.002076844861930717,window,25-fields/stream-metrics.json,contrasts.primary
+clip,loss contrast: clip off - on,nDCG@10,-6.411023878621219e-05,-0.000647636772094201,0.0005129405158644159,query,25-fields/clip-results.json,contrasts.interaction
+rank,response - weight,nDCG@10,8.673958035933432e-05,-0.00024458573264513284,0.00041718449012223454,query,25-fields/rank-results.json,contrasts.primary
+across,global - per family,nDCG@10,1.3452199658080593e-05,-0.0003186735448795558,0.0003339650139997916,query,25-fields/across-results.json,contrasts.primary
+index,HNSW - flat,nDCG@10,-0.0004296509463053092,-0.0009251523453970215,-4.1904923770397095e-05,query,25-fields/index-metrics.json,contrasts.ndcg10
+index,HNSW - flat,hit@20,-0.0008954772397398954,-0.0017138692659645987,-0.00011857181508908264,query,25-fields/index-metrics.json,contrasts.hit20
+scholar,dynamic - static,nDCG@10,0.0013523110255774702,-0.00015944026399105965,0.002857917428137423,paper,26-scholar/metrics.json,comparisons.context_static
+contrast,step - grad,both,0.005061460592913956,-0.0007204740810614824,0.010659108527131781,doc cluster,27-contrast/metrics.json,contrasts.primary.paired
+contrast,step - grad,nDCG@10,-0.00034498638836026493,-0.001341474261554679,0.0006400205420701471,query,27-contrast/metrics.json,contrasts.primary.forum
+guard,guard - step,both,-0.003615328994938539,-0.010348977135980745,0.0028944084018061944,doc cluster,27-contrast/guard-results.json,paired.mean.paired
+guard,guard - step,nDCG@10,0.0003420922153869967,-0.0005166807163303188,0.001297576441820206,query,27-contrast/guard-results.json,paired.mean.forum

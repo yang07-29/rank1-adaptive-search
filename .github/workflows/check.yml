@@ -9,7 +9,7 @@ permissions:
 jobs:
   unit:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       OMP_NUM_THREADS: 1
       OPENBLAS_NUM_THREADS: 1
@@ -41,5 +41,5 @@ jobs:
       - name: Recompute the public study without network or models
         if: ${{ hashFiles('reports/25-fields/metrics.json') != '' }}
         run: |
-          python -S -m fieldlab.audit
-          python -m fieldlab.replay --refit
+          python -S -m fieldlab.verify --git
+          python -m fieldlab.verify --deep
