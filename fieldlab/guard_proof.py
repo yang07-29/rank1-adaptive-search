@@ -69,7 +69,8 @@ def audit_write(row, size):
         else:
             require(abs(ratio - 1) <= 2e-15, "Changed ordinary projection")
     limit = max(1e-8, 1e-4 * row["m_norm"] * row["proposed_norm"])
-    return abs(row["stored"]) > limit, abs(note["dot"]) > limit
+    # The original absolute residual band applies only when there was a projection.
+    return raw > 0 and abs(row["stored"]) > limit, raw > 0 and abs(note["dot"]) > limit
 
 
 def trajectory(rows, original, size):

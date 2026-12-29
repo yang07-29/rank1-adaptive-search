@@ -52,6 +52,12 @@ class GuardHistory(unittest.TestCase):
         self.assertFalse(passed({n: s for n in NAMES}))
         self.assertFalse(passed({}))
 
+    def test_interior_steps_are_excluded_from_projection_residuals(self):
+        r = row(1)
+        r.update(proposal=-1.0, stored=-1.0, correction_norm=0.0, stored_norm=1.0)
+        r["guard"].update(mode="adam", norm=1.0, dot=-1.0, scale=0, changed=0, distance=0, extra=0)
+        self.assertEqual(audit_write(r, 2), (False, False))
+
     def test_negative_dot_is_feasible_even_outside_the_absolute_band(self):
         r = row(1)
         r["guard"]["dot"] = -0.004
