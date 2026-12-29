@@ -18,9 +18,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - name: Verify original prediction commits, source and all recorded bytes
+        if: ${{ hashFiles('reports/prediction-pins.json') != '' }}
+        run: python -S -m fieldlab.verify --pins-only --git
+      - name: Reconcile physical timings and submitted calls
+        if: ${{ hashFiles('reports/25-fields/timing-summary.json') != '' }}
+        run: python -S -m fieldlab.timing
       - name: Install CPU test dependencies
         run: |
           python -m pip install -r requirements-audit.txt -r requirements-api.txt -r requirements-index.txt safetensors==0.7.0
