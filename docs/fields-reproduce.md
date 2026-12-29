@@ -357,3 +357,26 @@ python -m fieldlab.packing_report
 ```
 
 检查输入摘要或动作清单一旦失败，应先调查运行环境，不能拿两份不同阅读量的耗时来说明分批有用。更换设备要重新校准。命令行计时不覆盖 HTTP 服务和排队。
+
+
+## 15 · 把每类的秩约束换成一个参数总额
+
+[追加方案](across-protocol.md)使用上一步公开的校准量。先复算三次最优分配，不需要测试标签、训练语料、PyTorch 或 GPU。去掉 `--independent` 只跑同余分组算法。加上它会用逐投影的多选背包独立核对最优值和三档数量。两条路径对原始浮点数用同一分母精确求和，原始测量本身仍有数值误差。
+
+```bash
+python -S -m fieldlab.across --independent
+python -S -m unittest discover -s tests -p "test_fields_across.py"
+```
+
+从头训练的工作目录需已做完第 8 节，保留三份秩八父模型及三份 responsealloc 权重。把自己的 `rank-frozen.json` 摘要保存在 RANK_SHA256，不能直接沿用原实验的文件摘要。只有第一条使用 GPU。运行时先核验校准样本和词元，重算响应方向，与已保存的 784 个方向比对。新旧方向的正负号成对对齐，不能只翻转 A 或 B 中的一个。
+
+```bash
+python -m fieldlab.across_trial run --parent "$RANK_SHA256"
+python -m fieldlab.across_trial freeze --parent "$RANK_SHA256"
+# 对外存档 across-frozen.json 的摘要，填入 ACROSS_SHA256
+python -m fieldlab.across_trial verify --folder results/25-fields/release --expected "$ACROSS_SHA256"
+# 全部预测已公开存档、主评测写入 judgments.json.gz 后
+python -m fieldlab.across_report --folder results/25-fields/release --expected "$ACROSS_SHA256" --record
+```
+
+若只复查仓库里的已公开结果，取公开的 ACROSS_SHA256，运行 `python -m fieldlab.across_report --expected "$ACROSS_SHA256"`。除各社区的 nDCG@10 以外，附报哪些首位保持不变可以由分差直接验证。旧首位与第二名的分差严格大于十个扰动的最大值减最小值时，旧首位必然保留。这个判断用到了新旧两组打分，仅供事后诊断。
