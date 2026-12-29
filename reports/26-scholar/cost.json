@@ -1,0 +1,1 @@
+{"task":"FILL_QUERY_HERE Find a scientific paper that this paper may cite.","dense_seconds":49.493807243183255,"qwen":{"pairs":10000,"tokens":2762397,"slots":2784029,"batches":231,"seconds":54.4609,"truncated":0,"gpu":"NVIDIA A100 80GB PCIe","dtype":"torch.bfloat16"},"checkpoint":"7d9393376337810853812174f7571201428e594aacd7147ef9b83dd8893f3ad7"}
