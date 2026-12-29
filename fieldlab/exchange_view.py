@@ -1,8 +1,10 @@
 """A manual, price-neutral intervention on one frozen community batch."""
 
+import tkinter as tk
+
 from .desktop import block, button, label
 from .exchange import DEPTHS, UNIT
-from .exchange_replay import affected, reveal
+from .exchange_replay import affected, reveal, timeline
 from .view import BLUE, BODY, INK, MUTED, PALE, PAPER, RED, RULE, TEAL, TINT, face, fit
 
 
@@ -106,6 +108,10 @@ class Experiment:
             14,
             MUTED,
         ).pack(fill="x", padx=28, pady=(2, 6))
+        self.chart = tk.Canvas(root, bg=PAPER, height=1, width=1, bd=0, highlightthickness=0)
+        self.chart.pack(fill="both", expand=True, padx=28, pady=(6, 8))
+        self.chart.bind("<Configure>", self.paint)
+        self.lines = []
         self.revealed = False
         self.choose(self.old)
         self.buttons[self.old].focus_set()
@@ -202,3 +208,64 @@ class Experiment:
         else:
             s = "指定新篇数后，表格会列出同时需要调整的题目。"
         self.note.configure(text=s)
+        self.lines = (
+            timeline(c, outcome, rankings, self.archive.labels[self.g]) if outcome else timeline(c)
+        )
+        self.paint()
+
+    def paint(self, _event=None):
+        """Never read predictions or judgments on resize, and never draw partial rows."""
+        c = self.chart
+        c.delete("all")
+        w, h = c.winfo_width(), c.winfo_height()
+        n = len(self.lines)
+        if not n or h < 52 + 23 * n or w < 800:
+            return
+
+        def text(x, y, title, color=BODY, size=14, bold=False, anchor="w"):
+            font = face(size, "bold" if bold else "normal")
+            c.create_text(x, y, text=title, fill=color, font=font, anchor=anchor)
+
+        c.create_line(0, 0, w, 0, fill=RULE)
+        text(0, 20, "前十个位置", INK, 16, True)
+        key = "蓝线内为 Qwen 已读范围"
+        if self.revealed:
+            key += "      绿色数字为标注正例的排名      右侧为 nDCG@10"
+        else:
+            key += "      点击核对后显示正例位置与得分"
+        text(w - 1, 20, key, MUTED, 14, anchor="e")
+        start = max(106, w * 0.115)
+        gap = (w - start + 20) / 2
+        cell = (gap - 105) / 10
+        pitch = min(42, (h - 50) / n)
+        for i, (q, old, new) in enumerate(self.lines):
+            y = 46 + (i + 0.5) * pitch
+            text(0, y, q, INK, 15, not i)
+            for j, (depth, mask, value) in enumerate((old, new)):
+                x0 = start + gap * j
+                if not i:
+                    text(x0, 41, "原分配" if not j else "指定篇数后", BLUE, 14, True)
+                radius = min(13, (pitch - 5) / 2)
+                for k in range(10):
+                    left = x0 + cell * k
+                    pos = mask and mask[k]
+                    c.create_rectangle(
+                        left,
+                        y - radius,
+                        left + cell - 3,
+                        y + radius,
+                        outline="",
+                        fill=TEAL if pos else "#E6EFF6" if k < depth else PALE,
+                    )
+                    text(
+                        left + (cell - 3) * 0.5,
+                        y,
+                        str(k + 1),
+                        PAPER if pos else BLUE if k < depth else MUTED,
+                        14,
+                        bool(pos),
+                        "center",
+                    )
+                c.create_line(x0, y + radius, x0 + cell * depth - 3, y + radius, fill=BLUE, width=2)
+                label_value = f"{depth} 篇" if value is None else f"{value:.4f}"
+                text(x0 + gap - 22, y, label_value, INK, 15, True, "e")

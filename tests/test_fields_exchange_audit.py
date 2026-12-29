@@ -23,6 +23,22 @@ class Audit(unittest.TestCase):
             audit.direct(self.ids, self.before, ["0", "1000"]), 1 / (1 + 1 / log2(3))
         )
 
+    def test_archive_row_indexes_larger_shared_id_table(self):
+        pool = [str(i) for i in range(53)]
+        idx = [52, 22, 10, 31, 14, 23, 15, 11, 39, 9, 35, 25, 19, 40, 27, 32, 16, 34, 47, 44]
+        self.assertAlmostEqual(audit.direct(pool, idx, ["52", "1"]), 1 / (1 + 1 / log2(3)))
+        for bad in (-1, 53, True, 9, 1.0):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                audit.direct(pool, [bad, *idx[1:]], ["52"])
+        with self.assertRaises(ValueError):
+            audit.direct(pool, idx[:-1], ["52"])
+        with self.assertRaises(ValueError):
+            audit.direct([*pool, "52"], idx, ["52"])
+        audit.validate_depth(idx, [22, 52, *idx[2:]], 2)
+        for bad in ([22, 0, *idx[2:]], [52, 10, 22, *idx[3:]], [*idx[:-2], 44, 47]):
+            with self.assertRaises(ValueError):
+                audit.validate_depth(idx, bad, 2)
+
     def test_reject_invalid(self):
         with self.assertRaises(ValueError):
             audit.direct(self.ids, self.before, [])

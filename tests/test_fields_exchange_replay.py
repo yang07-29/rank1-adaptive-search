@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from fieldlab.exchange_replay import affected, reveal
+from fieldlab.exchange_replay import affected, reveal, timeline
 
 
 class CounterfactualReplay(TestCase):
@@ -31,6 +31,32 @@ class CounterfactualReplay(TestCase):
             self.assertEqual(x["total"], x["rows"][0]["delta"])
             self.assertAlmostEqual(x["total"], sign * (1 - 1 / 1.584962500721156))
             self.assertEqual(x["forum_delta"], x["total"] / 2)
+
+    def test_preview_never_consults_the_answer_key(self):
+        class Forbidden:
+            def __getitem__(self, _):
+                raise AssertionError("Before reveal no judgment may be inspected")
+
+        self.assertEqual(
+            timeline(self.edit, None, Forbidden(), Forbidden()),
+            [("two", (4, None, None), (8, None, None)), ("one", (8, None, None), (4, None, None))],
+        )
+
+    def test_revealed_marks_preserve_out_of_slate_denominator(self):
+        labels = {"one": ["22"], "two": ["0", "31"]}
+        data = reveal(self.edit, self.plans, self.bank, labels)
+        one, other = timeline(self.edit, data, self.bank, labels)
+        self.assertEqual(one[1][1], (True, *([False] * 9)))
+        self.assertEqual(one[2][1], (False, True, *([False] * 8)))
+        self.assertLess(one[1][2], 1)
+        self.assertEqual(other[2][1], (False,) * 10)
+        self.assertEqual(other[2][2], 0)
+        data["rows"][0]["before"] = 1.0
+        with self.assertRaisesRegex(ValueError, "Changed outcome"):
+            timeline(self.edit, data, self.bank, labels)
+        data["rows"].reverse()
+        with self.assertRaisesRegex(ValueError, "not aligned"):
+            timeline(self.edit, data, self.bank, labels)
 
     def test_identity_keeps_the_focal_row(self):
         identity = self.edit | dict(changed=[], forced=4)

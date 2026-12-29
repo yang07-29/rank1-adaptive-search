@@ -111,6 +111,15 @@ class History:
             return None
         return tuple(t.index for t in series if t.event(metric))
 
+    def counts(self, method, metric):
+        """Keep the denominator and each seed, even when it contributes zero events."""
+        panels = [self.events(method, s, metric) for s in data.SEEDS]
+        if panels[0] is None:
+            return None
+        totals = tuple(map(len, panels))
+        size = sum(len(self.rows[method, s]) for s in data.SEEDS)
+        return sum(totals), size, totals
+
     def next(self, method, seed, metric, index, direction=1):
         """Skip empty seeds but never silently substitute a different method."""
         require(direction in (-1, 1), "Wrong navigation direction")

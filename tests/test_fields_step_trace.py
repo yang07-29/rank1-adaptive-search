@@ -46,6 +46,10 @@ class StepTrace(unittest.TestCase):
                 records[f"step-{s}"][i - 1]["stored"] = 0.1
         h = History(records)
         self.assertEqual(len(h.rows), 15)
+        self.assertEqual(h.counts("step", "band"), (6, 360, (3, 0, 3)))
+        self.assertEqual(h.counts("step", "gradient"), (360, 360, (120, 120, 120)))
+        self.assertIsNone(h.counts("grad", "band"))
+        self.assertIsNone(h.counts("step", "changed"))
         self.assertEqual(sum(len(h.events("step", s, "band")) for s in SEEDS), 6)
         self.assertIsNone(h.next("grad", 42, "band", 5))
         self.assertIsNone(h.next("mean", 42, "changed", 42))

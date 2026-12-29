@@ -18,8 +18,9 @@ from .io import GROUPS, digest, read, require
 def direct(ids, permutation, relevant):
     """Compute DCG from positions of judged positives rather than iterating down the ranking."""
     require(
-        len(ids) == len(set(ids)) == 20
-        and sorted(permutation) == list(range(20))
+        len(ids) == len(set(ids)) >= 20
+        and len(permutation) == len(set(permutation)) == 20
+        and all(type(i) is int and 0 <= i < len(ids) for i in permutation)
         and len(relevant) == len(set(relevant)) > 0,
         "Malformed ranking or labels",
     )
@@ -27,6 +28,17 @@ def direct(ids, permutation, relevant):
     positions = sorted(ranks[d] for d in relevant if d in ranks and ranks[d] <= 10)
     return fsum(1 / log2(p + 1) for p in positions) / fsum(
         1 / log2(i + 2) for i in range(min(len(relevant), 10))
+    )
+
+
+def validate_depth(front, selected, depth):
+    """A row indexes a shared ID pool, but readers may only reorder the paid prefix."""
+    require(
+        depth in DEPTHS
+        and len(front) == len(set(front)) == len(selected) == 20
+        and set(selected[:depth]) == set(front[:depth])
+        and selected[depth:] == front[depth:],
+        "Reader changed the candidate prefix or unpaid tail",
     )
 
 
@@ -82,7 +94,10 @@ def stream(folder=DEFAULT):
         require(ranks["queries"].keys() == labels.keys() == plans.keys(), "Wrong group of queries")
         columns = {k: ranks["names"].index("fixed" + str(k)) for k in DEPTHS}
         marks = {}
+        base = ranks["names"].index("fixed0")
         for q, row in ranks["queries"].items():
+            for k, i in columns.items():
+                validate_depth(row["ranks"][base], row["ranks"][i], k)
             marks[q] = {
                 k: direct(row["ids"], row["ranks"][i], labels[q]) for k, i in columns.items()
             }

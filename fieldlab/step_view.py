@@ -26,12 +26,12 @@ LABELS = dict(
 )
 EXPLAIN = dict(
     gradient="新梯度与旧梯度内积小于零。此时还没有调用优化器。",
-    proposal="AdamW 提出的位移与回放梯度内积大于零。投影位移发生在这之后。",
-    stored="常规参数更新写入 FP32 后，位移与回放梯度的内积大于零。此时还没有额外补偿。",
-    final="最后留下的位移与回放梯度内积严格为正。它是本批旧损失的一阶项。",
-    counted="最终点积大于 1e-10 + 1e-6 × 旧梯度范数 × 提议范数。只统计正方向。",
-    band="仅在提议为正且投影过时，用原检查线核对最后的绝对值。灰线表示不适用。",
-    changed="初次投影仍朝上，额外修正改变了即将进入下一步的参数。其他方法没有此项。",
+    proposal="AdamW 提议与回放梯度内积为正。还未投影位移。",
+    stored="初次存回 FP32 后，位移与回放梯度内积为正。此时还未补偿。",
+    final="最终位移与回放梯度内积为正，即本批旧损失的一阶项为正。",
+    counted="最终点积大于 1e-10 + 1e-6 × 旧梯度范数 × 提议范数。",
+    band="只查做过投影的提议，核对最终绝对值。灰线表示不适用。",
+    changed="初次存回仍朝上，额外修正改变了后续训练参数。",
 )
 EVENTS = dict(
     adam="原样保留提议", projection="普通投影已通过", search="进一步搜索", fallback="退回先前参数"
@@ -140,6 +140,8 @@ class Inspector(tk.Frame):
         table = block(self)
         table.pack(fill="x", padx=22, pady=(9, 4))
         self.values = []
+        self.columns = {}
+        columns = ("gradient", None, "proposal", "stored", "final")
         for j, key in enumerate(
             (
                 "原梯度 · 旧梯度",
@@ -150,7 +152,23 @@ class Inspector(tk.Frame):
             )
         ):
             table.columnconfigure(j, weight=1, uniform="cols")
-            label(table, key, 14, MUTED).grid(row=0, column=j, sticky="ew", pady=2)
+            mode = columns[j]
+            if mode:
+                title = button(
+                    table,
+                    key + "  ↓",
+                    lambda m=mode: self.menu.choose(m),
+                    14,
+                    BLUE,
+                    PAPER,
+                    padx=0,
+                    pady=0,
+                )
+                title.configure(anchor="w")
+                self.columns[mode] = title
+            else:
+                title = label(table, key, 14, MUTED)
+            title.grid(row=0, column=j, sticky="ew", pady=2)
             v = label(table, "", 18, INK, True)
             v.grid(row=1, column=j, sticky="ew", pady=2)
             self.values.append(v)
@@ -164,7 +182,7 @@ class Inspector(tk.Frame):
             self.details.append(note)
         label(
             self,
-            "点格子定位训练步。左右键逐步查看，上下键更换方法。梯度投影看非负，位移检查看非正。",
+            "点蓝色列名切换统计口径。左右键逐步查看，上下键更换方法。梯度投影看非负，位移检查看非正。",
             13,
             MUTED,
         ).pack(fill="x", padx=22, pady=(9, 12))
@@ -205,7 +223,16 @@ class Inspector(tk.Frame):
         self.title.configure(
             text=f"{NAMES[s.arm]}    /    第 {s.index} 步    ·    已读 {s.row['seen']:,} 组新样本"
         )
-        self.note.configure(text=EXPLAIN[self.metric])
+        counts = self.history.counts(s.arm, self.metric)
+        if counts is None:
+            suffix = "当前方法不适用"
+        else:
+            n, total, parts = counts
+            entries = "   ".join(f"种子 {k} 计 {v}" for k, v in zip(SEEDS, parts, strict=True))
+            suffix = f"{NAMES[s.arm]}合计 {n}/{total}     {entries}"
+        self.note.configure(text=f"{EXPLAIN[self.metric]}    {suffix}")
+        for name, b in self.columns.items():
+            b.configure(bg=TINT if name == self.metric else PAPER)
         for b in (self.next, self.prev):
             state = self.history.next(self.arm, self.seed, self.metric, self.step)
             b.configure(state="normal" if state else "disabled")
