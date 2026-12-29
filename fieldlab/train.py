@@ -81,14 +81,18 @@ def build_lora(base, rank=8):
     return wrapped, [v for _, v in params]
 
 
-def train(root, kind, seed, limit=None, source="qqp"):
+def train(root, kind, seed, limit=None, source="qqp", *, unclipped=False):
     import transformers
     import peft
     from transformers import get_cosine_schedule_with_warmup
 
     transformers.set_seed(seed)
     name = kind if source == "qqp" else source
-    out = root / OUT / ("smoke" if limit else "models") / f"{name}-{seed}"
+    require(not unclipped or (source == "qqp" and kind in ("point", "masked")), "Invalid ablation")
+    destination = "smoke" if limit else "models"
+    if unclipped:
+        destination = "clip-control/" + destination
+    out = root / OUT / destination / f"{name}-{seed}"
     require(not (out / "run.json").exists(), f"Already trained: {out.name}")
     out.mkdir(exist_ok=True, parents=True)
     if source == "qqp":
@@ -158,7 +162,8 @@ def train(root, kind, seed, limit=None, source="qqp"):
             losses = group_loss(value, sizes, count, kind)
             (losses.sum() / len(batch)).backward()
             stats.append(losses.detach())
-        grad = torch.nn.utils.clip_grad_norm_(trainable, 1.0, error_if_nonfinite=True)
+        cap = float("inf") if unclipped else 1.0
+        grad = torch.nn.utils.clip_grad_norm_(trainable, cap, error_if_nonfinite=True)
         lr = optimizer.param_groups[0]["lr"]
         optimizer.step()
         scheduler.step()
@@ -186,6 +191,8 @@ def train(root, kind, seed, limit=None, source="qqp"):
         adapter_sha256=digest(out / "adapter_model.safetensors"),
         probe_mean_shift=difference,
     )
+    if unclipped:
+        summary["clip_norm"] = None
     write(out / "curve.json", curves)
     write(out / "run.json", summary)
     print(

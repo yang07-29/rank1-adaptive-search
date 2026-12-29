@@ -185,3 +185,17 @@ python -m fieldlab.desktop --root "$ROOT" --forum unix --device cuda --portable 
 切到实时搜索，输入自由英文问题。选择 0、6 或 10 篇后按回车，切回初排只改变视图，账单始终是这次真实调用的成本。需要跨问题分配时，进入批次实验，选择用本机模型实测。每题先读两篇，显示前两篇分差和计划，等待用户继续，第二次只读尚未计算的获批项。关闭或改写问题会放弃未提交的计划。每批平均六篇，前级开销单计。自由问题没有人工标注。
 
 同一五档求解器也可通过第四节的接口调用。健康检查返回 `decision_dp=true` 时将请求中的 `policy` 改为 `decision_dp` 即可。请求返回两段实际打分对数，未配套控制器时返回 409。
+
+## 7 · 梯度裁剪对照
+
+[实验条件及记录规则](clip-protocol.md)包含训练脚本的历史指纹和四个模型格子的对照关系。默认流程不会额外启动这六次训练。在原来的私有目录完成主实验打分与冻结后，按下列顺序运行。
+
+```bash
+sbatch --wait repo/slurm/fields.sbatch clip_trial run
+python -m fieldlab.clip_trial freeze
+sha256sum results/25-fields/release/clip-frozen.json
+# 先存档摘要，再生成主实验的 judgments.json.gz
+python -m fieldlab.clip_report --folder results/25-fields/release --record --expected "$CLIP_SHA256"
+```
+
+公开仓库省去训练步骤，在仓库根目录执行 `python -m fieldlab.clip_report --expected "$CLIP_SHA256"`。它同时检查裁剪开关两侧的分词、训练次序、评分批次与梯度记录，再从未混入检索分的前十篇名次复算交互差。
