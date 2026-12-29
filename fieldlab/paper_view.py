@@ -291,8 +291,15 @@ class Papers(tk.Frame):
             tag = "nDCG@10     " + f"{old:.4f} → {val:.4f}"
             impact = TEAL if val - old > 1e-12 else RED if old - val > 1e-12 else BODY
             diag = self.lib.diag[q]
+            result = self.lib.report
+            contrast = result["comparisons"]["context_static"]
+            low, high = contrast["interval"]
             self.foot.configure(
-                text=f"同题十次评分     静态 {old:.4f}      本题动态 {diag['context']:.4f}      随机改配期望 {diag['reassignment']:.4f}       仅按引用标注计算，未标注不等于主题无关。"
+                text=(
+                    f"本题静态 {old:.4f}    动态 {diag['context']:.4f}    随机改配 {diag['reassignment']:.4f}"
+                    f"       全部 {result['queries']:,} 题    动态 − 静态 {contrast['delta']:+.5f}"
+                    f"    95% 区间 [{low:+.5f}, {high:+.5f}]    仅按引用标注计算"
+                )
             )
         else:
             tag, impact = "未接入引用标注", MUTED
