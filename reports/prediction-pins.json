@@ -30,5 +30,17 @@
   "scholar": {
     "commit": "16a3148a08ca0fe2e0edddb0f44e55710cd6401f",
     "sha256": "07ec5593562d295197dfc94275775b203b95062ec9bf50b133a032189052d890"
+  },
+  "across": {
+    "commit": "8a414db5007ecad62381d95b640872de00839103",
+    "sha256": "227e7e1d95ecb3de1789fedc27247d24aadc6ec99b134ef990a26b79a801629b"
+  },
+  "contrast": {
+    "commit": "d76dddea8283003b73856e044d6a65e078665aed",
+    "sha256": "1bb1096c628257acbf9ef2b3a9413a5b2e07b0eb7703ee43e1ef65b6a7f1cb6b"
+  },
+  "guard": {
+    "commit": "541157554867ed695775be0b1264c9ec2666ff6e",
+    "sha256": "dcf6d1344450aa6abfcb2a9fcd4ed0097beea86afa0099b7c81421d54769dd32"
   }
 }

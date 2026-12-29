@@ -1,4 +1,4 @@
-"""Check eight public prediction commitments, then replay as much as requested."""
+"""Check eleven public prediction commitments, then replay as much as requested."""
 
 import argparse
 import hashlib
@@ -20,12 +20,18 @@ PINS = {
         for k in ("index", "body", "decision", "clip", "rank", "stream")
     },
     "scholar": SCHOLAR / "frozen.json",
+    "across": FIELDS / "across-frozen.json",
+    "contrast": Path("reports/27-contrast/frozen.json"),
+    "guard": Path("reports/27-contrast/guard-frozen.json"),
 }
 PARENTS = {
     "decision": ("frozen", "main"),
     "rank": ("main", "main"),
     "clip": ("main", "main"),
     "stream": ("decision", "decision"),
+    "across": ("rank", "rank"),
+    "contrast": ("main", "main"),
+    "guard": ("contrast", "contrast"),
 }
 
 
@@ -132,17 +138,62 @@ def verify(root, history=False):
         if name == "scholar":
             tracked.append(FIELDS / "joint-dev.json")
         if history:
-            git_check(root, path, item["commit"], sha, tracked, pins["scholar"]["commit"])
+            git_check(root, path, item["commit"], sha, tracked, pins["guard"]["commit"])
         counts[name] = len(snap["files"])
     return pins, counts
 
 
 def tasks(pins, deep=False):
     yield "audit", []
-    yield "cases", []
+    for module in (
+        "cases",
+        "exchange",
+        "exchange_audit",
+        "intent",
+        "tokenizer_check",
+        "scorecard",
+        "pair_review",
+        "timing",
+        "stability_audit",
+        "fusion_ceiling",
+        "ceiling_report",
+        "stream_trace",
+        "step_trace",
+        "export_check",
+        "example_audit",
+        "example_batch",
+        "adapter_report",
+        "adapter_shape_report",
+        "adapter_precision_report",
+    ):
+        yield module, []
+    yield "weight_path", ["--judged"]
+    yield "packing_cases", ["--judged"]
+    yield "guard_proof", ["--expected", pins["guard"]["sha256"]]
+    yield "update_report", ["--expected", pins["contrast"]["sha256"]]
+    yield (
+        "contrast_proof",
+        [
+            "--expected",
+            pins["contrast"]["sha256"],
+            "--receipt",
+            "reports/examples/step-receipt.json",
+        ],
+    )
     if not deep:
         return
     yield "replay", ["--refit", "--statistics"]
+    yield "packing_report", []
+    yield "fusion_ceiling", ["--rebuild"]
+    yield "ceiling_verify", []
+    yield "redraw_report", []
+    yield "paper_features", []
+    yield "across_report", ["--expected", pins["across"]["sha256"]]
+    yield "contrast_report", ["--expected", pins["contrast"]["sha256"]]
+    yield "guard_report", ["--expected", pins["guard"]["sha256"]]
+    yield "laptop_check", []
+    yield "exchange_build", ["--expected", pins["decision"]["sha256"]]
+    yield "example_batch", ["--model"]
     for key in ("decision", "stream"):
         yield key + "_run", ["--folder", FIELDS.as_posix(), "--verify"]
     for key in ("index", "body", "decision", "clip", "rank", "stream", "scholar"):

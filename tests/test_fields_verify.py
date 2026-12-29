@@ -45,11 +45,40 @@ class VerificationTest(TestCase):
 
     def test_blind_check_and_read_only_tasks(self):
         pins, counts = verify(self.root)
-        self.assertEqual(len(counts), 8)
-        self.assertEqual(sum(counts.values()), 8)
+        self.assertEqual(len(counts), 11)
+        self.assertEqual(sum(counts.values()), 11)
         deep = list(tasks(pins, deep=True))
-        self.assertEqual(len(deep), 12)
-        self.assertEqual(deep[:2], list(tasks(pins)))
+        short = list(tasks(pins))
+        self.assertEqual(len(short), 25)
+        self.assertEqual(len(deep), 46)
+        self.assertIn(("stability_audit", []), short)
+        self.assertIn(("ceiling_report", []), short)
+        self.assertIn(("ceiling_verify", []), deep)
+        self.assertIn(("weight_path", ["--judged"]), short)
+        self.assertIn(("intent", []), short)
+        self.assertIn(("tokenizer_check", []), short)
+        self.assertIn(("pair_review", []), short)
+        self.assertIn(("exchange_audit", []), short)
+        self.assertIn(("guard_proof", ["--expected", pins["guard"]["sha256"]]), short)
+        self.assertIn(("guard_report", ["--expected", pins["guard"]["sha256"]]), deep)
+        self.assertIn(("paper_features", []), deep)
+        self.assertIn(("redraw_report", []), deep)
+        self.assertEqual(deep[: len(short)], short)
+        self.assertIn(("across_report", ["--expected", pins["across"]["sha256"]]), deep)
+        self.assertIn(
+            (
+                "contrast_proof",
+                [
+                    "--expected",
+                    pins["contrast"]["sha256"],
+                    "--receipt",
+                    "reports/examples/step-receipt.json",
+                ],
+            ),
+            short,
+        )
+        self.assertIn(("contrast_report", ["--expected", pins["contrast"]["sha256"]]), deep)
+        self.assertIn(("exchange_build", ["--expected", pins["decision"]["sha256"]]), deep)
         for name, args in deep:
             self.assertFalse(any(a.startswith("--record") for a in args))
             if name.endswith("_run"):
@@ -129,6 +158,16 @@ class VerificationTest(TestCase):
         snap["decision"] = self.pins["main"]["sha256"]
         write(path, snap)
         self.pins["stream"]["sha256"] = digest(path)
+        write(self.root / REGISTER, self.pins)
+        with self.assertRaisesRegex(ValueError, "Wrong parent"):
+            verify(self.root)
+
+    def test_wrong_continual_parent_even_if_rehashed(self):
+        path = self.root / PINS["contrast"]
+        snap = read(path)
+        snap["main"] = self.pins["decision"]["sha256"]
+        write(path, snap)
+        self.pins["contrast"]["sha256"] = digest(path)
         write(self.root / REGISTER, self.pins)
         with self.assertRaisesRegex(ValueError, "Wrong parent"):
             verify(self.root)
