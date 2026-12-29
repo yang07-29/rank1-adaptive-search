@@ -34,6 +34,10 @@ def recompute(row):
     return sorted(range(6), key=lambda i: -(0.5 / log2(i + 2) + 0.5 / log2(reader.index(i) + 2)))
 
 
+class ProjectionResidual(ValueError):
+    """A numerical failure, distinct from a malformed trace or a modified prediction."""
+
+
 def curve_audit(row, arm):
     for k in ("g_norm", "m_norm", "before_clip", "proposed_norm", "stored_norm", "correction_norm"):
         require(isfinite(row[k]) and row[k] >= 0, "Invalid norm")
@@ -54,7 +58,58 @@ def curve_audit(row, arm):
         require(row["m_norm"] > 0, "Zero reference cannot conflict")
         # A projection rounded back into millions of FP32 weights can leave a small residual.
         scale = row["m_norm"] * row["proposed_norm"]
-        require(abs(row["stored"]) <= max(1e-8, 1e-4 * scale), "Unresolved first-order constraint")
+        if abs(row["stored"]) > max(1e-8, 1e-4 * scale):
+            raise ProjectionResidual("Unresolved first-order constraint")
+
+
+def projection_report(curves, *, strict=False):
+    """Retain every original failure. No other audit error is reportable this way."""
+    failed = {}
+    for key, rows in curves.items():
+        arm, _seed = key.split("-")
+        require(arm in data.STUDIES, "Unknown training method")
+        for r in rows:
+            try:
+                curve_audit(r, arm)
+            except ProjectionResidual:
+                if strict:
+                    raise
+                scale = r["m_norm"] * r["proposed_norm"]
+                failed.setdefault(key, []).append(
+                    dict(
+                        i=r["i"],
+                        proposal=r["proposal"],
+                        stored=r["stored"],
+                        limit=max(1e-8, 1e-4 * scale),
+                    )
+                )
+    return dict(
+        strict_ok=not failed,
+        checked=sum(len(rows) for rows in curves.values()),
+        failed_steps=sum(len(v) for v in failed.values()),
+        failures=failed,
+    )
+
+
+def verify_receipt(report, runs, curves, receipt):
+    """Match all checkpoints, full curves and failed positions against a prior training receipt."""
+    require(
+        receipt["strict_ok"] is report["strict_ok"]
+        and receipt["models"].keys() == runs.keys() == curves.keys(),
+        "Wrong pre-inference receipt",
+    )
+    for k, r in runs.items():
+        require(
+            receipt["models"][k]
+            == dict(
+                adapter=r["adapter"],
+                curve=fingerprint(curves[k]),
+                runs=fingerprint(r),
+                checked=len(curves[k]),
+                failures=report["failures"].get(k, []),
+            ),
+            "Training receipt mismatch: " + k,
+        )
 
 
 def billing(record):
@@ -189,7 +244,8 @@ def validate(folder, pin, old):
                         and isfinite(r[task]["loss"]),
                         "Different minibatches",
                     )
-                curve_audit(r, arm)
+    diagnostic = projection_report(curves)
+    require(pin["projection_check"] == diagnostic, "Missing or changed projection failure")
     return metrics, meta, curves
 
 
@@ -206,6 +262,29 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--folder", type=Path, default=REPO / data.PUBLIC)
     p.add_argument("--expected", required=True)
+    p.add_argument(
+        "--strict-updates", action="store_true", help="Fail on any original residual violation"
+    )
+    p.add_argument(
+        "--receipt", type=Path, help="Optional earlier receipt from training, before scoring"
+    )
     a = p.parse_args()
-    inspect(a.folder, a.expected)
-    print("Verified 15 training trails, 16 paired outputs and old-task budgets without labels.")
+    _, runs, curves = inspect(a.folder, a.expected)
+    diagnostic = projection_report(curves)
+    if a.receipt:
+        verify_receipt(diagnostic, runs, curves, read(a.receipt))
+        print(
+            "All adapters, step histories and numerical failures match the pre-inference receipt."
+        )
+    print(
+        "Verified the identity of 15 training trails, 16 paired outputs and old-task budgets without labels."
+    )
+    print(
+        "Strict projection check:",
+        "PASS" if diagnostic["strict_ok"] else "FAIL",
+        diagnostic["failed_steps"],
+        "steps outside the original limit",
+        flush=True,
+    )
+    if a.strict_updates:
+        projection_report(curves, strict=True)

@@ -132,8 +132,11 @@ def run(root):
     files = {"scores.json.gz": pack, "training.json": meta, "steps.json.gz": traces}
     for name, obj in files.items():
         write(release / name, obj)
+    from .contrast_proof import projection_report, validate
+
     info = dict(
         main=data.PREVIOUS,
+        projection_check=projection_report(traces),
         revision=data.REVISION,
         sources=scoring_sources(),
         inputs=tokens,
@@ -142,8 +145,9 @@ def run(root):
         tolerance=0.01,
         files={name: digest(release / name) for name in files},
     )
-    from .contrast_proof import validate
-
+    print(
+        "Strict projection diagnostic, before scoring review", info["projection_check"], flush=True
+    )
     validate(release, info, data.previous(root))
     pin = release / "frozen.json"
     write(pin, info)
