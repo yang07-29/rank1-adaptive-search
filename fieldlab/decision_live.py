@@ -14,49 +14,64 @@ from .policy import finish, probe
 from .runtime import Search, budgeted_read
 
 
-def invoke(items, reader, cfg, model, arm="decision_dp"):
-    require(len(items) > 0 and arm in HEADS, "Missing batch or decision rule")
-    records = [{} for _ in items]
+class ReadSession:
+    """Use the same two real passes for non-interactive service and the pauseable inspector."""
 
-    def process(targets):
+    def __init__(self, items, reader, cfg, model, arm="decision_dp"):
+        require(len(items) > 0 and arm in HEADS, "Missing batch or decision rule")
+        require(len({x["key"] for x in items}) == len(items), "Duplicate batch keys")
+        self.items, self.reader, self.cfg = items, reader, cfg
+        self.records = [{} for _ in items]
+        self.closed = False
+        self.first = self._read([2] * len(items))
+        require(self.first == 2 * len(items), "Incorrect initial call count")
+        start = perf_counter()
+        self.probes = [
+            probe(
+                x["key"],
+                x["front"],
+                x["order"],
+                x["fields"],
+                x["cheap"],
+                [len(x["ids"][d]) for d in x["front"][:10]],
+                known.__getitem__,
+            )
+            for x, known in zip(items, self.records, strict=True)
+        ]
+        self.plans = allocate(self.probes, model)
+        self.counts = tuple(self.plans[o.key]["counts"][arm] for o in self.probes)
+        self.latency = (perf_counter() - start) * 1000
+        require(sum(self.counts) == 6 * len(items), "Incorrect total before expansion")
+
+    def _read(self, targets):
         work = []
-        for i, (item, count) in enumerate(zip(items, targets, strict=True)):
-            take = item["front"][len(records[i]) : count]
+        for i, (item, count) in enumerate(zip(self.items, targets, strict=True)):
+            take = item["front"][len(self.records[i]) : count]
             work.extend((i, d, item["ids"][d]) for d in take)
         if not work:
             return 0
-        values = reader([row for _, _, row in work])
+        values = self.reader([row for _, _, row in work])
         require(len(work) == len(values) and np.isfinite(values).all(), "Incomplete forward pass")
         for (i, d, _), margin in zip(work, values, strict=True):
-            require(d not in records[i], "Read the same pair twice")
-            records[i][d] = float(margin)
+            require(d not in self.records[i], "Read the same pair twice")
+            self.records[i][d] = float(margin)
         return len(work)
 
-    first = process([2] * len(items))
-    start = perf_counter()
-    probes = [
-        probe(
-            x["key"],
-            x["front"],
-            x["order"],
-            x["fields"],
-            x["cheap"],
-            [len(x["ids"][d]) for d in x["front"][:10]],
-            known.__getitem__,
-        )
-        for x, known in zip(items, records, strict=True)
-    ]
-    plans = allocate(probes, model)
-    counts = [plans[o.key]["counts"][arm] for o in probes]
-    latency = (perf_counter() - start) * 1000
-    more = process(counts)
-    require(first == 2 * len(items) and more == 4 * len(items), "Physical call barrier failed")
-    output = []
-    for p, count, rs in zip(probes, counts, records, strict=True):
-        require(list(rs) == list(p.order[:count]), "Read unallocated input")
-        ranking = finish(p, count, cfg["weight"], rs.__getitem__)
-        output.append(dict(ids=ranking, bill=count, observed=rs, tokens=sum(p.lengths[:count])))
-    return output, [first, more], latency
+    def expand(self):
+        require(not self.closed, "This batch was already consumed")
+        self.closed = True
+        more = self._read(self.counts)
+        require(more == 4 * len(self.items), "Physical call barrier failed")
+        output = []
+        for p, count, rs in zip(self.probes, self.counts, self.records, strict=True):
+            require(list(rs) == list(p.order[:count]), "Read unallocated input")
+            ranking = finish(p, count, self.cfg["weight"], rs.__getitem__)
+            output.append(dict(ids=ranking, bill=count, observed=rs, tokens=sum(p.lengths[:count])))
+        return output, [self.first, more], self.latency
+
+
+def invoke(items, reader, cfg, model, arm="decision_dp"):
+    return ReadSession(items, reader, cfg, model, arm).expand()
 
 
 def rank(engine, texts, model, arm, keys=None):
@@ -92,7 +107,42 @@ def rank(engine, texts, model, arm, keys=None):
         read_and_plan_ms=1000 * (stop - ready),
         total_ms=1000 * (stop - start),
     )
+    for row, item in zip(rows, items, strict=True):
+        row["initial"] = item["order"]
     return rows, cost
+
+
+def serve(engine, texts, model, limit):
+    """Use the same HTTP schema and three-phase clock as Search.rank."""
+    answers, cost = rank(engine, texts, model, "decision_dp")
+    results = []
+    for row in answers:
+        hits = [
+            dict(
+                id=d,
+                title=engine.data.titles[d],
+                rank=i + 1,
+                initial_rank=row["initial"].index(d) + 1,
+                read=d in row["observed"],
+            )
+            for i, d in enumerate(row["ids"][:limit])
+        ]
+        results.append(dict(hits=hits, reader_calls=row["bill"], reader_tokens=row["tokens"]))
+    return dict(
+        forum=engine.data.forum,
+        policy="decision_dp",
+        results=results,
+        cost={
+            k: cost[k]
+            for k in ("front_pairs", "front_tokens", "passes", "reader_pairs", "reader_tokens")
+        },
+        milliseconds=dict(
+            retrieve=cost["retrieve_ms"],
+            prepare=cost["prepare_ms"],
+            reader=cost["read_and_plan_ms"],
+            total=cost["total_ms"],
+        ),
+    )
 
 
 def benchmark(root, folder):

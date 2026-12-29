@@ -92,7 +92,7 @@ def verify(root, release):
     return path
 
 
-def attach(engine):
+def attach(engine, *, baseline=False):
     """Add the frozen front-end and reader to a retrieval-only Search in a trusted local workspace."""
     import torch
     from .decoder import answer_rows, load
@@ -103,7 +103,11 @@ def attach(engine):
         "Requires a retrieval-only instance on a BF16 GPU",
     )
     root, release = engine.root, engine.release
-    cfg = read(release / "fitted.json")["config"]
+    cfg = (
+        dict(front=None, front_weight=0.0, reader="joint-full-base", weight=1.0)
+        if baseline
+        else read(release / "fitted.json")["config"]
+    )
     _, view, kind = cfg["reader"].split("-", 2)
     tok, base = load(verify(root, release), "cuda")
     if kind != "base":

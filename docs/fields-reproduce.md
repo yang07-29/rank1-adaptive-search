@@ -132,3 +132,56 @@ curl -sS -H 'Content-Type: application/json' http://127.0.0.1:8765/v1/search \
 - 完整读者模式支持 `fixed0`、`fixed2`、`fixed6`、`fixed10`、`probe6` 和 `token_cap`。`fixed0` 仍可能有交叉编码器成本。`probe6` 的额度只在当前批次内共享，只有一个问题时固定读六篇。`token_cap` 先分词再分配，可能留有余量。
 - `reader_pairs`、`reader_tokens`、`front_pairs`、`front_tokens` 和 `passes` 是这次实际发生的调用。程序不允许提交测试题号或自带相关性。非法输入返回 422，单设备忙返回 429，只有检索器却请求读者返回 409。服务不含持久队列、身份系统或多租户限流。
 - 需要更小的本地副本时，`python -m fieldlab.portable --root "$ROOT" --export` 导出冻结基座的 BF16 版本。逐张量与原文件转 BF16 的结果比较，不合并适配器。将输出目录的 `portable.json` 另存到可信的 `release`，CUDA 服务加 `--portable`。训练权重、原文与本地索引都应留在私有目录。
+
+## 5 · 复核补充试验
+
+公开副本在仓库根目录运行下列命令。摘要从冻结记录核对后填入。第一条只读历史 648 题标注，重训两套多档分配器并替换每题未读的八个分数。第二条才使用新题标签，并把理想分配置于单独一列。第三条重建三份学习排序权重及压力测试统计。
+
+```bash
+python -m fieldlab.decision_run --folder reports/25-fields --verify
+python -m fieldlab.decision_report --expected "${DECISION_SHA256:?use published decision digest}"
+python -m fieldlab.body_report --expected "${BODY_SHA256:?use published body digest}"
+python -S -m fieldlab.cases
+```
+
+重训时，第四节的服务使用自己的私有工作目录。以下命令在同一个工作目录运行。主流程的 freeze 阶段会额外生成 decision-frozen.json。在读取新题标注前也请记录它，和隐藏正文实验的 body-frozen.json。两次重建 BM25 都需要 CPU 和额外磁盘。图索引、隐藏正文、按需实测可分别执行。
+
+```bash
+python -m fieldlab.contamination --root "$ROOT"
+python -m fieldlab.no_banner all --root "$ROOT"
+sha256sum results/25-fields/release/{body,decision}-frozen.json
+sbatch --wait repo/slurm/fields.sbatch decision_live --benchmark
+# 主报告已经按第三节生成，且摘要已单独存档时
+python -m fieldlab.body_report --record --folder results/25-fields/release --expected "$BODY_SHA256"
+python -m fieldlab.decision_report --record --folder results/25-fields/release --expected "$DECISION_SHA256"
+python -S -m fieldlab.cases --record --folder results/25-fields/release
+```
+
+可以在本机输入一批英文问题，验证两次真实打分的账单。每多一个问题，整批增加六次读者打分。单题没有可跨题转移的额度。
+
+```bash
+python -m fieldlab.decision_live --root "$ROOT" --forum unix --policy decision_dp \
+  --questions "Which program is using port 8080?" "How do I count lines?" "How can I detect my shell?"
+```
+## 6 · 可以中途暂停的桌面实验
+
+运行环境需要带 Tk 的 Python 3.11 或更高版本。Linux 可能需系统包 python3-tk 和本地图形会话。在本地克隆的仓库根目录运行。
+
+```bash
+python -S -m fieldlab.desktop
+```
+
+**公开版**直接进入实验复盘。选择社区、输入形如 unix/123 的实际题号，或从筛选菜单选择重排丢掉首位的例子。点击行锁定一篇帖子，切换方案时尽量保持选中同一篇。未获准读取的分差会隐藏。公开版只有 ID、少量自写主题和数字，有本地原文时可先运行 `python -m fieldlab.catalog --root "$ROOT"` 生成私有标题表。查原帖按钮会在浏览器打开站外链接。
+
+**批次实验**允许输入 2 至 6 个题号。先按每题五个冻结的预测值和总预算求解，再点揭晓，核对每题的实际排序及全批输入 token。此处用独立的纯 Python 动态规划，测试对照生产求解器和小规模穷举。自选批次的预算在这一批内平衡。原报告按整社区平衡，因此同一题可能分到不同的篇数。均额 4 和 8 只用于观察预算变化，未重新训练。挑选小样本不估计总体效果。
+
+**实时模式**需要自行准备本地数据、索引、模型和配置，不要把数据目录或私有文件写进 Git。命令默认使用公开数值记录，若使用自己的训练产物需指向整套匹配的 release。
+
+```bash
+python -m fieldlab.desktop --root "$ROOT" --forum unix --device cpu --retrieval-only
+python -m fieldlab.desktop --root "$ROOT" --forum unix --device cuda --portable --replay
+```
+
+切到实时搜索，输入自由英文问题。选择 0、6 或 10 篇后按回车，切回初排只改变视图，账单始终是这次真实调用的成本。需要跨问题分配时，进入批次实验，选择用本机模型实测。每题先读两篇，显示前两篇分差和计划，等待用户继续，第二次只读尚未计算的获批项。关闭或改写问题会放弃未提交的计划。每批平均六篇，前级开销单计。自由问题没有人工标注。
+
+同一五档求解器也可通过第四节的接口调用。健康检查返回 `decision_dp=true` 时将请求中的 `policy` 改为 `decision_dp` 即可。请求返回两段实际打分对数，未配套控制器时返回 409。

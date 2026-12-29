@@ -37,8 +37,17 @@ STAGES = {
         "predict cache --pool joint --view full",
     ],
     "scores": ["matrix"],
-    "freeze": ["assemble", "freeze"],
-    "optional": ["ann", "index_trial build", "index_trial pair", "benchmark"],
+    "freeze": ["assemble", "freeze", "decision_run"],
+    "optional": [
+        "ann",
+        "index_trial build",
+        "index_trial pair",
+        "contamination",
+        "no_banner all",
+        "catalog",
+        "benchmark",
+        "decision_live --benchmark",
+    ],
 }
 
 

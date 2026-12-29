@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from .io import GROUPS, require
+from .io import GROUPS, read, require
 from .backend import BACKENDS
 
 Question = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
@@ -18,15 +18,20 @@ Question = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1,
 class QueryBatch(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     queries: list[Question] = Field(min_length=1, max_length=64)
-    policy: Literal["retrieval", "fixed0", "fixed2", "fixed6", "fixed10", "probe6", "token_cap"] = (
-        "retrieval"
-    )
+    policy: Literal[
+        "retrieval", "fixed0", "fixed2", "fixed6", "fixed10", "probe6", "token_cap", "decision_dp"
+    ] = "retrieval"
     limit: int = Field(default=5, ge=1, le=10)
 
 
 def create_app(engine):
     """The caller supplies an already loaded, single-forum search engine."""
     app = FastAPI(title="Rank1 forum search", version="1", docs_url=None, redoc_url=None)
+    model = None
+    release = getattr(engine, "release", None)
+    if engine.cfg and release and (release / "decision-model.json").is_file():
+        require(read(release / "fitted.json")["config"] == engine.cfg, "Controller and reader disagree")
+        model = read(release / "decision-model.json")
     admission = BoundedSemaphore(1)
     lock = Lock()
     counts = Counter(requests=0, queries=0, reader_pairs=0, reader_tokens=0, front_pairs=0, busy=0)
@@ -38,6 +43,7 @@ def create_app(engine):
                 forum=engine.data.forum,
                 backend=getattr(engine, "backend", "exact"),
                 reader=engine.cfg["reader"] if engine.cfg else None,
+                decision_dp=model is not None,
                 counters=dict(counts),
             )
 
@@ -45,13 +51,20 @@ def create_app(engine):
     def search(batch: QueryBatch):
         if batch.policy != "retrieval" and not engine.cfg:
             raise HTTPException(409, "Retrieval-only process. Choose retrieval or load the reader.")
+        if batch.policy == "decision_dp" and model is None:
+            raise HTTPException(409, "No matched five-depth controller in the release.")
         if not admission.acquire(blocking=False):
             with lock:
                 counts["busy"] += 1
             raise HTTPException(429, "Device busy. Retry the same batch.", headers={"Retry-After": "1"})
         try:
             try:
-                result = engine.rank(batch.queries, batch.policy, batch.limit)
+                if batch.policy == "decision_dp":
+                    from .decision_live import serve
+
+                    result = serve(engine, batch.queries, model, batch.limit)
+                else:
+                    result = engine.rank(batch.queries, batch.policy, batch.limit)
             except ValueError as exc:
                 raise HTTPException(422, "Input exceeded a model or index limit.") from exc
             cost = result["cost"]
@@ -94,6 +107,8 @@ def check(engine):
             if not engine.cfg
             else ["retrieval", "fixed0", "fixed6", "probe6", "token_cap"]
         )
+        if client.get("/health").json()["decision_dp"]:
+            policies.append("decision_dp")
         for policy in policies:
             response = client.post("/v1/search", json=dict(queries=queries, policy=policy))
             require(response.status_code == 200, "Live request failed")
@@ -105,7 +120,10 @@ def check(engine):
             )
             total = answer["cost"]["reader_pairs"]
             if policy != "token_cap":
-                require(total == (18 if policy in ("fixed6", "probe6") else 0), "Wrong live budget")
+                require(
+                    total == (18 if policy in ("fixed6", "probe6", "decision_dp") else 0),
+                    "Wrong live budget",
+                )
             print(
                 policy,
                 answer["cost"],
