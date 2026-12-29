@@ -24,6 +24,13 @@ TEST = dict(
 )
 
 
+def retrieval_path(folder):
+    """Locate the same numeric fit in a published tree or a private runner tree."""
+    if folder.name == "release" and folder.parent.name == "26-scholar":
+        return folder.parent.parent / "25-fields/release/joint-dev.json"
+    return folder.parent / "25-fields/joint-dev.json"
+
+
 def validate(folder, expected):
     manifest = folder / "frozen.json"
     require(digest(manifest) == expected, "Pin differs from public SCIDOCS predictions")
@@ -37,7 +44,7 @@ def validate(folder, expected):
     )
     for name, sha in pin["files"].items():
         require(digest(folder / name) == sha, "Altered forecast file " + name)
-    joint = folder.parent / "25-fields/joint-dev.json"
+    joint = retrieval_path(folder)
     require(digest(joint) == pin["learner"], "A different first-stage retrieval model was used")
     coefs = read(joint)["final"]["linear_full"]["weights"]
     meta = read(folder / "eligibility.json")
