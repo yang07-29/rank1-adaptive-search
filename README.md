@@ -1,6 +1,6 @@
 # Rank1 Adaptive Search
 
-[试两道自由搜索和六题预算实验](docs/laptop.md) · [训练与评测方案](docs/fields-protocol.md) · [复现指南](docs/fields-reproduce.md)
+[试两道自由搜索和六题预算实验](docs/laptop.md) · [切换八组 LoRA](docs/adapter-probe.md) · [训练与评测方案](docs/fields-protocol.md) · [复现指南](docs/fields-reproduce.md)
 
 ```bash
 python -S -m fieldlab.desktop --examples
